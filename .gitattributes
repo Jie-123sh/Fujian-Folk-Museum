@@ -1,0 +1,42 @@
+# 二进制资源走 Git LFS，避免仓库体积爆炸
+*.fbx   filter=lfs diff=lfs merge=lfs -text
+*.FBX   filter=lfs diff=lfs merge=lfs -text
+*.obj   filter=lfs diff=lfs merge=lfs -text
+*.blend filter=lfs diff=lfs merge=lfs -text
+*.3ds   filter=lfs diff=lfs merge=lfs -text
+*.dae   filter=lfs diff=lfs merge=lfs -text
+
+*.png   filter=lfs diff=lfs merge=lfs -text
+*.PNG   filter=lfs diff=lfs merge=lfs -text
+*.jpg   filter=lfs diff=lfs merge=lfs -text
+*.jpeg  filter=lfs diff=lfs merge=lfs -text
+*.tga   filter=lfs diff=lfs merge=lfs -text
+*.psd   filter=lfs diff=lfs merge=lfs -text
+*.exr   filter=lfs diff=lfs merge=lfs -text
+*.hdr   filter=lfs diff=lfs merge=lfs -text
+*.tif   filter=lfs diff=lfs merge=lfs -text
+
+*.wav   filter=lfs diff=lfs merge=lfs -text
+*.mp3   filter=lfs diff=lfs merge=lfs -text
+*.ogg   filter=lfs diff=lfs merge=lfs -text
+*.mp4   filter=lfs diff=lfs merge=lfs -text
+*.mov   filter=lfs diff=lfs merge=lfs -text
+
+# 注意：*.unity / *.prefab / *.asset 故意不进 LFS。
+# 它们是 YAML 文本，走 LFS 之后 git 无法按行 diff，冲突就只剩"二选一"一条路，
+# 反而比文本冲突更难救。场景冲突靠下面 README 里的"只有一个人能改 Main.unity"来规避。
+*.unity   text eol=lf
+*.prefab  text eol=lf
+*.asset   text eol=lf
+*.mat     text eol=lf
+*.meta    text eol=lf
+
+# Unity 强制序列化为文本，配合上面的行级合并
+*.cs      text eol=lf
+
+# 文档与配置统一 LF，避免 Windows/macOS 混用时整文件被判为改动
+*.md      text eol=lf
+*.json    text eol=lf
+*.shader  text eol=lf
+*.cginc   text eol=lf
+*.asmdef  text eol=lf
