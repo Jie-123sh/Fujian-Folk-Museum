@@ -1,93 +1,93 @@
-# The Sunken Archive
+# The Sunken Archive / 沉船档案
 
-A VR museum built for **CS423FZ Designing for a Virtual Environment** (Maynooth University).
+CS423FZ Designing for a Virtual Environment 期末项目（Maynooth University）。
 
-Visitors enter an underwater archaeology station built on a shipwreck site. Four chambers are being pumped dry layer by layer — the deeper you go, the wetter and colder it gets, and the water level drops as you turn the pump wheel in the entrance hall.
+参观者走进一座建在沉船遗址上的水下考古工作站。四个舱室正被逐层抽水打捞出水——越往里走，房间越湿、光越冷；在大厅转动手轮，全馆水位会一起下降。
 
 ---
 
-## What it does
+## 做了什么
 
-| Requirement | Where it lives |
+| 课程要求 | 落在哪 |
 |---|---|
-| **Inspect objects** | Exhibits in all four galleries — grab an artefact, it floats up to chest height, thumbstick rotates it, trigger scales it, and an info panel appears with name, period, excavation site and description. Release returns it to its stand. |
-| **Change the environment** | The pump wheel in the entrance hall. Turning it drives a single global `_Wetness` value that simultaneously controls fog, water plane height, material appearance, ambient light and audio filtering across the whole museum. |
-| **Select objects** | The gift shop by the exit. Pick up replicas from the shelves, drop them in the basket, the basket lists what you have and the counter shows the total. |
+| **检视物体** | 四个展区的展品。抓住一件，它浮到胸前，摇杆转动、扳机缩放，右侧浮出铭牌（名称 / 年代 / 出土地点 / 说明）。松手归位到展台。 |
+| **改变环境** | 入口大厅的抽水泵手轮。转动它驱动一个全局 `_Wetness` 值，同时改变全馆的雾、水面高度、材质外观、环境光和音频滤波。 |
+| **选择物体** | 出口的纪念品店。从货架上拿下复制品放进购物篮，篮子显示清单和件数，结算台显示总价。 |
 
 ---
 
-## Team
+## 团队
 
-| Name | Role |
+| 姓名 | 负责 |
 |---|---|
-| SHIHAN JIE ([Jie-123sh](https://github.com/Jie-123sh)) | ① Navigation Gallery · XR rig, grab framework, repair station |
-| _to be filled_ | ② Cargo Hold · building shell, lighting, wetness shader |
-| _to be filled_ | ③ Captain's Quarters · UI, audio |
-| _to be filled_ | ④ Crew Quarters · entrance hall, gift shop, build & docs |
+| 揭仕涵 SHIHAN JIE（[Jie-123sh](https://github.com/Jie-123sh)） | ① 航海厅 · XR rig、抓取框架、修复台 |
+| _待补_ | ② 货舱 · 建筑壳体、灯光、湿度 shader |
+| _待补_ | ③ 船长室 · UI、音频 |
+| _待补_ | ④ 船员舱 · 入口大厅、纪念品店、打包与文档 |
 
 ---
 
-## Tech stack
+## 技术栈
 
-| Component | Version |
+| 组件 | 版本 |
 |---|---|
 | Unity | 2022.3.62f3c1 |
-| Render pipeline | Built-in (custom wetness shader) |
+| 渲染管线 | Built-in（手写湿度 shader） |
 | XR Interaction Toolkit | 2.5.4 |
 | OpenXR Plugin | 1.10.0 |
 | XR Plug-in Management | 4.4.0 |
 | Input System | 1.7.0 |
-| Target device | Meta Quest (Android / ARM64) |
+| 目标设备 | Meta Quest（Android / ARM64） |
 
 ---
 
-## Getting started
+## 怎么跑起来
 
-1. `git clone` this repository, then **`git lfs install`** — without it, models come down as 130-byte pointer files and Unity shows nothing.
-2. Open the project folder in Unity 2022.3.62f3c1.
-3. Open `Assets/_Project/Scenes/Main.unity`.
-4. Press Play.
+1. `git clone` 之后**必须先执行 `git lfs install`**。不装 LFS，模型拉下来只有 130 字节的指针文件，Unity 里打开是空的。
+2. 用 Unity 2022.3.62f3c1 打开工程目录。
+3. 打开 `Assets/_Project/Scenes/Main.unity`。
+4. 进 Play。
 
-Full setup, including the three XR settings that must be checked by hand, is in **[SETUP.md](SETUP.md)**.
+完整配置（包括三处必须在界面上手勾的 XR 设置）见 **[SETUP.md](SETUP.md)**。
 
-> The OpenXR **Oculus Touch Controller Profile** is easy to miss. Skip it and the headset renders fine but the controllers do nothing, with no error in the console.
+> OpenXR 里的 **Oculus Touch Controller Profile** 最容易漏。漏了的表现是头显画面正常、手柄完全没反应，而且控制台不报任何错。
 
 ---
 
-## Repository layout
+## 目录结构
 
 ```
 Assets/
   _Project/
     Art/          # A_Navigation · B_Cargo · C_Captain · D_Crew · Shader
-    Audio/        # ambience and one-shots
-    Materials/    # all materials use the shared wetness shader
-    Prefabs/      # exhibit prefabs
-    Rooms/        # one prefab per chamber
+    Audio/        # 环境音与音效
+    Materials/    # 所有材质都用同一个湿度 shader
+    Prefabs/      # 展品 prefab
+    Rooms/        # 每个舱室一个 prefab
     Scenes/       # Main.unity
     Scripts/      # Core · Environment · Interaction · Locomotion · UI
-    Resources/    # WetnessProfile and Palette scriptable objects
+    Resources/    # WetnessProfile 与 Palette 参数资产
 ```
 
 ---
 
-## Documentation
+## 文档
 
-| File | What it covers |
+| 文件 | 内容 |
 |---|---|
-| [SETUP.md](SETUP.md) | One-time project configuration and known pitfalls |
-| [SOURCES.md](SOURCES.md) | Every external asset with author, link and licence |
+| [SETUP.md](SETUP.md) | 一次性工程配置与已知坑 |
+| [SOURCES.md](SOURCES.md) | 所有外部素材的作者、链接、许可证 |
 
-The production schedule and the submission checklist live in our course workspace rather than here, because they contain names, marking notes and internal planning that do not belong in a public repository.
-
----
-
-## Status
-
-Work in progress — Week 15 of 17. Project skeleton, XR packages, environment state system and inspection framework are in place. Rooms and exhibits are being built.
+制作排期与提交清单放在课程工作区里，没有进这个仓库——里面有姓名、评分备注和内部规划，不适合公开。
 
 ---
 
-## Sources
+## 当前进度
 
-All third-party assets are listed in [SOURCES.md](SOURCES.md). No AI-generated models or code are used in this project.
+第 15 周（共 17 周）。工程骨架、XR 包、环境状态系统、检视框架已就位，正在搭房间和展品。
+
+---
+
+## 素材来源
+
+所有第三方素材见 [SOURCES.md](SOURCES.md)。本项目未使用 AI 生成的模型或代码。
