@@ -77,8 +77,8 @@ Assets/
 |---|---|
 | [SETUP.md](SETUP.md) | One-time project configuration and known pitfalls |
 | [SOURCES.md](SOURCES.md) | Every external asset with author, link and licence |
-| [详细制作计划.md](../详细制作计划.md) | Detailed production plan: room coordinates, water levels, interactions, schedule |
-| [03_Submission/README.md](../03_Submission/README.md) | Submission requirements mapped to the marking rubric |
+
+The production schedule and the submission checklist live in our course workspace rather than here, because they contain names, marking notes and internal planning that do not belong in a public repository.
 
 ---
 
