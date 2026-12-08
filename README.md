@@ -20,7 +20,7 @@ CS423FZ Designing for a Virtual Environment 期末项目（Maynooth University�
 
 | 姓名 | 负责 |
 |---|---|
-| 揭仕涵 SHIHAN JIE（[Jie-123sh](https://github.com/Jie-123sh)） | ① 航海厅 · XR rig、抓取框架、修复台 |
+| SHIHAN JIE（[Jie-123sh](https://github.com/Jie-123sh)） | ① 航海厅 · XR rig、抓取框架、修复台 |
 | _待补_ | ② 货舱 · 建筑壳体、灯光、湿度 shader |
 | _待补_ | ③ 船长室 · UI、音频 |
 | _待补_ | ④ 船员舱 · 入口大厅、纪念品店、打包与文档 |
