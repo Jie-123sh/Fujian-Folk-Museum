@@ -36,5 +36,12 @@ crashlytics-build.properties
 Thumbs.db
 desktop.ini
 
+# 个人源文件与草稿目录，不入库
+# .blend 一个几十兆，GitHub 免费 LFS 只有 1 GB 存储，塞几个就满了。
+# Unity 只用 .fbx，源文件留本地或放 _private/。
+_private/
+*.blend
+*.blend1
+
 # 我们的运行日志
 _logs/
