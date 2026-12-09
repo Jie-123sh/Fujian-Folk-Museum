@@ -125,8 +125,8 @@ namespace ShanhaiBamin.EditorTools
                 so.ApplyModifiedPropertiesWithoutUndo();
             }
 
-            // 编辑器预览用相机（XR Origin 生成后可以删掉这一台）
-            BuildPreviewCamera(root);
+            // 桌面预览用玩家（带 CharacterController，Play 后可 WASD 走动）
+            BuildPlayerRig(root);
 
             // 环境设置
             RenderSettings.ambientMode = AmbientMode.Flat;
@@ -422,10 +422,15 @@ namespace ShanhaiBamin.EditorTools
                 // 山厅的弧墙占了西侧，把最靠西的一件移到东侧
                 if (r.skipWestWall)
                 {
-                    var westmost = plinthRoot.Find($"Plinth_{count - 5}");
+                    // 展台命名规则是 Plinth_{编号:00}_Z{厅号}，这里三部分都要对上。
+                    // 之前写成 "Plinth_{count - 5}"，Find 找不到会返回 null 而不报错，
+                    // 表现是移位完全没生效、也看不到任何警告
+                    var westmost = plinthRoot.Find($"Plinth_{count - 5:00}_Z{r.index}");
                     if (westmost != null)
                     {
-                        westmost.localPosition = new Vector3(offsetX, 0.45f, r.centerZ - offsetZ);
+                        // y 必须是 0：台体本身已在根节点上方 0.45 处，
+                        // 根节点再抬 0.45 会让整个展台悬空半米
+                        westmost.localPosition = new Vector3(offsetX, 0f, r.centerZ - offsetZ);
                         var spot = westmost.Find("Spot");
                         if (spot != null)
                         {
@@ -500,17 +505,42 @@ namespace ShanhaiBamin.EditorTools
             light.shadows = LightShadows.Soft;
         }
 
-        static void BuildPreviewCamera(Transform parent)
+        /// <summary>
+        /// 桌面预览玩家：一个带 CharacterController 的根物体，子物体挂相机。
+        ///
+        /// 相机不能直接当根物体：CharacterController 必须和相机分处两层，
+        /// 因为行走时根物体负责位移与碰撞，头部只负责俯仰，
+        /// 两者混在一起会让上下看的时候整个人跟着转。
+        /// </summary>
+        static void BuildPlayerRig(Transform parent)
         {
-            var go = new GameObject("PreviewCamera");
-            go.transform.SetParent(parent, false);
-            go.transform.position = new Vector3(0f, 1.6f, -2f);
+            var rig = new GameObject("PlayerPreview");
+            rig.transform.SetParent(parent, false);
 
-            var cam = go.AddComponent<Camera>();
+            // 出生点：门厅入口内侧。门厅 z 从 -4 到 4，站在 -2.2 处离门 1.8 米
+            rig.transform.position = new Vector3(0f, 0f, -2.2f);
+
+            var controller = rig.AddComponent<CharacterController>();
+            controller.height = 1.7f;
+            controller.radius = 0.3f;
+            controller.center = new Vector3(0f, 0.85f, 0f);
+            controller.slopeLimit = 45f;
+            controller.stepOffset = 0.3f;
+
+            var head = new GameObject("Head");
+            head.transform.SetParent(rig.transform, false);
+            head.transform.localPosition = new Vector3(0f, 1.6f, 0f);
+
+            var cam = head.AddComponent<Camera>();
             cam.fieldOfView = 70f;
             cam.nearClipPlane = 0.05f;
             cam.farClipPlane = 200f;
-            go.tag = "MainCamera";
+            head.tag = "MainCamera";
+
+            // 场景里只能有一个 AudioListener，否则控制台会一直刷警告
+            head.AddComponent<AudioListener>();
+
+            rig.AddComponent<ShanhaiBamin.Player.DesktopPreviewWalker>();
         }
 
         // ---------- 工具 ----------
@@ -529,14 +559,10 @@ namespace ShanhaiBamin.EditorTools
                 mr.sharedMaterial = mat;
             }
 
-            // 墙体不需要逐块碰撞，玩家靠 CharacterController 的胶囊挡，
-            // 留一层没用的 Collider 只会拖慢物理查询
-            var col = go.GetComponent<Collider>();
-            if (col != null)
-            {
-                Object.DestroyImmediate(col);
-            }
-
+            // 碰撞体必须保留：没有它，CharacterController 会直接穿过地板和墙。
+            // 之前这里把 Collider 删掉了，表现是按 Play 后玩家掉出场景、
+            // 或者能穿墙走进展厅外面，很容易误判成"移动代码写错了"。
+            // 静态方盒碰撞体的查询成本极低，这批一共不到 90 个，不用优化。
             return go;
         }
     }
