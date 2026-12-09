@@ -7,7 +7,7 @@
 
 ## 第 1 步：建 Git 仓库
 
-在 `SunkenArchive/` 目录下执行：
+在 `ShanhaiBamin/` 目录下执行：
 
 ```bash
 git init

@@ -682,14 +682,14 @@ PlayerSettings:
   apiCompatibilityLevelPerPlatform: {}
   m_RenderingPath: 1
   m_MobileRenderingPath: 1
-  metroPackageName: SunkenArchive
+  metroPackageName: ShanhaiBamin
   metroPackageVersion: 
   metroCertificatePath: 
   metroCertificatePassword: 
   metroCertificateSubject: 
   metroCertificateIssuer: 
   metroCertificateNotAfter: 0000000000000000
-  metroApplicationDescription: SunkenArchive
+  metroApplicationDescription: ShanhaiBamin
   wsaImages: {}
   metroTileShortName: 
   metroTileShowName: 0
