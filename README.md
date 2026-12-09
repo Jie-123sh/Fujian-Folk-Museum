@@ -1,73 +1,109 @@
-# The Sunken Archive / 沉船档案
+# 山海八闽 · 福建民俗馆
 
-CS423FZ Designing for a Virtual Environment 期末项目（Maynooth University）。
+一个 VR 民俗博物馆。五个展区分属福建的两种地理形态——山与海，观众从山厅的浓雾走进海厅的开阔天光。
 
-参观者走进一座建在沉船遗址上的水下考古工作站。四个舱室正被逐层抽水打捞出水——越往里走，房间越湿、光越冷；在大厅转动手轮，全馆水位会一起下降。
-
----
-
-## 做了什么
-
-| 课程要求 | 落在哪 |
-|---|---|
-| **检视物体** | 四个展区的展品。抓住一件，它浮到胸前，摇杆转动、扳机缩放，右侧浮出铭牌（名称 / 年代 / 出土地点 / 说明）。松手归位到展台。 |
-| **改变环境** | 入口大厅的抽水泵手轮。转动它驱动一个全局 `_Wetness` 值，同时改变全馆的雾、水面高度、材质外观、环境光和音频滤波。 |
-| **选择物体** | 出口的纪念品店。从货架上拿下复制品放进购物篮，篮子显示清单和件数，结算台显示总价。 |
+Unity 2022.3.62f3c1 + XR Interaction Toolkit 2.5.4 + OpenXR 1.10.0，目标设备 Meta Quest。
 
 ---
 
-## 团队
+## 一句话
 
-| 姓名 | 负责 |
-|---|---|
-| SHIHAN JIE（[Jie-123sh](https://github.com/Jie-123sh)） | ① 航海厅 · XR rig、抓取框架、修复台 |
-| _待补_ | ② 货舱 · 建筑壳体、灯光、湿度 shader |
-| _待补_ | ③ 船长室 · UI、音频 |
-| _待补_ | ④ 船员舱 · 入口大厅、纪念品店、打包与文档 |
+福建的民俗由地理决定：山把客家围在土楼里，海把闽南推到妈祖面前。所以展厅按山、茶、厝、海分，不按「农具 / 服饰 / 建筑」的类型分。
+
+按类型分是档案，按地理分才是生活。
+
+---
+
+## 五个展厅
+
+| 厅 | 地域 | 光 | 雾 |
+|---|---|---|---|
+| 门厅 | 八闽全图 | 中性白 5500K | 0 |
+| 山厅 | 闽西客家 | 暖土黄 3200K | 最浓 |
+| 茶厅 | 闽北武夷 | 深暖 2800K，一束顶光 | 中 |
+| 厝厅 | 闽南红砖厝 | 暖红 2400K | 淡 |
+| 海厅 | 闽南沿海 | 冷蓝天光 8000K | 无 |
+
+雾浓度从山厅到海厅递减，走完全程等于雾散。这是空间叙事的收束，也是全馆唯一一个连续变化的环境量。
+
+---
+
+## 三条交互
+
+| 交互 | 做什么 | 实现 |
+|---|---|---|
+| 抓取检视 | 拿起器物转到眼前，松手归位 | `Inspectable.cs` |
+| 摇转机构 | 抓住后做圆周动作，器物跟着转（擂茶、摇筛、摇橹） | `HandCrank.cs` |
+| 接近触发 | 走近展台，浮出信息卡片并响起环境声 | `ProximityTrigger.cs` + `InfoPanel.cs` + `ExhibitPoint.cs` |
+
+第二、三条是 VR 才做得出来的动作，平面交互替代不了。
+
+**一条硬约定**：`Inspectable` 和 `HandCrank` 不能挂在同一件器物上。前者把器物吸附到相机前的锚点，后者原地转 transform，同时生效会互相覆盖姿态，表现是器物在手里乱跳。每件器物只选一种。
 
 ---
 
 ## 技术栈
 
-| 组件 | 版本 |
+| 项 | 版本 |
 |---|---|
 | Unity | 2022.3.62f3c1 |
-| 渲染管线 | Built-in（手写湿度 shader） |
 | XR Interaction Toolkit | 2.5.4 |
 | OpenXR Plugin | 1.10.0 |
 | XR Plug-in Management | 4.4.0 |
 | Input System | 1.7.0 |
-| 目标设备 | Meta Quest（Android / ARM64） |
+| 渲染管线 | Built-in |
 
 ---
 
 ## 怎么跑起来
 
-1. `git clone` 之后**必须先执行 `git lfs install`**。不装 LFS，模型拉下来只有 130 字节的指针文件，Unity 里打开是空的。
-2. 用 Unity 2022.3.62f3c1 打开工程目录。
-3. 打开 `Assets/_Project/Scenes/Main.unity`。
-4. 进 Play。
+1. `git lfs install`，再 clone。**顺序不能反**，否则模型拉下来只是 130 字节的指针文件
+2. 用 Unity 2022.3.62f3c1 打开工程，等包解析完成
+3. 菜单 `Shanhai Bamin > 1. 初始化工程`，生成参数资产、材质与场景
+4. 按 [SETUP.md](SETUP.md) 配 XR：Android 标签下勾 OpenXR、加 Oculus Touch Controller Profile、生成 XR Origin
 
-完整配置（包括三处必须在界面上手勾的 XR 设置）见 **[SETUP.md](SETUP.md)**。
-
-> OpenXR 里的 **Oculus Touch Controller Profile** 最容易漏。漏了的表现是头显画面正常、手柄完全没反应，而且控制台不报任何错。
+第 4 步漏掉 Controller Profile 的表现很迷惑：头显能进场景、画面正常，但手柄完全没反应，而且不报错。
 
 ---
 
-## 目录结构
+## 目录
 
 ```
 Assets/
-  _Project/
-    Art/          # A_Navigation · B_Cargo · C_Captain · D_Crew · Shader
-    Audio/        # 环境音与音效
-    Materials/    # 所有材质都用同一个湿度 shader
-    Prefabs/      # 展品 prefab
-    Rooms/        # 每个舱室一个 prefab
-    Scenes/       # Main.unity
-    Scripts/      # Core · Environment · Interaction · Locomotion · UI
-    Resources/    # WetnessProfile 与 Palette 参数资产
+├── Editor/                      工程配置与场景生成
+└── _Project/
+    ├── Art/Shader/Gallery.shader   全馆唯一的实体材质，由一个全局色驱动
+    ├── Materials/                  墙、地、顶、展台、海面
+    ├── Resources/LightingProfile.asset  五厅的光与雾参数表
+    ├── Scenes/Main.unity
+    └── Scripts/
+        ├── Core/           色板
+        ├── Environment/    光照总控、厅区域定义
+        ├── Interaction/    检视、摇转、接近、悬停高亮
+        └── UI/             信息卡片、展位总装
 ```
+
+---
+
+## 素材
+
+所有外部素材、脚本、教程的来源都登记在 [SOURCES.md](SOURCES.md)。评分要求原文是 `All your sources should be listed (e.g. prefabs, models, scripts, etc.)`，脚本也在其中。
+
+本项目不使用 AI 生成的模型或代码。
+
+---
+
+## 进度
+
+| 阶段 | 状态 |
+|---|---|
+| 工程骨架、XR 依赖、Git 仓库 | 完成 |
+| 光照与雾系统（五档参数、1.5 秒过渡） | 完成 |
+| 三条交互的脚本 | 完成 |
+| 五厅灰盒与二十个展位生成 | 完成 |
+| XR Origin 与头显 build | 进行中 |
+| 二十件器物进场 | 待开始 |
+| 音频与信息卡片内容 | 待开始 |
 
 ---
 
@@ -75,19 +111,7 @@ Assets/
 
 | 文件 | 内容 |
 |---|---|
-| [SETUP.md](SETUP.md) | 一次性工程配置与已知坑 |
-| [SOURCES.md](SOURCES.md) | 所有外部素材的作者、链接、许可证 |
-
-制作排期与提交清单放在课程工作区里，没有进这个仓库——里面有姓名、评分备注和内部规划，不适合公开。
-
----
-
-## 当前进度
-
-第 15 周（共 17 周）。工程骨架、XR 包、环境状态系统、检视框架已就位，正在搭房间和展品。
-
----
-
-## 素材来源
-
-所有第三方素材见 [SOURCES.md](SOURCES.md)。本项目未使用 AI 生成的模型或代码。
+| [SETUP.md](SETUP.md) | 一次性配置步骤与已知坑 |
+| [GIT.md](GIT.md) | 提交流程、冲突处理、网络报错对照 |
+| [SOURCES.md](SOURCES.md) | 素材与脚本来源登记 |
+| [Assets/_Project/README.md](Assets/_Project/README.md) | 目录约定与硬规则 |

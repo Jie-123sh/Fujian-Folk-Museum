@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace SunkenArchive.Core
+namespace ShanhaiBamin.Core
 {
     /// <summary>
     /// 全馆色板。所有材质、UI、灯光从这里取色，不允许各自挑。

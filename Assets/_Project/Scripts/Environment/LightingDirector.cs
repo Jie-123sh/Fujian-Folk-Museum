@@ -1,0 +1,246 @@
+using System;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace ShanhaiBamin.Environment
+{
+    /// <summary>
+    /// 全馆唯一的光照与雾的驱动源。别的脚本只许读，不许自己改 RenderSettings。
+    ///
+    /// 为什么必须集中：
+    /// 五个展厅各有自己的射灯与环境光。如果各处自己管自己，"走进山厅但雾还没散"
+    /// 这类错误会出现，而且肉眼很难指认是哪一处没跟上。
+    /// 现在只由一个 Director 写四个全局量，改一处全场同步。
+    ///
+    /// 检测所在厅不用物理触发器，改成每帧判断玩家坐标落在哪个 GalleryZone 的包围盒里。
+    /// 触发器方案要么给玩家挂 Rigidbody，要么给每面墙挂，配置点多、漏一个就不触发，
+    /// 而包围盒判定只依赖厅的尺寸，没有配置之外的失败可能。
+    /// </summary>
+    [DefaultExecutionOrder(-100)]
+    public class LightingDirector : MonoBehaviour
+    {
+        public static LightingDirector Instance { get; private set; }
+
+        [Header("参数表")]
+        [Tooltip("留空时会去 Resources/LightingProfile 找。")]
+        [SerializeField] LightingProfile profile;
+
+        [Header("场景引用")]
+        [Tooltip("全馆唯一的方向光。色温与强度都由这里驱动。")]
+        [SerializeField] Light mainLight;
+
+        [Tooltip("留空时自动用 Camera.main。")]
+        [SerializeField] Transform player;
+
+        [Header("调试")]
+        [SerializeField] bool logZoneChanges = true;
+
+        /// <summary>玩家进入新展厅时广播，参数是厅的索引 0..4。</summary>
+        public event Action<int> ZoneChanged;
+
+        public int CurrentZone => current;
+        public int TargetZone => target;
+        public LightingProfile Profile => profile;
+
+        // 全局量：不写进 shader 的 Properties，避免材质资产把值锁住
+        static readonly int AmbientTintId = Shader.PropertyToID("_AmbientTint");
+
+        GalleryZone[] zoneVolumes;
+        int current = -1;   // 当前已生效的厅
+        int target = -1;    // 正在前往的厅
+
+        Snap from;
+        Snap to;
+        float blendT;
+        bool blending;
+
+        struct Snap
+        {
+            public Color ambient;
+            public float ambientIntensity;
+            public Color fog;
+            public float fogDensity;
+            public Color light;
+            public float lightIntensity;
+        }
+
+        void Awake()
+        {
+            if (Instance != null && Instance != this)
+            {
+                Debug.LogWarning("[Lighting] 场景里有多个 LightingDirector，多余的已销毁。", this);
+                Destroy(gameObject);
+                return;
+            }
+            Instance = this;
+
+            if (profile == null)
+            {
+                profile = Resources.Load<LightingProfile>("LightingProfile");
+            }
+            if (profile == null)
+            {
+                // 没配资产也不让场景炸掉，直接用代码里的默认五档。
+                profile = ScriptableObject.CreateInstance<LightingProfile>();
+                Debug.LogWarning("[Lighting] 未找到 LightingProfile 资产，已使用内置默认参数。");
+            }
+        }
+
+        void Start()
+        {
+            zoneVolumes = FindObjectsOfType<GalleryZone>();
+            if (zoneVolumes == null || zoneVolumes.Length == 0)
+            {
+                Debug.LogWarning("[Lighting] 场景里没有 GalleryZone，光照不会随厅切换。");
+            }
+
+            if (player == null && Camera.main != null)
+            {
+                player = Camera.main.transform;
+            }
+
+            // 开局直接落到玩家所在厅，不做过渡（避免进场时先黑一下再亮）
+            int start = DetectZone();
+            if (start >= 0)
+            {
+                current = start;
+                target = start;
+                Apply(SnapshotOf(profile.Get(start)), true);
+            }
+        }
+
+        void Update()
+        {
+            if (blending)
+            {
+                blendT += Time.deltaTime / Mathf.Max(0.01f, profile.transitionSeconds);
+                float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(blendT));
+                Apply(LerpSnap(from, to, t), false);
+                if (blendT >= 1f)
+                {
+                    blending = false;
+                    current = target;
+                }
+                return;
+            }
+
+            int detected = DetectZone();
+            if (detected >= 0 && detected != target)
+            {
+                BeginTransition(detected);
+            }
+        }
+
+        void OnDestroy()
+        {
+            if (Instance == this)
+            {
+                Instance = null;
+            }
+        }
+
+        /// <summary>手动切厅（调试用）。索引 0..4。</summary>
+        public void ForceZone(int index)
+        {
+            if (profile == null || index < 0 || index >= profile.Count)
+            {
+                return;
+            }
+            current = index;
+            target = index;
+            blending = false;
+            blendT = 1f;
+            Apply(SnapshotOf(profile.Get(index)), true);
+            ZoneChanged?.Invoke(index);
+        }
+
+        void BeginTransition(int index)
+        {
+            from = SnapshotOf(profile.Get(current >= 0 ? current : index));
+            to = SnapshotOf(profile.Get(index));
+            target = index;
+            blending = true;
+            blendT = 0f;
+
+            ZoneChanged?.Invoke(index);
+            if (logZoneChanges)
+            {
+                Debug.Log($"[Lighting] 进入 {profile.Get(index).zoneName}");
+            }
+        }
+
+        int DetectZone()
+        {
+            if (zoneVolumes == null || player == null)
+            {
+                return -1;
+            }
+
+            Vector3 p = player.position;
+            for (int i = 0; i < zoneVolumes.Length; i++)
+            {
+                var z = zoneVolumes[i];
+                if (z != null && z.Contains(p))
+                {
+                    return z.ZoneIndex;
+                }
+            }
+            return -1;
+        }
+
+        Snap SnapshotOf(LightingProfile.ZoneLighting z)
+        {
+            return new Snap
+            {
+                ambient = z.ambientColor,
+                ambientIntensity = z.ambientIntensity,
+                fog = z.fogColor,
+                fogDensity = z.fogDensity,
+                light = z.lightColor,
+                lightIntensity = z.lightIntensity
+            };
+        }
+
+        static Snap LerpSnap(Snap a, Snap b, float t)
+        {
+            return new Snap
+            {
+                ambient = Color.Lerp(a.ambient, b.ambient, t),
+                ambientIntensity = Mathf.Lerp(a.ambientIntensity, b.ambientIntensity, t),
+                fog = Color.Lerp(a.fog, b.fog, t),
+                fogDensity = Mathf.Lerp(a.fogDensity, b.fogDensity, t),
+                light = Color.Lerp(a.light, b.light, t),
+                lightIntensity = Mathf.Lerp(a.lightIntensity, b.lightIntensity, t)
+            };
+        }
+
+        void Apply(Snap s, bool teleport)
+        {
+            // 1) 雾：密度为 0 时关掉 fog，否则渲染开销白付
+            bool hasFog = s.fogDensity > 0.0001f;
+            RenderSettings.fog = hasFog;
+            if (hasFog)
+            {
+                RenderSettings.fogMode = FogMode.Exponential;
+                RenderSettings.fogColor = s.fog;
+                RenderSettings.fogDensity = s.fogDensity;
+            }
+
+            // 2) 环境光
+            RenderSettings.ambientMode = AmbientMode.Flat;
+            RenderSettings.ambientLight = s.ambient;
+            RenderSettings.ambientIntensity = s.ambientIntensity;
+
+            // 3) 主光
+            if (mainLight != null)
+            {
+                mainLight.color = s.light;
+                mainLight.intensity = s.lightIntensity;
+            }
+
+            // 4) 全局染色：材质基础色乘这个，白色器物在暖厅会自然偏暖。
+            //    只做 75% 的混合，全量混合会让海厅的冷蓝把器物压成灰。
+            Shader.SetGlobalColor(AmbientTintId, Color.Lerp(Color.white, s.ambient, 0.75f));
+        }
+    }
+}

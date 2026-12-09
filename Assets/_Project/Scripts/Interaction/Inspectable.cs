@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.XR.Interaction.Toolkit;
 
-namespace SunkenArchive.Interaction
+namespace ShanhaiBamin.Interaction
 {
     /// <summary>
     /// 展品的检视行为：拿起 → 浮到胸前固定位置 → 摇杆旋转 / 扳机缩放 → 右侧浮出铭牌 → 松手归位。
