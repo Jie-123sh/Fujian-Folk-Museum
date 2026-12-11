@@ -71,7 +71,7 @@ namespace ShanhaiBamin.EditorTools
             var info = MakeInfo("Z1_01_Rammer", "夯杵", "清末至民国", "闽西客家",
                 "土楼墙用生土夯筑，一杵一杵打实，一天只能起一层。");
             WireExhibit(root, info, 2.0f, 0.55f);
-            MakeGrabbable(root, info, inspect: true);
+            MakeGrabbable(root, info, inspect: true, anchorDistance: 0.55f);
         }
 
         /// <summary>2 擂茶钵：钵身固定，杵头单独做成一节，抓住画圈就是磨茶。</summary>
@@ -119,7 +119,7 @@ namespace ShanhaiBamin.EditorTools
             WireExhibit(root, info, 2.0f, 0.6f);
         }
 
-        /// <summary>3 客家蓝衫：布类，抓不起来，只做悬停提示与卡片。</summary>
+        /// <summary>3 客家蓝衫：衣服连衣架一起拿起来看，不做摇转。</summary>
         static void BuildIndigoShirt(Transform plinthRoot, int index)
         {
             var root = MakeArtifact(plinthRoot, index, "Artifact_IndigoShirt");
@@ -141,6 +141,10 @@ namespace ShanhaiBamin.EditorTools
             var info = MakeInfo("Z1_03_IndigoShirt", "客家蓝衫", "民国", "闽西客家",
                 "靛蓝染，耐脏耐磨，客家人下田上山都穿这一件。");
             WireExhibit(root, info, 2.0f, 1.05f);
+
+            // 衣服连衣架一起拿起来，能看到肩线与背面；杆长 0.8 米，
+            // 锚点必须比小件远一点，否则拿到眼前只剩一块布，看不出是哪件
+            MakeGrabbable(root, info, inspect: true, anchorDistance: 0.55f);
         }
 
         /// <summary>4 族谱箱：木箱加铜扣，可以拿起来看背面。</summary>
@@ -274,7 +278,7 @@ namespace ShanhaiBamin.EditorTools
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        static void MakeGrabbable(Transform root, InspectableInfo info, bool inspect)
+        static void MakeGrabbable(Transform root, InspectableInfo info, bool inspect, float anchorDistance = 0.35f)
         {
             var rb = root.gameObject.AddComponent<Rigidbody>();
             rb.isKinematic = true;
@@ -287,6 +291,8 @@ namespace ShanhaiBamin.EditorTools
                 var insp = root.gameObject.AddComponent<Inspectable>();
                 var so = new SerializedObject(insp);
                 so.FindProperty("info").objectReferenceValue = info;
+                // 大件要退远才装得下视野，小件靠近才看得清纹路，所以距离按件给
+                so.FindProperty("anchorLocalPosition").vector3Value = new Vector3(0f, -0.08f, anchorDistance);
                 so.ApplyModifiedPropertiesWithoutUndo();
             }
 

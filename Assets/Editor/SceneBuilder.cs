@@ -137,6 +137,9 @@ namespace ShanhaiBamin.EditorTools
             // 桌面预览用玩家（带 CharacterController，Play 后可 WASD 走动）
             BuildPlayerRig(root);
 
+            // 检视铭牌：拿起器物时在视野右侧浮出名称与讲解
+            BuildInspectLabel(root);
+
             // 环境设置
             RenderSettings.ambientMode = AmbientMode.Flat;
             RenderSettings.ambientLight = new Color(0.55f, 0.56f, 0.58f);
@@ -700,6 +703,20 @@ namespace ShanhaiBamin.EditorTools
             head.AddComponent<AudioListener>();
 
             rig.AddComponent<ShanhaiBamin.Player.DesktopPreviewWalker>();
+        }
+
+        /// <summary>
+        /// 检视铭牌。面板本身在运行时才建（字体、画布尺寸都靠代码算），
+        /// 场景里只需要一个持久的宿主物体。
+        ///
+        /// 挂在 Museum 下而不是玩家下：VR 里玩家根节点由 XR Origin 生成，
+        /// 重建场景时手工挂的东西会丢。宿主不绑定相机，运行时自己找 Camera.main 跟随。
+        /// </summary>
+        static void BuildInspectLabel(Transform parent)
+        {
+            var go = new GameObject("InspectLabel");
+            go.transform.SetParent(parent, false);
+            go.AddComponent<ShanhaiBamin.UI.InspectLabelPanel>();
         }
 
         // ---------- 工具 ----------

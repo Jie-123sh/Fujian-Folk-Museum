@@ -1,4 +1,3 @@
-using System;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -107,7 +106,7 @@ namespace ShanhaiBamin.UI
             go.transform.SetParent(parent, false);
 
             var text = go.AddComponent<Text>();
-            text.font = ResolveFont(size);
+            text.font = UiFont.Resolve(size);
             text.fontSize = size;
             text.color = color;
             text.alignment = anchor;
@@ -124,69 +123,6 @@ namespace ShanhaiBamin.UI
             rect.anchorMax = Vector2.one;
             rect.offsetMin = Vector2.zero;
             rect.offsetMax = Vector2.zero;
-        }
-
-        static Font cachedFont;
-
-        /// <summary>
-        /// 取一款支持中文的字体。
-        /// 优先用工程内的思源黑体子集（Assets/_Project/Resources/Fonts），
-        /// 因为 Quest 上装的是 Android 系统，字体列表和 Windows 完全不同，
-        /// 靠系统字体名去猜会在真机上缺字、显示成方框，而且编辑器里看不出来。
-        /// 只有工程内字体丢失时才退回系统字体。
-        /// </summary>
-        static Font ResolveFont(int size)
-        {
-            if (cachedFont != null)
-            {
-                return cachedFont;
-            }
-
-            var bundled = Resources.Load<Font>("Fonts/NotoSansSC-Subset");
-            if (bundled != null)
-            {
-                cachedFont = bundled;
-                return cachedFont;
-            }
-
-            Debug.LogWarning("[InfoPanel] 没找到 Resources/Fonts/NotoSansSC-Subset，" +
-                             "退回系统字体，Quest 上可能出现方框。");
-
-            string[] candidates =
-            {
-                "Microsoft YaHei", "微软雅黑",
-                "Noto Sans CJK SC", "Source Han Sans SC", "Noto Sans SC",
-                "Droid Sans Fallback", "PingFang SC", "Heiti SC"
-            };
-
-            try
-            {
-                string[] installed = Font.GetOSInstalledFontNames();
-                for (int i = 0; i < candidates.Length; i++)
-                {
-                    for (int j = 0; j < installed.Length; j++)
-                    {
-                        if (installed[j] != null &&
-                            installed[j].IndexOf(candidates[i], StringComparison.OrdinalIgnoreCase) >= 0)
-                        {
-                            cachedFont = Font.CreateDynamicFontFromOSFont(installed[j], size);
-                            return cachedFont;
-                        }
-                    }
-                }
-            }
-            catch (Exception e)
-            {
-                Debug.LogWarning($"[InfoPanel] 读取系统字体失败：{e.Message}");
-            }
-
-            var builtin = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            if (builtin == null)
-            {
-                builtin = Resources.GetBuiltinResource<Font>("Arial.ttf");
-            }
-            cachedFont = builtin;
-            return cachedFont;
         }
 
         public void Show(string title, string body)
