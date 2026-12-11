@@ -32,7 +32,11 @@ namespace ShanhaiBamin.EditorTools
                 loadType = AudioClipLoadType.Streaming,
                 compressionFormat = AudioCompressionFormat.Vorbis,
                 quality = 0.6f,
-                sampleRateSetting = AudioSampleRateSetting.OptimizeSampleRate
+
+                // 不用 OptimizeSampleRate：它会按内容自动降采样，
+                // 表现是 48 kHz 的源在运行时变成 11 kHz，音质发闷，
+                // 而且各段采样率不一致，排查时容易误判成素材有问题
+                sampleRateSetting = AudioSampleRateSetting.PreserveSampleRate
             };
         }
     }

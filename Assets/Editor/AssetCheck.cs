@@ -1,0 +1,74 @@
+using System.Text;
+using UnityEditor;
+using UnityEngine;
+
+namespace ShanhaiBamin.EditorTools
+{
+    /// <summary>
+    /// 字体与音频的自检。菜单：Shanhai Bamin/1. 检查素材。
+    ///
+    /// 为什么需要这个：中文字体缺字在编辑器里看不出来（Windows 有系统字体兜底），
+    /// 但打包到 Quest 上就变成满屏方框。这个问题只有真机才暴露，
+    /// 所以至少要在编辑器里确认字形确实存在。
+    /// </summary>
+    public static class AssetCheck
+    {
+        [MenuItem("Shanhai Bamin/1. 检查素材", false, 1)]
+        public static void Run()
+        {
+            var sb = new StringBuilder();
+
+            // ---- 字体 ----
+            var font = Resources.Load<Font>("Fonts/NotoSansSC-Subset");
+            if (font == null)
+            {
+                sb.AppendLine("[字体] 失败：Resources/Fonts/NotoSansSC-Subset 加载不到");
+            }
+            else
+            {
+                sb.AppendLine($"[字体] 已加载：{font.name}，动态字体={font.dynamic}");
+
+                // 逐字检查字形是否存在。dynamic 字体在 Unity 里
+                // 用 HasCharacter 可以问「这个码位能不能渲染」
+                string probe = "山海八闽民俗馆夯杵擂茶钵客家蓝衫族谱箱竹编谷箩焙笼筛建盏则篓" +
+                               "燕尾脊红砖石狮门神天井福船渔网妈祖蟳埔头饰海螺雾浪礁";
+                int missing = 0;
+                var missingChars = new StringBuilder();
+                foreach (char c in probe)
+                {
+                    if (!font.HasCharacter(c))
+                    {
+                        missing++;
+                        missingChars.Append(c);
+                    }
+                }
+
+                if (missing == 0)
+                {
+                    sb.AppendLine($"[字体] 字形检查通过：{probe.Length} 个抽样汉字全部可渲染");
+                }
+                else
+                {
+                    sb.AppendLine($"[字体] 警告：{missing} 个汉字缺字形 → {missingChars}");
+                }
+            }
+
+            // ---- 音频 ----
+            string[] clips = { "amb_sea", "amb_fire", "amb_wind", "amb_crowd", "amb_rain", "amb_cave" };
+            foreach (var name in clips)
+            {
+                var clip = Resources.Load<AudioClip>($"Audio/{name}");
+                if (clip == null)
+                {
+                    sb.AppendLine($"[音频] 缺失：{name}");
+                    continue;
+                }
+
+                sb.AppendLine($"[音频] {name}：{clip.length:0.0}s，{clip.frequency} Hz，" +
+                              $"{clip.channels} 声道，加载类型={clip.loadType}");
+            }
+
+            Debug.Log("[AssetCheck]\n" + sb);
+        }
+    }
+}
