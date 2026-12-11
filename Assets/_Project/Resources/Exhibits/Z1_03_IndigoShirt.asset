@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 851a4177c2324fb43a47d31f68c8240d, type: 3}
+  m_Name: Z1_03_IndigoShirt
+  m_EditorClassIdentifier: 
+  displayName: "\u5BA2\u5BB6\u84DD\u886B"
+  period: "\u6C11\u56FD"
+  region: "\u95FD\u897F\u5BA2\u5BB6"
+  description: "\u975B\u84DD\u67D3\uFF0C\u8010\u810F\u8010\u78E8\uFF0C\u5BA2\u5BB6\u4EBA\u4E0B\u7530\u4E0A\u5C71\u90FD\u7A7F\u8FD9\u4E00\u4EF6\u3002"
+  isReplica: 0

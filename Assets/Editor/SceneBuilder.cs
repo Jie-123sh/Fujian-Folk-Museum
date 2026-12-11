@@ -3,6 +3,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
+using ShanhaiBamin.Core;
 using ShanhaiBamin.Environment;
 
 namespace ShanhaiBamin.EditorTools
@@ -20,11 +21,13 @@ namespace ShanhaiBamin.EditorTools
     /// </summary>
     public static class SceneBuilder
     {
+        // 12/11 放大过一轮：原尺寸（门厅 8×8、走廊 2.4 宽）在 VR 里像走廊不像展厅，
+        // 两个人并排走会擦肩。现在门洞 3.0、走廊 3.0 宽，各厅面积约翻倍，总长 78 m。
         const float WallThickness = 0.3f;
-        const float DoorWidth = 2.4f;
-        const float DoorHeight = 3.0f;
-        const float CorridorWidth = 2.4f;
-        const float CorridorHeight = 3.2f;
+        const float DoorWidth = 3.0f;
+        const float DoorHeight = 3.4f;
+        const float CorridorWidth = 3.0f;
+        const float CorridorHeight = 3.4f;
 
         const string ScenePath = "Assets/_Project/Scenes/Main.unity";
         const string MaterialDir = "Assets/_Project/Materials";
@@ -43,28 +46,31 @@ namespace ShanhaiBamin.EditorTools
             public bool skipWestWall; // 西墙改用弧墙（山厅）
         }
 
+        // 坐标：以门厅入口地面中心为原点，+Z 为前进方向。
+        // centerZ 是厅中心，走廊统一 4 m 长、3 m 宽，接在两厅墙面之间。
         static readonly RoomDef[] Rooms =
         {
-            new RoomDef { index = 0, label = "门厅", centerZ = 0f,  width = 8f,  depth = 8f,  height = 4.0f, southDoor = false, northDoor = true },
-            new RoomDef { index = 1, label = "山厅", centerZ = 12f, width = 12f, depth = 10f, height = 5.0f, southDoor = true,  northDoor = true, skipWestWall = true },
-            new RoomDef { index = 2, label = "茶厅", centerZ = 24f, width = 8f,  depth = 8f,  height = 4.5f, southDoor = true,  northDoor = true },
-            new RoomDef { index = 3, label = "厝厅", centerZ = 34f, width = 12f, depth = 8f,  height = 5.0f, southDoor = true,  northDoor = true },
-            new RoomDef { index = 4, label = "海厅", centerZ = 46f, width = 14f, depth = 10f, height = 6.0f, southDoor = true,  northDoor = false, openNorth = true },
+            new RoomDef { index = 0, label = "门厅", centerZ = 0f,  width = 12f, depth = 10f, height = 4.5f, southDoor = false, northDoor = true },
+            new RoomDef { index = 1, label = "山厅", centerZ = 15f, width = 16f, depth = 12f, height = 6.5f, southDoor = true,  northDoor = true, skipWestWall = true },
+            new RoomDef { index = 2, label = "茶厅", centerZ = 31f, width = 12f, depth = 12f, height = 5.5f, southDoor = true,  northDoor = true },
+            new RoomDef { index = 3, label = "厝厅", centerZ = 47f, width = 16f, depth = 12f, height = 6.5f, southDoor = true,  northDoor = true },
+            new RoomDef { index = 4, label = "海厅", centerZ = 65f, width = 20f, depth = 16f, height = 7.5f, southDoor = true,  northDoor = false, openNorth = true },
         };
 
         // 走廊：起点 z、终点 z（两端都贴着厅墙）
         static readonly Vector2[] Corridors =
         {
-            new Vector2(4f, 7f),
-            new Vector2(17f, 20f),
-            new Vector2(28f, 30f),
-            new Vector2(38f, 41f),
+            new Vector2(5f, 9f),
+            new Vector2(21f, 25f),
+            new Vector2(37f, 41f),
+            new Vector2(53f, 57f),
         };
 
         static Material matWall;
         static Material matFloor;
         static Material matCeiling;
         static Material matPlinth;
+        static Material matEarth;
 
         [MenuItem("Shanhai Bamin/2. 生成展厅场景", false, 20)]
         public static void BuildFromMenu()
@@ -105,6 +111,9 @@ namespace ShanhaiBamin.EditorTools
 
             // 二十个展位（门厅不放展台，只放地图墙）
             BuildPlinths(root);
+
+            // 山厅的五件器物（其余四厅待建）
+            HallArtifacts.BuildZ1(root);
 
             // 灯光
             var sun = BuildMainLight(root);
@@ -148,18 +157,28 @@ namespace ShanhaiBamin.EditorTools
         {
             System.IO.Directory.CreateDirectory(MaterialDir);
 
-            matWall = LoadOrCreate("M_Wall", new Color(0.72f, 0.71f, 0.68f), 0.10f);
-            matFloor = LoadOrCreate("M_Floor", new Color(0.38f, 0.37f, 0.35f), 0.05f);
-            matCeiling = LoadOrCreate("M_Ceiling", new Color(0.60f, 0.60f, 0.58f), 0.02f);
-            matPlinth = LoadOrCreate("M_Plinth", new Color(0.80f, 0.79f, 0.76f), 0.22f);
+            // 闽地底色：白灰墙、青石地、素顶、灰白展台，山厅另有夯土墙
+            matWall = LoadOrCreate("M_Wall", Palette.Hex("#D6CFC0"), 0.10f);
+            matFloor = LoadOrCreate("M_Floor", Palette.Hex("#6E6F6C"), 0.05f);
+            matCeiling = LoadOrCreate("M_Ceiling", Palette.Hex("#8E8B84"), 0.02f);
+            matPlinth = LoadOrCreate("M_Plinth", Palette.Hex("#CFC9BC"), 0.22f);
+            matEarth = LoadOrCreate("M_Earth", Palette.Hex("#B98B5E"), 0.03f);
         }
 
         static Material LoadOrCreate(string name, Color color, float gloss)
         {
             string path = $"{MaterialDir}/{name}.mat";
             var existing = AssetDatabase.LoadAssetAtPath<Material>(path);
+
             if (existing != null)
             {
+                // 已有材质也要重刷颜色：改色板之后如果不覆盖，场景看起来还是旧配色，
+                // 而且不会有任何提示，只能靠肉眼比对才发现没生效
+                if (existing.HasProperty("_Color"))
+                {
+                    existing.SetColor("_Color", color);
+                    EditorUtility.SetDirty(existing);
+                }
                 return existing;
             }
 
@@ -287,34 +306,39 @@ namespace ShanhaiBamin.EditorTools
         }
 
         /// <summary>
-        /// 山厅的半个土楼：一段半径 5 米的弧形夯土墙。
-        /// 做法是一个反向圆柱内壁（把 X/Z 缩放取负，法线朝内），
-        /// 这样站在里面看到的是弧面的内侧，正是土楼内部的样子。
+        /// 山厅的半个土楼：西侧一段凹向东的夯土弧墙。
+        ///
+        /// 做法改了：原来是一个缩放取负的圆柱内壁，问题是圆柱是**整圈**的，
+        /// 弧的另一半会从房间中间穿过去，把南门到北门的通道截断两次。
+        /// 现在用 18 块薄板沿半圆排，只占西侧，弧的两端正好落在南北墙上。
+        ///
+        /// 圆心放在 x = -halfW + r，半径 r = 6，弧从南墙 x=-2 处起，绕到西墙中点，
+        /// 再到北墙 x=-2 处止。弧以西是封闭死区，玩家进不去，也不影响展位。
         /// </summary>
         static void BuildArcWall(Transform parent, RoomDef r)
         {
-            float radius = 5f;
+            const float radius = 6f;
+            const int segments = 18;
+
+            float centerX = -r.width * 0.5f + radius; // -2，弧终点落在 x=-2 的南北墙上
             float centerZ = r.centerZ;
-            float centerX = -r.width * 0.5f + radius;
 
-            var go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            go.name = "Wall_Arc";
-            go.transform.SetParent(parent, false);
-            go.transform.position = new Vector3(centerX, r.height * 0.5f, centerZ);
-            go.transform.localScale = new Vector3(-radius * 2f, r.height * 0.5f, radius * 2f);
+            var root = new GameObject("Wall_Arc").transform;
+            root.SetParent(parent, false);
 
-            var mr = go.GetComponent<MeshRenderer>();
-            if (mr != null)
+            float segLen = 2f * radius * Mathf.Sin(Mathf.PI / (segments * 2f)) * 1.04f; // 4% 重叠，避免拼缝漏光
+
+            for (int i = 0; i < segments; i++)
             {
-                mr.sharedMaterial = matWall;
-                mr.shadowCastingMode = ShadowCastingMode.Off;
-            }
+                float a = Mathf.PI * 0.5f + Mathf.PI * (i + 0.5f) / segments; // 90° → 270°
+                float x = centerX + radius * Mathf.Cos(a);
+                float z = centerZ + radius * Mathf.Sin(a);
 
-            // 圆柱自带胶囊碰撞体，对静态墙没用，删掉省一层
-            var col = go.GetComponent<Collider>();
-            if (col != null)
-            {
-                Object.DestroyImmediate(col);
+                var seg = Cube($"Arc_{i:00}", new Vector3(x, r.height * 0.5f, z),
+                    new Vector3(segLen, r.height, WallThickness), matEarth, root);
+
+                // 立方体的 +Z 朝外（背离圆心），宽度方向自动落在切线上
+                seg.transform.localRotation = Quaternion.LookRotation(new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)));
             }
         }
 
@@ -343,8 +367,8 @@ namespace ShanhaiBamin.EditorTools
             var plane = GameObject.CreatePrimitive(PrimitiveType.Plane);
             plane.name = "SeaPlane";
             plane.transform.SetParent(seaRoot, false);
-            plane.transform.position = new Vector3(0f, -0.6f, 51f + 25f);
-            plane.transform.localScale = new Vector3(6f, 1f, 4f);
+            plane.transform.position = new Vector3(0f, -0.6f, 78f);
+            plane.transform.localScale = new Vector3(10f, 1f, 6f);
 
             var col = plane.GetComponent<Collider>();
             if (col != null)
@@ -397,18 +421,19 @@ namespace ShanhaiBamin.EditorTools
                     continue; // 门厅只放地图墙，不放展台
                 }
 
-                float halfD = r.depth * 0.5f;
                 float offsetX = r.width / 3f;
                 float offsetZ = r.depth / 3f;
 
-                // 南侧两件、北侧三件，中间留出从南门到北门的通道
-                Vector2Int[] slots =
+                // 5 个展位：四角 + 一个偏东的中位。
+                // 中位不能放在 x=0：南北门都在 x=0，正中摆一个 0.8 米的台子
+                // 会把唯一通道堵死，玩家进门就顶住。
+                Vector2[] slots =
                 {
-                    new Vector2Int(-1, -1),
-                    new Vector2Int(1, -1),
-                    new Vector2Int(-1, 1),
-                    new Vector2Int(0, 1),
-                    new Vector2Int(1, 1),
+                    new Vector2(-1f, -1f),
+                    new Vector2(1f, -1f),
+                    new Vector2(-1f, 1f),
+                    new Vector2(1f, 1f),
+                    new Vector2(0.55f, 0f),
                 };
 
                 for (int s = 0; s < slots.Length; s++)
@@ -419,22 +444,37 @@ namespace ShanhaiBamin.EditorTools
                     count++;
                 }
 
-                // 山厅的弧墙占了西侧，把最靠西的一件移到东侧
+                // 山厅西侧被弧墙占了 6 米，5 个展位全部改到东侧与中线以东。
+                // 位置写死而不是按比例算，是因为弧墙半径是固定 6 m，
+                // 按比例算出来的点会落进弧墙里。
                 if (r.skipWestWall)
                 {
-                    // 展台命名规则是 Plinth_{编号:00}_Z{厅号}，这里三部分都要对上。
-                    // 之前写成 "Plinth_{count - 5}"，Find 找不到会返回 null 而不报错，
-                    // 表现是移位完全没生效、也看不到任何警告
-                    var westmost = plinthRoot.Find($"Plinth_{count - 5:00}_Z{r.index}");
-                    if (westmost != null)
+                    float[,] eastLayout =
                     {
-                        // y 必须是 0：台体本身已在根节点上方 0.45 处，
-                        // 根节点再抬 0.45 会让整个展台悬空半米
-                        westmost.localPosition = new Vector3(offsetX, 0f, r.centerZ - offsetZ);
-                        var spot = westmost.Find("Spot");
+                        { 2.6f, -4f },
+                        { 2.6f,  4f },
+                        { 5.6f, -4f },
+                        { 5.6f,  4f },
+                        { 4.1f,  0f },
+                    };
+
+                    for (int s = 0; s < 5; s++)
+                    {
+                        // 展台命名规则是 Plinth_{编号:00}_Z{厅号}，三部分都要对上
+                        var p = plinthRoot.Find($"Plinth_{count - 5 + s:00}_Z{r.index}");
+                        if (p == null)
+                        {
+                            Debug.LogWarning($"[SceneBuilder] 找不到 Plinth_{count - 5 + s:00}_Z{r.index}，山厅展位未重排");
+                            continue;
+                        }
+
+                        var pos = new Vector3(eastLayout[s, 0], 0f, r.centerZ + eastLayout[s, 1]);
+                        p.localPosition = pos;
+
+                        var spot = p.Find("Spot");
                         if (spot != null)
                         {
-                            spot.position = new Vector3(offsetX, 3.2f, r.centerZ - offsetZ);
+                            spot.position = new Vector3(pos.x, Mathf.Min(3.2f, r.height - 0.4f), pos.z);
                         }
                     }
                 }
@@ -449,18 +489,18 @@ namespace ShanhaiBamin.EditorTools
             go.transform.SetParent(parent, false);
             go.transform.position = new Vector3(x, 0f, z);
 
-            // 台体
-            Cube("Body", new Vector3(0f, 0.45f, 0f), new Vector3(0.8f, 0.9f, 0.8f), matPlinth, go.transform);
+            // 台体：1.0 × 1.0 × 0.95。厅放大之后 0.8 的台子在 16 米宽的厅里显得很小
+            Cube("Body", new Vector3(0f, 0.475f, 0f), new Vector3(1.0f, 0.95f, 1.0f), matPlinth, go.transform);
 
             // 铭牌：贴在正面（朝南），向外倾 15 度
-            var plate = Cube("Plate", new Vector3(0f, 0.70f, -0.42f), new Vector3(0.3f, 0.15f, 0.02f), matPlinth, go.transform);
+            var plate = Cube("Plate", new Vector3(0f, 0.74f, -0.52f), new Vector3(0.42f, 0.2f, 0.02f), matPlinth, go.transform);
             plate.transform.localRotation = Quaternion.Euler(-15f, 0f, 0f);
 
             // 射灯：展台正上方，朝下打
             var spotGo = new GameObject("Spot");
             spotGo.transform.SetParent(go.transform, false);
             spotGo.transform.position = new Vector3(x, Mathf.Min(3.2f, roomHeight - 0.4f), z);
-            spotGo.transform.LookAt(new Vector3(x, 0.9f, z));
+            spotGo.transform.LookAt(new Vector3(x, 0.95f, z));
 
             var light = spotGo.AddComponent<Light>();
             light.type = LightType.Spot;
@@ -517,8 +557,8 @@ namespace ShanhaiBamin.EditorTools
             var rig = new GameObject("PlayerPreview");
             rig.transform.SetParent(parent, false);
 
-            // 出生点：门厅入口内侧。门厅 z 从 -4 到 4，站在 -2.2 处离门 1.8 米
-            rig.transform.position = new Vector3(0f, 0f, -2.2f);
+            // 出生点：门厅入口内侧。门厅 z 从 -5 到 5，站在 -3.2 处离北门 8.2 米
+            rig.transform.position = new Vector3(0f, 0f, -3.2f);
 
             var controller = rig.AddComponent<CharacterController>();
             controller.height = 1.7f;
@@ -535,6 +575,10 @@ namespace ShanhaiBamin.EditorTools
             cam.fieldOfView = 70f;
             cam.nearClipPlane = 0.05f;
             cam.farClipPlane = 200f;
+            // 不用天空盒：馆内看不到天，只有海厅北面那一整面开口能看到外面。
+            // 用纯色背景，颜色取海天冷蓝，正好接上海厅的远景海面
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.backgroundColor = Palette.Hex("#A8C8DA");
             head.tag = "MainCamera";
 
             // 场景里只能有一个 AudioListener，否则控制台会一直刷警告
