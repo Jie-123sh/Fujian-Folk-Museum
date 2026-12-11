@@ -273,6 +273,56 @@ namespace ShanhaiBamin.EditorTools
             so.ApplyModifiedPropertiesWithoutUndo();
 
             zones.Add(zone);
+
+            // 厅级环境声：每个厅一段循环底噪，音量靠距离衰减。
+            // 挂在厅根节点而不是展台上——展台上的 AudioSource 是走近才响的讲解音，
+            // 环境声要一进厅就在，两者用途不同。
+            BuildRoomAmbience(roomRoot, r);
+        }
+
+        /// <summary>
+        /// 每个展厅的环境声。对应关系见 SOURCES.md：
+        /// 门厅=人群（进场）、山厅=风（雾中山路）、茶厅=火（炭焙）、
+        /// 厝厅=人群（市井）、海厅=海浪。
+        /// 雨声留给走廊，因为福建多雨，但厅内不该下雨。
+        /// </summary>
+        static void BuildRoomAmbience(Transform roomRoot, RoomDef r)
+        {
+            string clipName = r.index switch
+            {
+                0 => "amb_crowd",   // 门厅：人流与低语
+                1 => "amb_wind",    // 山厅：山风穿雾
+                2 => "amb_fire",    // 茶厅：炭焙火声
+                3 => "amb_crowd",   // 厝厅：市井人声
+                4 => "amb_sea",     // 海厅：海浪
+                _ => null
+            };
+
+            if (string.IsNullOrEmpty(clipName))
+            {
+                return;
+            }
+
+            var clip = AssetDatabase.LoadAssetAtPath<AudioClip>($"Assets/_Project/Resources/Audio/{clipName}.ogg");
+            if (clip == null)
+            {
+                Debug.LogWarning($"[SceneBuilder] 找不到环境声 {clipName}.ogg，{r.label} 将没有声音");
+                return;
+            }
+
+            var go = new GameObject("Ambience");
+            go.transform.SetParent(roomRoot, false);
+            go.transform.position = new Vector3(0f, r.height * 0.5f, r.centerZ);
+
+            var src = go.AddComponent<AudioSource>();
+            src.clip = clip;
+            src.loop = true;
+            src.playOnAwake = true;
+            src.spatialBlend = 0.35f;   // 略偏 3D，保留方向感但不至于走进角落就没声
+            src.rolloffMode = AudioRolloffMode.Linear;
+            src.minDistance = r.width * 0.6f;
+            src.maxDistance = r.width * 1.8f;
+            src.volume = 0.28f;         // 底噪要低，否则盖过讲解和交互反馈
         }
 
         static void BuildSideWall(string name, float x, float centerZ, float depth, float height, Transform parent)
@@ -356,6 +406,26 @@ namespace ShanhaiBamin.EditorTools
             float halfW = CorridorWidth * 0.5f;
             Cube("Wall_West", new Vector3(-halfW, CorridorHeight * 0.5f, centerZ), new Vector3(WallThickness, CorridorHeight, length), matWall, corridor);
             Cube("Wall_East", new Vector3(halfW, CorridorHeight * 0.5f, centerZ), new Vector3(WallThickness, CorridorHeight, length), matWall, corridor);
+
+            // 走廊放雨声：福建多雨，厅内不宜下雨，走廊正好作为气候过渡。
+            // 同时它把相邻两个厅的底噪隔开，避免两段环境声在门洞处直接拼接。
+            var rain = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Resources/Audio/amb_rain.ogg");
+            if (rain != null)
+            {
+                var go = new GameObject("Ambience_Rain");
+                go.transform.SetParent(corridor, false);
+                go.transform.position = new Vector3(0f, CorridorHeight * 0.5f, centerZ);
+
+                var src = go.AddComponent<AudioSource>();
+                src.clip = rain;
+                src.loop = true;
+                src.playOnAwake = true;
+                src.spatialBlend = 0.25f;
+                src.rolloffMode = AudioRolloffMode.Linear;
+                src.minDistance = 3f;
+                src.maxDistance = 12f;
+                src.volume = 0.18f;   // 走廊是过渡空间，雨声要压得比厅内更轻
+            }
         }
 
         static void BuildSeaView(Transform parent)

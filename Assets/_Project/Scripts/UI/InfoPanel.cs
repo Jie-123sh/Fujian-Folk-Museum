@@ -126,12 +126,32 @@ namespace ShanhaiBamin.UI
             rect.offsetMax = Vector2.zero;
         }
 
+        static Font cachedFont;
+
         /// <summary>
-        /// 找一款支持中文的系统字体。Windows 一般是微软雅黑，
-        /// Android（Quest）上是 Noto Sans CJK，两者都能覆盖简体中文。
+        /// 取一款支持中文的字体。
+        /// 优先用工程内的思源黑体子集（Assets/_Project/Resources/Fonts），
+        /// 因为 Quest 上装的是 Android 系统，字体列表和 Windows 完全不同，
+        /// 靠系统字体名去猜会在真机上缺字、显示成方框，而且编辑器里看不出来。
+        /// 只有工程内字体丢失时才退回系统字体。
         /// </summary>
         static Font ResolveFont(int size)
         {
+            if (cachedFont != null)
+            {
+                return cachedFont;
+            }
+
+            var bundled = Resources.Load<Font>("Fonts/NotoSansSC-Subset");
+            if (bundled != null)
+            {
+                cachedFont = bundled;
+                return cachedFont;
+            }
+
+            Debug.LogWarning("[InfoPanel] 没找到 Resources/Fonts/NotoSansSC-Subset，" +
+                             "退回系统字体，Quest 上可能出现方框。");
+
             string[] candidates =
             {
                 "Microsoft YaHei", "微软雅黑",
@@ -149,7 +169,8 @@ namespace ShanhaiBamin.UI
                         if (installed[j] != null &&
                             installed[j].IndexOf(candidates[i], StringComparison.OrdinalIgnoreCase) >= 0)
                         {
-                            return Font.CreateDynamicFontFromOSFont(installed[j], size);
+                            cachedFont = Font.CreateDynamicFontFromOSFont(installed[j], size);
+                            return cachedFont;
                         }
                     }
                 }
@@ -159,13 +180,13 @@ namespace ShanhaiBamin.UI
                 Debug.LogWarning($"[InfoPanel] 读取系统字体失败：{e.Message}");
             }
 
-            // 兜底：内置字体（中文会缺字，届时需要往工程里导入开源中文字体）
             var builtin = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             if (builtin == null)
             {
                 builtin = Resources.GetBuiltinResource<Font>("Arial.ttf");
             }
-            return builtin;
+            cachedFont = builtin;
+            return cachedFont;
         }
 
         public void Show(string title, string body)
