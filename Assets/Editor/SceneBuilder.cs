@@ -112,8 +112,11 @@ namespace ShanhaiBamin.EditorTools
             // 二十个展位（门厅不放展台，只放地图墙）
             BuildPlinths(root);
 
-            // 山厅的五件器物（其余四厅待建）
+            // 二十件器物：一个厅一份，全部 Primitive 自拼，套同一套色板
             HallArtifacts.BuildZ1(root);
+            HallArtifacts.BuildZ2(root);
+            HallArtifacts.BuildZ3(root);
+            HallArtifacts.BuildZ4(root);
 
             // 灯光
             var sun = BuildMainLight(root);
@@ -607,11 +610,16 @@ namespace ShanhaiBamin.EditorTools
             go.transform.SetParent(parent, false);
             go.transform.position = new Vector3(x, 0f, z);
 
-            // 台体：1.0 × 1.0 × 0.95。厅放大之后 0.8 的台子在 16 米宽的厅里显得很小
-            Cube("Body", new Vector3(0f, 0.475f, 0f), new Vector3(1.0f, 0.95f, 1.0f), matPlinth, go.transform);
+            // 台体：1.0 × 1.0 × 0.95。厅放大之后 0.8 的台子在 16 米宽的厅里显得很小。
+            // 注意 Cube() 是按世界坐标摆的（建墙时父节点都在原点，所以一直没暴露），
+            // 这里的父节点已经挪到 (x,0,z)，必须再补一次 localPosition，
+            // 否则二十个台体会全部堆在世界原点——表现是器物悬空、地上只剩射灯光斑。
+            var body = Cube("Body", Vector3.zero, new Vector3(1.0f, 0.95f, 1.0f), matPlinth, go.transform);
+            body.transform.localPosition = new Vector3(0f, 0.475f, 0f);
 
             // 铭牌：贴在正面（朝南），向外倾 15 度
-            var plate = Cube("Plate", new Vector3(0f, 0.74f, -0.52f), new Vector3(0.42f, 0.2f, 0.02f), matPlinth, go.transform);
+            var plate = Cube("Plate", Vector3.zero, new Vector3(0.42f, 0.2f, 0.02f), matPlinth, go.transform);
+            plate.transform.localPosition = new Vector3(0f, 0.74f, -0.52f);
             plate.transform.localRotation = Quaternion.Euler(-15f, 0f, 0f);
 
             // 射灯：展台正上方，朝下打

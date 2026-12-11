@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 851a4177c2324fb43a47d31f68c8240d, type: 3}
+  m_Name: Z2_08_JianBowl
+  m_EditorClassIdentifier: 
+  displayName: "\u5EFA\u76CF"
+  period: "\u5B8B\u4EE3"
+  region: "\u95FD\u5317\u5EFA\u9633"
+  description: "\u5B8B\u4EE3\u6597\u8336\u9996\u9009\uFF0C\u5154\u6BEB\u3001\u6CB9\u6EF4\u90FD\u662F\u7A91\u53D8\uFF0C\u4E00\u7A91\u96BE\u5F97\u51E0\u53EA\u597D\u76CF\u3002"
+  isReplica: 0

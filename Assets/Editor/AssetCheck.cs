@@ -31,7 +31,9 @@ namespace ShanhaiBamin.EditorTools
                 // 逐字检查字形是否存在。dynamic 字体在 Unity 里
                 // 用 HasCharacter 可以问「这个码位能不能渲染」
                 string probe = "山海八闽民俗馆夯杵擂茶钵客家蓝衫族谱箱竹编谷箩焙笼筛建盏则篓" +
-                               "燕尾脊红砖石狮门神天井福船渔网妈祖蟳埔头饰海螺雾浪礁";
+                               "燕尾脊红砖石狮门神天井福船渔网妈祖蟳埔头饰海螺雾浪礁" +
+                               "烟炙湄洲簪花围髻冕旒摇橹船舱岩炭翻焙粗细分等级" +
+                               "尖底水密隔舱远洋不沉靛蓝染耐脏耐磨迁徙抬谱祖宗牌";
                 int missing = 0;
                 var missingChars = new StringBuilder();
                 foreach (char c in probe)

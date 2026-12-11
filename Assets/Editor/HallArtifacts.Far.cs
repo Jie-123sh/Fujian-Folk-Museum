@@ -1,0 +1,584 @@
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.XR.Interaction.Toolkit;
+using ShanhaiBamin.Core;
+using ShanhaiBamin.Interaction;
+
+namespace ShanhaiBamin.EditorTools
+{
+    /// <summary>
+    /// 茶厅（Z2）、厝厅（Z3）、海厅（Z4）的十五件器物，全部 Primitive 自拼。
+    ///
+    /// 分离成 partial 文件只是为了让一个文件别过千行，用的还是同一套
+    /// Part / FitCollider / WireExhibit / MakeInfo 辅助，所以尺寸口径与山厅完全一致。
+    ///
+    /// 交互分配（每件只选一种，细则见大纲 5 节）：
+    /// - 摇转两件：茶筛（绕竖轴摇）、焙茶笼（绕竖轴翻焙）
+    /// - 其余十三件：检视，拿起可转、可缩放，松手归位
+    ///
+    /// 尺寸都按"放得进展台"来：展台台面 1.0 × 1.0 米，器物最大边长控制在 1.5 米内，
+    /// 超出的（福船、燕尾脊、渔网）用托架或斜靠，不悬空。
+    /// </summary>
+    public static partial class HallArtifacts
+    {
+        static Material matGlaze, matBrick, matGold, matSail;
+
+        static void EnsureFarMaterials()
+        {
+            if (matGlaze != null)
+            {
+                return;
+            }
+
+            // 建盏的兔毫釉几乎全黑，只有高光处泛褐，所以底色压到接近纯黑
+            matGlaze = LoadOrCreate("M_ArtGlaze", Palette.Hex("#1F1B19"));
+            // 烟炙砖：闽南红砖烧到发暗紫，不是鲜艳的朱红
+            matBrick = LoadOrCreate("M_ArtBrick", Palette.Hex("#9A4A3A"));
+            matGold = LoadOrCreate("M_ArtGold", Palette.Hex("#B08A3E"));
+            matSail = LoadOrCreate("M_ArtSail", Palette.Hex("#D8CCB2"));
+        }
+
+        // ================= 茶厅 · 闽北武夷 =================
+
+        public static void BuildZ2(Transform museumRoot)
+        {
+            var plinthRoot = museumRoot.Find("Plinths");
+            if (plinthRoot == null)
+            {
+                Debug.LogError("[HallArtifacts] 找不到 Plinths 根节点，茶厅器物未生成");
+                return;
+            }
+
+            EnsureFarMaterials();
+
+            BuildTeaRoaster(plinthRoot);
+            BuildTeaSieve(plinthRoot);
+            BuildJianBowl(plinthRoot);
+            BuildTeaScoop(plinthRoot);
+            BuildTeaBasket(plinthRoot);
+
+            Debug.Log("[HallArtifacts] 茶厅 5 件器物已就位");
+        }
+
+        /// <summary>6 焙茶笼：竹笼套在焙坑上，抓住整个笼子绕竖轴翻。</summary>
+        static void BuildTeaRoaster(Transform plinthRoot)
+        {
+            var root = MakeAt(plinthRoot, 5, 2, "Artifact_TeaRoaster");
+
+            Part(root, "Body", PrimitiveType.Cylinder,
+                new Vector3(0f, 0.26f, 0f), new Vector3(0.5f, 0.26f, 0.5f), matBamboo, Vector3.zero);
+            Part(root, "RimTop", PrimitiveType.Cylinder,
+                new Vector3(0f, 0.5f, 0f), new Vector3(0.53f, 0.02f, 0.53f), matWood, Vector3.zero);
+            Part(root, "RimBottom", PrimitiveType.Cylinder,
+                new Vector3(0f, 0.04f, 0f), new Vector3(0.53f, 0.02f, 0.53f), matWood, Vector3.zero);
+            Part(root, "Cap", PrimitiveType.Cylinder,
+                new Vector3(0f, 0.555f, 0f), new Vector3(0.34f, 0.035f, 0.34f), matBamboo, Vector3.zero);
+
+            // 四条竖骨：竹笼是靠骨架撑起来的，光有圆柱看着像纸筒
+            for (int i = 0; i < 4; i++)
+            {
+                float a = Mathf.PI * 0.25f + i * Mathf.PI * 0.5f;
+                Part(root, $"Rib_{i}", PrimitiveType.Cube,
+                    new Vector3(Mathf.Cos(a) * 0.24f, 0.27f, Mathf.Sin(a) * 0.24f),
+                    new Vector3(0.025f, 0.46f, 0.025f), matWood, Vector3.zero);
+            }
+
+            FitCollider(root);
+            var info = MakeInfo("Z2_06_TeaRoaster", "焙茶笼", "清末", "闽北武夷",
+                "岩茶炭焙，笼置焙坑上，翻焙三次，火候差一分味道就变。");
+            WireExhibit(root, info, 2.0f, 0.85f);
+            MakeCrank(root, Vector3.up, 540f, springBack: false);
+        }
+
+        /// <summary>7 茶筛：平放的大筛，抓住绕竖轴摇，筛面微微倾斜。</summary>
+        static void BuildTeaSieve(Transform plinthRoot)
+        {
+            var root = MakeAt(plinthRoot, 6, 2, "Artifact_TeaSieve");
+
+            Part(root, "Mesh", PrimitiveType.Cylinder,
+                new Vector3(0f, 0.12f, 0f), new Vector3(0.5f, 0.012f, 0.5f), matBamboo, new Vector3(4f, 0f, 0f));
+            Part(root, "Hoop", PrimitiveType.Cylinder,
+                new Vector3(0f, 0.13f, 0f), new Vector3(0.53f, 0.03f, 0.53f), matWood, new Vector3(4f, 0f, 0f));
+
+            // 筛下的接末盘，没有它筛子看着是悬空的
+            Part(root, "Tray", PrimitiveType.Cylinder,
+                new Vector3(0f, 0.03f, 0f), new Vector3(0.44f, 0.02f, 0.44f), matClay, Vector3.zero);
+            Part(root, "Foot", PrimitiveType.Cylinder,
+                new Vector3(0f, 0.008f, 0f), new Vector3(0.3f, 0.008f, 0.3f), matWood, Vector3.zero);
+
+            FitCollider(root);
+            var info = MakeInfo("Z2_07_TeaSieve", "茶筛", "民国", "闽北武夷",
+                "筛分茶末，粗的留，细的走，一筛分出三个等级。");
+            WireExhibit(root, info, 2.0f, 0.5f);
+            MakeCrank(root, Vector3.up, 360f, springBack: true);
+        }
+
+        /// <summary>8 建盏：口径 12 cm 的束口盏，黑釉，只能拿起来看。</summary>
+        static void BuildJianBowl(Transform plinthRoot)
+        {
+            var root = MakeAt(plinthRoot, 7, 2, "Artifact_JianBowl");
+
+            Part(root, "Body", PrimitiveType.Cylinder,
+                new Vector3(0f, 0.045f, 0f), new Vector3(0.11f, 0.035f, 0.11f), matGlaze, Vector3.zero);
+            Part(root, "Lip", PrimitiveType.Cylinder,
+                new Vector3(0f, 0.082f, 0f), new Vector3(0.122f, 0.007f, 0.122f), matGlaze, Vector3.zero);
+            Part(root, "Foot", PrimitiveType.Cylinder,
+                new Vector3(0f, 0.006f, 0f), new Vector3(0.05f, 0.006f, 0.05f), matGlaze, Vector3.zero);
+
+            // 盏内一道浅色的釉线，是建盏最好认的特征
+            Part(root, "GlazeLine", PrimitiveType.Cylinder,
+                new Vector3(0f, 0.078f, 0f), new Vector3(0.094f, 0.002f, 0.094f), matBrick, Vector3.zero);
+
+            FitCollider(root);
+            var info = MakeInfo("Z2_08_JianBowl", "建盏", "宋代", "闽北建阳",
+                "宋代斗茶首选，兔毫、油滴都是窑变，一窑难得几只好盏。");
+            WireExhibit(root, info, 1.6f, 0.35f);
+            MakeGrabbable(root, info, inspect: true, anchorDistance: 0.28f);
+        }
+
+        /// <summary>9 茶则：量茶的竹片，一则为一次冲泡的量。</summary>
+        static void BuildTeaScoop(Transform plinthRoot)
+        {
+            var root = MakeAt(plinthRoot, 8, 2, "Artifact_TeaScoop");
+
+            Part(root, "Blade", PrimitiveType.Cube,
+                new Vector3(0f, 0.03f, 0f), new Vector3(0.075f, 0.012f, 0.22f), matBamboo, new Vector3(-6f, 0f, 0f));
+            // 前端上翘的一节，是茶则唯一的造型特征
+            Part(root, "Tip", PrimitiveType.Cube,
+                new Vector3(0f, 0.055f, 0.115f), new Vector3(0.075f, 0.012f, 0.05f), matBamboo, new Vector3(-38f, 0f, 0f));
+            Part(root, "Holder", PrimitiveType.Cube,
+                new Vector3(0f, 0.012f, 0f), new Vector3(0.16f, 0.024f, 0.3f), matWood, Vector3.zero);
+
+            FitCollider(root);
+            var info = MakeInfo("Z2_09_TeaScoop", "茶则", "民国", "闽北武夷",
+                "量茶的竹片，一则为一次冲泡的量，不用秤。");
+            WireExhibit(root, info, 1.6f, 0.3f);
+            MakeGrabbable(root, info, inspect: true, anchorDistance: 0.28f);
+        }
+
+        /// <summary>10 竹焙篓：装茶运输的长竹篓，透气防潮。</summary>
+        static void BuildTeaBasket(Transform plinthRoot)
+        {
+            var root = MakeAt(plinthRoot, 9, 2, "Artifact_TeaBasket");
+
+            Part(root, "Body", PrimitiveType.Cylinder,
+                new Vector3(0f, 0.38f, 0f), new Vector3(0.3f, 0.38f, 0.3f), matBamboo, Vector3.zero);
+            Part(root, "Base", PrimitiveType.Cylinder,
+                new Vector3(0f, 0.02f, 0f), new Vector3(0.32f, 0.02f, 0.32f), matWood, Vector3.zero);
+            // 三道竹箍，竹器的箍间距比看起来重要，等差排下来才像活干过的
+            Part(root, "Hoop1", PrimitiveType.Cylinder,
+                new Vector3(0f, 0.12f, 0f), new Vector3(0.315f, 0.012f, 0.315f), matWood, Vector3.zero);
+            Part(root, "Hoop2", PrimitiveType.Cylinder,
+                new Vector3(0f, 0.38f, 0f), new Vector3(0.315f, 0.012f, 0.315f), matWood, Vector3.zero);
+            Part(root, "Hoop3", PrimitiveType.Cylinder,
+                new Vector3(0f, 0.64f, 0f), new Vector3(0.315f, 0.012f, 0.315f), matWood, Vector3.zero);
+            Part(root, "Handle", PrimitiveType.Cylinder,
+                new Vector3(0f, 0.8f, 0f), new Vector3(0.035f, 0.09f, 0.035f), matWood, new Vector3(0f, 0f, 90f));
+
+            FitCollider(root);
+            var info = MakeInfo("Z2_10_TeaBasket", "竹焙篓", "民国", "闽北武夷",
+                "装茶运输，竹壁透气防潮，一篓装到山下不返青。");
+            WireExhibit(root, info, 2.0f, 1.0f);
+            MakeGrabbable(root, info, inspect: true, anchorDistance: 0.55f);
+        }
+
+        // ================= 厝厅 · 闽南 =================
+
+        public static void BuildZ3(Transform museumRoot)
+        {
+            var plinthRoot = museumRoot.Find("Plinths");
+            if (plinthRoot == null)
+            {
+                Debug.LogError("[HallArtifacts] 找不到 Plinths 根节点，厝厅器物未生成");
+                return;
+            }
+
+            EnsureFarMaterials();
+
+            BuildSwallowRidge(plinthRoot);
+            BuildRedBrick(plinthRoot);
+            BuildStoneLion(plinthRoot);
+            BuildDoorGod(plinthRoot);
+            BuildCourtyardStone(plinthRoot);
+
+            Debug.Log("[HallArtifacts] 厝厅 5 件器物已就位");
+        }
+
+        /// <summary>11 燕尾脊：屋脊两头上翘分叉，脊越高中举人越多。</summary>
+        static void BuildSwallowRidge(Transform plinthRoot)
+        {
+            var root = MakeAt(plinthRoot, 10, 3, "Artifact_SwallowRidge");
+
+            // 垫一个小台把脊抬高，不然贴地摆像一根横放的棍子
+            Part(root, "Stand", PrimitiveType.Cube,
+                new Vector3(0f, 0.05f, 0f), new Vector3(1.1f, 0.1f, 0.3f), matStone, Vector3.zero);
+            Part(root, "Spine", PrimitiveType.Cube,
+                new Vector3(0f, 0.16f, 0f), new Vector3(1.2f, 0.12f, 0.16f), matBrick, Vector3.zero);
+
+            for (int s = -1; s <= 1; s += 2)
+            {
+                Part(root, s < 0 ? "Tip_L" : "Tip_R", PrimitiveType.Cube,
+                    new Vector3(0.6f * s, 0.25f, 0f), new Vector3(0.34f, 0.09f, 0.14f),
+                    matBrick, new Vector3(0f, 0f, -22f * s));
+
+                // 末端再外翻一小片，就是"燕尾"分叉的那一刀
+                Part(root, s < 0 ? "Fork_L" : "Fork_R", PrimitiveType.Cube,
+                    new Vector3(0.79f * s, 0.32f, 0f), new Vector3(0.16f, 0.06f, 0.12f),
+                    matBrick, new Vector3(0f, 0f, -52f * s));
+            }
+
+            FitCollider(root);
+            var info = MakeInfo("Z3_11_SwallowRidge", "燕尾脊构件", "清代", "闽南",
+                "屋脊两端上翘分叉，像燕子尾，脊越高中举人越多。");
+            WireExhibit(root, info, 2.2f, 0.7f);
+            MakeGrabbable(root, info, inspect: true, anchorDistance: 0.55f);
+        }
+
+        /// <summary>12 红砖：烟炙砖，砖面烧出斜纹，砌法叫「出砖入石」。</summary>
+        static void BuildRedBrick(Transform plinthRoot)
+        {
+            var root = MakeAt(plinthRoot, 11, 3, "Artifact_RedBrick");
+
+            // 三块平砌打底、两块立砌、一块斜靠：一小段"出砖入石"的样板
+            for (int i = 0; i < 2; i++)
+            {
+                Part(root, $"BrickFlat_{i}", PrimitiveType.Cube,
+                    new Vector3(-0.14f + i * 0.28f, 0.03f, 0f), new Vector3(0.24f, 0.06f, 0.12f),
+                    matBrick, Vector3.zero);
+            }
+
+            Part(root, "BrickUp", PrimitiveType.Cube,
+                new Vector3(0f, 0.12f, 0f), new Vector3(0.24f, 0.12f, 0.06f), matBrick, Vector3.zero);
+
+            // 白石一块，红白相间才是"出砖入石"
+            Part(root, "Stone", PrimitiveType.Cube,
+                new Vector3(0.3f, 0.05f, 0f), new Vector3(0.18f, 0.1f, 0.14f), matStone, new Vector3(0f, 14f, 0f));
+
+            Part(root, "BrickLean", PrimitiveType.Cube,
+                new Vector3(-0.3f, 0.09f, 0f), new Vector3(0.24f, 0.06f, 0.12f), matBrick,
+                new Vector3(0f, 0f, 24f));
+
+            FitCollider(root);
+            var info = MakeInfo("Z3_12_RedBrick", "烟炙红砖", "清末", "闽南",
+                "烟炙砖，砖面烧出斜纹，砌法叫「出砖入石」，红白相间。");
+            WireExhibit(root, info, 1.8f, 0.4f);
+            MakeGrabbable(root, info, inspect: true, anchorDistance: 0.3f);
+        }
+
+        /// <summary>13 石狮：公狮踩球、母狮护幼，守门镇宅。</summary>
+        static void BuildStoneLion(Transform plinthRoot)
+        {
+            var root = MakeAt(plinthRoot, 12, 3, "Artifact_StoneLion");
+
+            Part(root, "Base", PrimitiveType.Cube,
+                new Vector3(0f, 0.045f, 0f), new Vector3(0.42f, 0.09f, 0.32f), matStone, Vector3.zero);
+            Part(root, "Body", PrimitiveType.Cube,
+                new Vector3(0f, 0.26f, 0f), new Vector3(0.26f, 0.32f, 0.22f), matStone, Vector3.zero);
+            Part(root, "Head", PrimitiveType.Sphere,
+                new Vector3(0f, 0.5f, 0.04f), new Vector3(0.22f, 0.2f, 0.2f), matStone, Vector3.zero);
+
+            // 鬃毛：比头大一圈的扁球，狮子没有它就只是只狗
+            Part(root, "Mane", PrimitiveType.Sphere,
+                new Vector3(0f, 0.48f, -0.02f), new Vector3(0.26f, 0.22f, 0.2f), matStone, Vector3.zero);
+
+            Part(root, "Leg_L", PrimitiveType.Cube,
+                new Vector3(-0.08f, 0.16f, 0.1f), new Vector3(0.07f, 0.2f, 0.07f), matStone, Vector3.zero);
+            Part(root, "Leg_R", PrimitiveType.Cube,
+                new Vector3(0.08f, 0.16f, 0.1f), new Vector3(0.07f, 0.2f, 0.07f), matStone, Vector3.zero);
+            // 脚下的绣球，说明是公狮
+            Part(root, "Ball", PrimitiveType.Sphere,
+                new Vector3(0.09f, 0.07f, 0.13f), new Vector3(0.12f, 0.12f, 0.12f), matStone, Vector3.zero);
+
+            FitCollider(root);
+            var info = MakeInfo("Z3_13_StoneLion", "石狮", "清代", "闽南",
+                "守门镇宅，公狮踩球、母狮护幼，闽南石雕一刀下去不返工。");
+            WireExhibit(root, info, 2.0f, 0.85f);
+            MakeGrabbable(root, info, inspect: true, anchorDistance: 0.5f);
+        }
+
+        /// <summary>14 木雕门神：门板彩绘，秦琼尉迟恭分立左右，年年重描。</summary>
+        static void BuildDoorGod(Transform plinthRoot)
+        {
+            var root = MakeAt(plinthRoot, 13, 3, "Artifact_DoorGod");
+
+            Part(root, "Board", PrimitiveType.Cube,
+                new Vector3(0f, 0.6f, 0f), new Vector3(0.5f, 1.15f, 0.05f), matWood, Vector3.zero);
+            // 袍身的红：门神画的主色，整块板子有一半是这身红
+            Part(root, "Robe", PrimitiveType.Cube,
+                new Vector3(0f, 0.42f, 0.032f), new Vector3(0.34f, 0.6f, 0.02f), matBrick, Vector3.zero);
+            Part(root, "Belt", PrimitiveType.Cube,
+                new Vector3(0f, 0.5f, 0.05f), new Vector3(0.34f, 0.06f, 0.02f), matGold, Vector3.zero);
+            Part(root, "Face", PrimitiveType.Sphere,
+                new Vector3(0f, 0.86f, 0.04f), new Vector3(0.16f, 0.18f, 0.08f), matSail, Vector3.zero);
+            Part(root, "Crown", PrimitiveType.Cube,
+                new Vector3(0f, 0.99f, 0.04f), new Vector3(0.22f, 0.1f, 0.06f), matGold, Vector3.zero);
+
+            // 斜靠的支撑：门板竖直立在台面上不稳，加一根后撑
+            Part(root, "Prop", PrimitiveType.Cube,
+                new Vector3(0f, 0.18f, -0.16f), new Vector3(0.3f, 0.36f, 0.04f), matWood, new Vector3(26f, 0f, 0f));
+
+            FitCollider(root);
+            var info = MakeInfo("Z3_14_DoorGod", "木雕门神", "清末", "闽南",
+                "门板彩绘，秦琼尉迟恭分立左右，年年重描。");
+            WireExhibit(root, info, 2.0f, 1.25f);
+            MakeGrabbable(root, info, inspect: true, anchorDistance: 0.7f);
+        }
+
+        /// <summary>15 天井石：四面坡向中央，雨水「四水归堂」。</summary>
+        static void BuildCourtyardStone(Transform plinthRoot)
+        {
+            var root = MakeAt(plinthRoot, 14, 3, "Artifact_CourtyardStone");
+
+            Part(root, "Floor", PrimitiveType.Cube,
+                new Vector3(0f, 0.075f, 0f), new Vector3(1.0f, 0.15f, 0.42f), matStone, Vector3.zero);
+            Part(root, "Gutter_N", PrimitiveType.Cube,
+                new Vector3(0f, 0.16f, 0.2f), new Vector3(1.0f, 0.03f, 0.05f), matStone, new Vector3(-6f, 0f, 0f));
+            Part(root, "Gutter_S", PrimitiveType.Cube,
+                new Vector3(0f, 0.16f, -0.2f), new Vector3(1.0f, 0.03f, 0.05f), matStone, new Vector3(6f, 0f, 0f));
+            // 中央的低洼：四条坡汇到这一处，是"归堂"的落水点
+            Part(root, "Basin", PrimitiveType.Cylinder,
+                new Vector3(0f, 0.152f, 0f), new Vector3(0.3f, 0.004f, 0.22f), matGlaze, Vector3.zero);
+
+            FitCollider(root);
+            var info = MakeInfo("Z3_15_CourtyardStone", "天井石", "清代", "闽南",
+                "天井四面坡向中央，雨水「四水归堂」，肥水不外流。");
+            WireExhibit(root, info, 2.0f, 0.55f);
+            MakeGrabbable(root, info, inspect: true, anchorDistance: 0.5f);
+        }
+
+        // ================= 海厅 · 闽南沿海 =================
+
+        public static void BuildZ4(Transform museumRoot)
+        {
+            var plinthRoot = museumRoot.Find("Plinths");
+            if (plinthRoot == null)
+            {
+                Debug.LogError("[HallArtifacts] 找不到 Plinths 根节点，海厅器物未生成");
+                return;
+            }
+
+            EnsureFarMaterials();
+
+            BuildFuchuan(plinthRoot);
+            BuildFishingNet(plinthRoot);
+            BuildMazuStatue(plinthRoot);
+            BuildXunpuHeaddress(plinthRoot);
+            BuildConchHorn(plinthRoot);
+
+            Debug.Log("[HallArtifacts] 海厅 5 件器物已就位");
+        }
+
+        /// <summary>16 福船：尖底、水密隔舱，一舱破进水其余舱仍密闭。</summary>
+        static void BuildFuchuan(Transform plinthRoot)
+        {
+            var root = MakeAt(plinthRoot, 15, 4, "Artifact_Fuchuan");
+
+            // 船身分三段：中段最宽，首尾收窄上翘。这是福船最容易被认出来的形状
+            Part(root, "HullMid", PrimitiveType.Cube,
+                new Vector3(0f, 0.12f, 0f), new Vector3(0.72f, 0.14f, 0.3f), matWood, Vector3.zero);
+            Part(root, "HullBow", PrimitiveType.Cube,
+                new Vector3(0.44f, 0.17f, 0f), new Vector3(0.24f, 0.13f, 0.2f), matWood, new Vector3(0f, 0f, 14f));
+            Part(root, "HullStern", PrimitiveType.Cube,
+                new Vector3(-0.44f, 0.18f, 0f), new Vector3(0.24f, 0.14f, 0.22f), matWood, new Vector3(0f, 0f, -12f));
+
+            // 舷墙：两侧各一条，船才有"深"的感觉
+            Part(root, "Rail_L", PrimitiveType.Cube,
+                new Vector3(0f, 0.24f, 0.13f), new Vector3(0.8f, 0.1f, 0.04f), matBrick, Vector3.zero);
+            Part(root, "Rail_R", PrimitiveType.Cube,
+                new Vector3(0f, 0.24f, -0.13f), new Vector3(0.8f, 0.1f, 0.04f), matBrick, Vector3.zero);
+
+            Part(root, "Mast", PrimitiveType.Cylinder,
+                new Vector3(0f, 0.62f, 0f), new Vector3(0.035f, 0.34f, 0.035f), matWood, Vector3.zero);
+            Part(root, "Sail", PrimitiveType.Cube,
+                new Vector3(-0.05f, 0.72f, 0f), new Vector3(0.42f, 0.5f, 0.015f), matSail, Vector3.zero);
+            Part(root, "Yard", PrimitiveType.Cylinder,
+                new Vector3(-0.05f, 0.96f, 0f), new Vector3(0.03f, 0.24f, 0.03f), matWood, new Vector3(0f, 0f, 90f));
+
+            // 托架：船比台面长，两头要垫起来，不能悬空
+            Part(root, "Stand_L", PrimitiveType.Cube,
+                new Vector3(-0.42f, 0.03f, 0f), new Vector3(0.18f, 0.06f, 0.28f), matStone, Vector3.zero);
+            Part(root, "Stand_R", PrimitiveType.Cube,
+                new Vector3(0.42f, 0.03f, 0f), new Vector3(0.18f, 0.06f, 0.28f), matStone, Vector3.zero);
+
+            FitCollider(root);
+            var info = MakeInfo("Z4_16_Fuchuan", "福船模型", "明代形制", "闽南沿海",
+                "尖底、水密隔舱，一舱破进水其余舱仍密闭，远洋不沉。");
+            WireExhibit(root, info, 2.4f, 1.2f);
+            MakeGrabbable(root, info, inspect: true, anchorDistance: 0.8f);
+        }
+
+        /// <summary>17 渔网：近海张网，网眼大小定鱼获。</summary>
+        static void BuildFishingNet(Transform plinthRoot)
+        {
+            var root = MakeAt(plinthRoot, 16, 4, "Artifact_FishingNet");
+
+            Part(root, "Post_L", PrimitiveType.Cylinder,
+                new Vector3(-0.42f, 0.45f, 0f), new Vector3(0.045f, 0.45f, 0.045f), matWood, Vector3.zero);
+            Part(root, "Post_R", PrimitiveType.Cylinder,
+                new Vector3(0.42f, 0.45f, 0f), new Vector3(0.045f, 0.45f, 0.045f), matWood, Vector3.zero);
+            Part(root, "Bar", PrimitiveType.Cylinder,
+                new Vector3(0f, 0.88f, 0f), new Vector3(0.04f, 0.42f, 0.04f), matWood, new Vector3(0f, 0f, 90f));
+
+            // 网面用细条拼，横五竖五。真贴一张网格图在纯色展厅里会显得脏，
+            // 用几何条既能看出网眼，又跟全馆的低多边形风格对上
+            for (int i = 0; i < 5; i++)
+            {
+                float t = i / 4f;
+                Part(root, $"NetH_{i}", PrimitiveType.Cube,
+                    new Vector3(0f, 0.86f - t * 0.72f, 0f), new Vector3(0.82f, 0.008f, 0.008f), matSail, Vector3.zero);
+                Part(root, $"NetV_{i}", PrimitiveType.Cube,
+                    new Vector3(-0.4f + t * 0.8f, 0.5f, 0f), new Vector3(0.008f, 0.72f, 0.008f), matSail, Vector3.zero);
+            }
+
+            FitCollider(root);
+            var info = MakeInfo("Z4_17_FishingNet", "渔网", "民国", "闽南沿海",
+                "近海张网，网眼大小定鱼获，网眼太小连鱼苗一起捞。");
+            WireExhibit(root, info, 2.2f, 1.05f);
+            MakeGrabbable(root, info, inspect: true, anchorDistance: 0.75f);
+        }
+
+        /// <summary>18 妈祖像：出海前先拜，船上供一尊小像随行。</summary>
+        static void BuildMazuStatue(Transform plinthRoot)
+        {
+            var root = MakeAt(plinthRoot, 17, 4, "Artifact_MazuStatue");
+
+            Part(root, "Base", PrimitiveType.Cylinder,
+                new Vector3(0f, 0.035f, 0f), new Vector3(0.26f, 0.035f, 0.26f), matWood, Vector3.zero);
+            Part(root, "Pedestal", PrimitiveType.Cylinder,
+                new Vector3(0f, 0.09f, 0f), new Vector3(0.2f, 0.05f, 0.2f), matGold, Vector3.zero);
+
+            // 身：下摆宽、上身窄，两段圆柱叠出来就是坐像的轮廓
+            Part(root, "Skirt", PrimitiveType.Cylinder,
+                new Vector3(0f, 0.2f, 0f), new Vector3(0.17f, 0.09f, 0.17f), matBrick, Vector3.zero);
+            Part(root, "Torso", PrimitiveType.Cylinder,
+                new Vector3(0f, 0.33f, 0f), new Vector3(0.13f, 0.07f, 0.13f), matBrick, Vector3.zero);
+            Part(root, "Head", PrimitiveType.Sphere,
+                new Vector3(0f, 0.46f, 0f), new Vector3(0.1f, 0.11f, 0.1f), matGold, Vector3.zero);
+            // 冕旒：妈祖的冠是平顶带垂珠，区别于一般佛像的螺髻
+            Part(root, "Crown", PrimitiveType.Cube,
+                new Vector3(0f, 0.53f, 0f), new Vector3(0.14f, 0.035f, 0.12f), matGold, Vector3.zero);
+            Part(root, "Board", PrimitiveType.Cube,
+                new Vector3(0f, 0.28f, 0.08f), new Vector3(0.09f, 0.16f, 0.015f), matWood, new Vector3(8f, 0f, 0f));
+
+            FitCollider(root);
+            var info = MakeInfo("Z4_18_MazuStatue", "妈祖像", "清代", "湄洲",
+                "湄洲妈祖，出海前先拜，船上供一尊小像随行。");
+            WireExhibit(root, info, 1.8f, 0.7f);
+            MakeGrabbable(root, info, inspect: true, anchorDistance: 0.35f);
+        }
+
+        /// <summary>19 蟳埔女头饰：簪花围，鲜花串成环，一年四季换着戴。</summary>
+        static void BuildXunpuHeaddress(Transform plinthRoot)
+        {
+            var root = MakeAt(plinthRoot, 18, 4, "Artifact_XunpuHeaddress");
+
+            // 发髻：蟳埔女的髻盘得很高，是整套头饰的基座
+            Part(root, "Bun", PrimitiveType.Sphere,
+                new Vector3(0f, 0.24f, 0f), new Vector3(0.2f, 0.24f, 0.2f), matGlaze, Vector3.zero);
+
+            // 两圈花：外圈大花、内圈小花，共 18 朵
+            for (int i = 0; i < 10; i++)
+            {
+                float a = i * Mathf.PI * 2f / 10f;
+                Part(root, $"FlowerA_{i}", PrimitiveType.Sphere,
+                    new Vector3(Mathf.Cos(a) * 0.16f, 0.2f, Mathf.Sin(a) * 0.16f),
+                    new Vector3(0.07f, 0.07f, 0.07f), i % 2 == 0 ? matBrick : matSail, Vector3.zero);
+            }
+            for (int i = 0; i < 8; i++)
+            {
+                float a = i * Mathf.PI * 2f / 8f + 0.2f;
+                Part(root, $"FlowerB_{i}", PrimitiveType.Sphere,
+                    new Vector3(Mathf.Cos(a) * 0.19f, 0.32f, Mathf.Sin(a) * 0.19f),
+                    new Vector3(0.055f, 0.055f, 0.055f), i % 2 == 0 ? matGold : matBrick, Vector3.zero);
+            }
+
+            // 金簪横插一支，簪头一颗珠
+            Part(root, "Pin", PrimitiveType.Cylinder,
+                new Vector3(0f, 0.33f, 0f), new Vector3(0.012f, 0.12f, 0.012f), matGold, new Vector3(0f, 0f, 90f));
+            Part(root, "PinHead", PrimitiveType.Sphere,
+                new Vector3(0.13f, 0.33f, 0f), new Vector3(0.05f, 0.05f, 0.05f), matGold, Vector3.zero);
+
+            FitCollider(root);
+            var info = MakeInfo("Z4_19_XunpuHeaddress", "蟳埔女头饰", "当代", "泉州蟳埔",
+                "簪花围，鲜花串成环，一年四季换着戴，出海人家的女人。");
+            WireExhibit(root, info, 1.8f, 0.6f);
+            MakeGrabbable(root, info, inspect: true, anchorDistance: 0.32f);
+        }
+
+        /// <summary>20 海螺号：出海号令，螺声一响全村知道船要走了。</summary>
+        static void BuildConchHorn(Transform plinthRoot)
+        {
+            var root = MakeAt(plinthRoot, 19, 4, "Artifact_ConchHorn");
+
+            // 三段圆锥（用逐渐变细的圆柱近似）拼出螺的喇叭形，轴沿 X
+            Part(root, "Tail", PrimitiveType.Cylinder,
+                new Vector3(-0.14f, 0.1f, 0f), new Vector3(0.05f, 0.1f, 0.05f), matSail, new Vector3(0f, 0f, 90f));
+            Part(root, "Mid", PrimitiveType.Cylinder,
+                new Vector3(0.02f, 0.1f, 0f), new Vector3(0.1f, 0.11f, 0.1f), matSail, new Vector3(0f, 0f, 90f));
+            Part(root, "Mouth", PrimitiveType.Cylinder,
+                new Vector3(0.16f, 0.1f, 0f), new Vector3(0.17f, 0.09f, 0.17f), matSail, new Vector3(0f, 0f, 90f));
+            // 口沿一圈深色，喇叭口才不像个白色圆盘
+            Part(root, "Lip", PrimitiveType.Cylinder,
+                new Vector3(0.245f, 0.1f, 0f), new Vector3(0.19f, 0.012f, 0.19f), matBrick, new Vector3(0f, 0f, 90f));
+
+            Part(root, "Stand", PrimitiveType.Cube,
+                new Vector3(0f, 0.03f, 0f), new Vector3(0.5f, 0.06f, 0.24f), matWood, Vector3.zero);
+
+            FitCollider(root);
+            var info = MakeInfo("Z4_20_ConchHorn", "海螺号", "民国", "闽南沿海",
+                "出海号令，螺声一响全村知道船要走了。");
+            WireExhibit(root, info, 1.8f, 0.45f);
+            MakeGrabbable(root, info, inspect: true, anchorDistance: 0.32f);
+        }
+
+        // ================= 共用 =================
+
+        /// <summary>按全局编号与厅号找展台，编号接在 Z1 的 00–04 之后。</summary>
+        static Transform MakeAt(Transform plinthRoot, int number, int zone, string name)
+        {
+            var plinth = plinthRoot.Find($"Plinth_{number:00}_Z{zone}");
+            if (plinth == null)
+            {
+                Debug.LogError($"[HallArtifacts] 找不到 Plinth_{number:00}_Z{zone}");
+                return null;
+            }
+
+            var go = new GameObject(name);
+            go.transform.SetParent(plinth, false);
+            go.transform.localPosition = new Vector3(0f, PlinthTop + 0.002f, 0f);
+            return go.transform;
+        }
+
+        /// <summary>摇转件：手转、物原地转，抓取时不跟随手柄位移。</summary>
+        static void MakeCrank(Transform root, Vector3 axis, float maxAngle, bool springBack)
+        {
+            var rb = root.gameObject.AddComponent<Rigidbody>();
+            rb.isKinematic = true;
+            rb.useGravity = false;
+
+            var grab = root.gameObject.AddComponent<XRGrabInteractable>();
+            grab.trackPosition = false;
+            grab.trackRotation = false;
+            grab.throwOnDetach = false;
+
+            var crank = root.gameObject.AddComponent<HandCrank>();
+            var so = new SerializedObject(crank);
+            so.FindProperty("axis").vector3Value = axis;
+            so.FindProperty("maxAngle").floatValue = maxAngle;
+            so.FindProperty("springBack").boolValue = springBack;
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            // 悬停提示照挂：能转的器物更需要"这里有东西可动"的信号
+            var hover = root.gameObject.AddComponent<HoverHighlight>();
+            var renderers = root.GetComponentsInChildren<Renderer>();
+            var soHover = new SerializedObject(hover);
+            var arr = soHover.FindProperty("targets");
+            arr.arraySize = renderers.Length;
+            for (int i = 0; i < renderers.Length; i++)
+            {
+                arr.GetArrayElementAtIndex(i).objectReferenceValue = renderers[i];
+            }
+            soHover.ApplyModifiedPropertiesWithoutUndo();
+        }
+    }
+}

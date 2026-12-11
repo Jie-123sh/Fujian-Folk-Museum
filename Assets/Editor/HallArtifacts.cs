@@ -22,7 +22,7 @@ namespace ShanhaiBamin.EditorTools
     /// Inspectable 把器物吸附到相机前，HandCrank 原地转 transform，同时生效会互相覆盖姿态。
     /// 所以这里每件只选一种。
     /// </summary>
-    public static class HallArtifacts
+    public static partial class HallArtifacts
     {
         const float PlinthTop = 0.95f;
         const string MaterialDir = "Assets/_Project/Materials";

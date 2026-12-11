@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 851a4177c2324fb43a47d31f68c8240d, type: 3}
+  m_Name: Z3_11_SwallowRidge
+  m_EditorClassIdentifier: 
+  displayName: "\u71D5\u5C3E\u810A\u6784\u4EF6"
+  period: "\u6E05\u4EE3"
+  region: "\u95FD\u5357"
+  description: "\u5C4B\u810A\u4E24\u7AEF\u4E0A\u7FD8\u5206\u53C9\uFF0C\u50CF\u71D5\u5B50\u5C3E\uFF0C\u810A\u8D8A\u9AD8\u4E2D\u4E3E\u4EBA\u8D8A\u591A\u3002"
+  isReplica: 0

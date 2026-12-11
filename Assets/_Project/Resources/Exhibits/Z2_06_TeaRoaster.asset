@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 851a4177c2324fb43a47d31f68c8240d, type: 3}
+  m_Name: Z2_06_TeaRoaster
+  m_EditorClassIdentifier: 
+  displayName: "\u7119\u8336\u7B3C"
+  period: "\u6E05\u672B"
+  region: "\u95FD\u5317\u6B66\u5937"
+  description: "\u5CA9\u8336\u70AD\u7119\uFF0C\u7B3C\u7F6E\u7119\u5751\u4E0A\uFF0C\u7FFB\u7119\u4E09\u6B21\uFF0C\u706B\u5019\u5DEE\u4E00\u5206\u5473\u9053\u5C31\u53D8\u3002"
+  isReplica: 0
