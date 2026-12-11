@@ -19,6 +19,13 @@ Shader "ShanhaiBamin/Gallery"
     SubShader
     {
         Tags { "RenderType" = "Opaque" }
+
+        // 双面渲染。现在的器物全由基本几何体拼成、是封闭的，关不关剔除结果一样；
+        // 但后面要导入下载的模型（纸伞的伞面、船帆、布幔这类单面网格），
+        // 不关剔除就会从背面看穿，模型像破了洞。开着只是多画一层背面，
+        // 全馆面数不到两万，代价可以忽略。
+        Cull Off
+
         LOD 200
 
         CGPROGRAM

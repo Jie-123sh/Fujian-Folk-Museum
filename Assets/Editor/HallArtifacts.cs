@@ -198,7 +198,10 @@ namespace ShanhaiBamin.EditorTools
 
             var go = new GameObject(name);
             go.transform.SetParent(plinth, false);
-            go.transform.localPosition = new Vector3(0f, PlinthTop, 0f);
+            // 抬 2 mm 离开台面。器物底面与台面顶面正好重合时会出现 Z-fighting——
+            // 两个深度相同的面交替盖住对方，表现为器物底部一条边持续闪烁。
+            // 教程里给的做法是错开 0.01，这里 0.002 就够：目视看不出来，但足以拉开深度缓冲。
+            go.transform.localPosition = new Vector3(0f, PlinthTop + 0.002f, 0f);
             return go.transform;
         }
 

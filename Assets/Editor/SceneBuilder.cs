@@ -274,10 +274,55 @@ namespace ShanhaiBamin.EditorTools
 
             zones.Add(zone);
 
+            // 反射探针：没有它，器物在暗厅里只有一层死板的漫反射，看着像塑料。
+            BuildReflectionProbe(roomRoot, r, zone);
+
             // 厅级环境声：每个厅一段循环底噪，音量靠距离衰减。
             // 挂在厅根节点而不是展台上——展台上的 AudioSource 是走近才响的讲解音，
             // 环境声要一进厅就在，两者用途不同。
             BuildRoomAmbience(roomRoot, r);
+        }
+
+        /// <summary>
+        /// 厅级反射探针。
+        ///
+        /// 为什么用 Realtime 而不是烘焙：主光的颜色和强度由 LightingDirector
+        /// 在运行时逐帧插值（走进海厅主光转冷蓝、走进厝厅转暖红），
+        /// 烘死的 cubemap 是某一时刻的光，走两步就不对了。
+        /// 所以设成 ViaScripting，由 GalleryZone 在玩家真正进厅时渲一次，
+        /// 既不每帧重算，也不会拿到过期的反射。
+        ///
+        /// 盒投影必须开：大厅用球形投影的话，反射会像贴在一颗球上，
+        /// 墙面和地面的反射方向全错。
+        /// </summary>
+        static void BuildReflectionProbe(Transform roomRoot, RoomDef r, GalleryZone zone)
+        {
+            var go = new GameObject("ReflectionProbe");
+            go.transform.SetParent(roomRoot, false);
+            go.transform.position = new Vector3(0f, r.height * 0.5f, r.centerZ);
+
+            var probe = go.AddComponent<ReflectionProbe>();
+            probe.mode = ReflectionProbeMode.Realtime;
+            probe.refreshMode = ReflectionProbeRefreshMode.ViaScripting;
+            probe.timeSlicingMode = ReflectionProbeTimeSlicingMode.AllFacesAtOnce;
+            probe.size = new Vector3(r.width - 0.6f, r.height - 0.6f, r.depth - 0.6f);
+            probe.boxProjection = true;
+            probe.resolution = 128;   // 128 在头显里已经看不出块，256 的开销是四倍
+            probe.hdr = false;        // 馆内没有超过 1 的亮部，LDR 省一半带宽
+            probe.importance = 0;
+            probe.clearFlags = ReflectionProbeClearFlags.SolidColor;
+            probe.backgroundColor = new Color(0.5f, 0.5f, 0.52f);
+            probe.nearClipPlane = 0.1f;
+            probe.farClipPlane = 60f;
+            probe.shadowDistance = 0f; // 探针不画阴影，反射里有没有阴影肉眼分不出来
+
+            // 器物是 XRGrabInteractable，属于动态物体，默认不进反射。
+            // 打开之后邻台的器物会映在彼此的釉面上，代价只是刷新时多画几十个物体。
+            probe.renderDynamicObjects = true;
+
+            var so = new SerializedObject(zone);
+            so.FindProperty("probe").objectReferenceValue = probe;
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         /// <summary>

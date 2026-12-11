@@ -19,6 +19,9 @@ namespace ShanhaiBamin.Environment
         [Tooltip("留空时自动取本物体的 BoxCollider。")]
         [SerializeField] BoxCollider volume;
 
+        [Tooltip("本厅的反射探针。换厅完成时刷一次，让器物反射的光跟当前厅一致。")]
+        [SerializeField] ReflectionProbe probe;
+
         public int ZoneIndex => zoneIndex;
 
         void Reset()
@@ -36,6 +39,23 @@ namespace ShanhaiBamin.Environment
             if (volume == null)
             {
                 volume = GetComponent<BoxCollider>();
+            }
+            if (probe == null)
+            {
+                probe = GetComponentInChildren<ReflectionProbe>(true);
+            }
+        }
+
+        /// <summary>
+        /// 重渲本厅的反射贴图。探针设成 ViaScripting，不会自己刷新，
+        /// 只在玩家真正站进这个厅时渲一次——五个厅全部实时刷新的话，
+        /// 每帧要多画三十个面（5 探针 × 6 面），Quest 上撑不住。
+        /// </summary>
+        public void RefreshReflection()
+        {
+            if (probe != null && probe.isActiveAndEnabled)
+            {
+                probe.RenderProbe();
             }
         }
 

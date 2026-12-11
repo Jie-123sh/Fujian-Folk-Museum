@@ -106,6 +106,7 @@ namespace ShanhaiBamin.Environment
                 current = start;
                 target = start;
                 Apply(SnapshotOf(profile.Get(start)), true);
+                RefreshZoneReflection(start);
             }
         }
 
@@ -120,6 +121,9 @@ namespace ShanhaiBamin.Environment
                 {
                     blending = false;
                     current = target;
+                    // 过渡结束再刷反射：过渡途中刷新等于把半途的光烘进 cubemap，
+                    // 玩家站定后看到的是上一次插值的颜色，反而更假
+                    RefreshZoneReflection(current);
                 }
                 return;
             }
@@ -151,7 +155,30 @@ namespace ShanhaiBamin.Environment
             blending = false;
             blendT = 1f;
             Apply(SnapshotOf(profile.Get(index)), true);
+            RefreshZoneReflection(index);
             ZoneChanged?.Invoke(index);
+        }
+
+        /// <summary>
+        /// 只刷当前厅的探针。五个厅全刷的话，每次换厅要额外渲染三十个面
+        /// （5 探针 × 6 面），而玩家只看得到眼前这个厅。
+        /// </summary>
+        void RefreshZoneReflection(int index)
+        {
+            if (zoneVolumes == null)
+            {
+                return;
+            }
+
+            for (int i = 0; i < zoneVolumes.Length; i++)
+            {
+                var z = zoneVolumes[i];
+                if (z != null && z.ZoneIndex == index)
+                {
+                    z.RefreshReflection();
+                    return;
+                }
+            }
         }
 
         void BeginTransition(int index)
