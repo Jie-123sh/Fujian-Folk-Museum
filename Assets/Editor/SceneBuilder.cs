@@ -729,10 +729,10 @@ namespace ShanhaiBamin.EditorTools
 
             // 观海边界：海厅北面按设计敞开，但地板到 z=79 就完了，海面又没有
             // 碰撞体——玩家从敞开处走出去会掉穿海面落进虚空，再也回不来。
-            // 北缘立一道矮石栏（可见，告诉观众"到此为止"，也不挡看海），
-            // 再加一道与厅同高的隐形挡墙兜底，侧身也挤不过去。
-            Cube("SeaEdgeCurb", new Vector3(0f, 0.17f, 78.9f),
-                new Vector3(20.6f, 0.44f, 0.35f), matFloor, seaRoot);
+            // 北缘立一道 0.1 m 高的石缘线（不是矮墙——0.44 m 会切掉海平线一大截）：
+            // 只交代"地板到此为止"，视线基本不受影响；真正的拦截交给隐形挡墙。
+            Cube("SeaEdgeCurb", new Vector3(0f, 0.05f, 78.9f),
+                new Vector3(20.6f, 0.1f, 0.35f), matFloor, seaRoot);
 
             var blocker = new GameObject("SeaEdgeBlocker");
             blocker.transform.SetParent(seaRoot, false);
