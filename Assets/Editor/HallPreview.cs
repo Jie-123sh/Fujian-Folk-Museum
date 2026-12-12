@@ -34,12 +34,18 @@ namespace ShanhaiBamin.EditorTools
         {
             // 门厅往北看，交代全图
             new Shot { name = "hall_z0_gate", eye = new Vector3(0f, 1.7f, -4.2f), look = new Vector3(0f, 1.5f, 5f), zone = 0 },
+            // 入馆序：近看西墙导览图，验文字可读性与方向
+            new Shot { name = "z0_guide", eye = new Vector3(-3.1f, 1.62f, 0.5f), look = new Vector3(-5.7f, 1.55f, 0.3f), zone = 0 },
+            // 馆名匾特写：出生点视角抬头
+            new Shot { name = "z0_plaque", eye = new Vector3(0f, 1.7f, -3.2f), look = new Vector3(0f, 3.95f, 4.85f), zone = 0 },
 
             // 山厅是圆厅了：中央土楼剖面，展台沿半径 4.4 的圆周摆。
             // 站南门内侧，视线越过土楼缺口望向东北两个展台。
             new Shot { name = "hall_z1_mountain", eye = new Vector3(0f, 1.68f, 9.9f), look = new Vector3(3.4f, 1.15f, 17.4f), zone = 1 },
             // 擂茶钵在环周东北位 (3.37, 17.83)，从西南侧近看
             new Shot { name = "z1_tea_mortar", eye = new Vector3(2.1f, 1.45f, 16.4f), look = new Vector3(3.37f, 1.05f, 17.83f), zone = 1 },
+            // 铭牌近检：1 号展台正南 1.2 m，验铭牌文字方向与可读性
+            new Shot { name = "z1_plate", eye = new Vector3(3.37f, 0.95f, 16.1f), look = new Vector3(3.37f, 0.78f, 17.31f), zone = 1 },
             // 蓝衫在西北位 (-3.37, 17.83)，从南侧近看
             new Shot { name = "z1_indigo_shirt", eye = new Vector3(-2.3f, 1.6f, 16.0f), look = new Vector3(-3.37f, 1.5f, 17.83f), zone = 1 },
             // 土楼剖面特写：站在东南 45°，正对剖开的缺口

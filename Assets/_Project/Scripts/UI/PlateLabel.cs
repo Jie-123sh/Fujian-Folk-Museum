@@ -90,10 +90,13 @@ namespace ShanhaiBamin.UI
             var canvasGo = new GameObject(CanvasName, typeof(RectTransform));
             canvasGo.transform.SetParent(transform, false);
 
-            // 牌子正面朝南（-Z），文字也跟着翻过来；倾斜角抄牌子的，读者站着才不用歪头
+            // 牌子正面朝南（-Z）。画布的可读面在局部 -Z 一侧（UI 网格按
+            // "屏幕相机从 -Z 看向 +Z"排顶点），所以直接用牌子的朝向即可；
+            // 之前在这里又乘了一个 180°，20 块铭牌的字全部左右镜像，
+            // 一直没发现是因为截图里字太小读不出来——12/12 晚做馆名匾才暴露。
             if (plate != null)
             {
-                canvasGo.transform.rotation = plate.rotation * Quaternion.Euler(0f, 180f, 0f);
+                canvasGo.transform.rotation = plate.rotation;
                 canvasGo.transform.position = plate.position + plate.rotation * new Vector3(0f, 0f, -0.013f);
             }
             else

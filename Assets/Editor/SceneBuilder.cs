@@ -126,6 +126,9 @@ namespace ShanhaiBamin.EditorTools
             // 四条走廊的挂展（年画/剪纸/图谱/漆线雕/航线图/侨批）
             HallArtifacts.BuildCorridorArt(root);
 
+            // 门厅入馆序：馆名匾、导览图墙、开馆磬
+            IntroBuilder.BuildAll(root);
+
             // 灯光
             var sun = BuildMainLight(root);
             BuildZoneSpots(root);

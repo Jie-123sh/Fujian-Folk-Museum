@@ -35,6 +35,10 @@ namespace ShanhaiBamin.Environment
         [Header("调试")]
         [SerializeField] bool logZoneChanges = true;
 
+        [Header("开场")]
+        [Tooltip("进馆时从暗到亮的过渡时长。配合开馆磬，给「入馆」一个起点。0 = 不做开场。")]
+        [SerializeField, Range(0f, 8f)] float introFadeSeconds = 4f;
+
         /// <summary>玩家进入新展厅时广播，参数是厅的索引 0..4。</summary>
         public event Action<int> ZoneChanged;
 
@@ -99,13 +103,30 @@ namespace ShanhaiBamin.Environment
                 player = Camera.main.transform;
             }
 
-            // 开局直接落到玩家所在厅，不做过渡（避免进场时先黑一下再亮）
+            // 开局直接落到玩家所在厅。要做开场渐亮的话，先落到一个压暗的版本，
+            // 再在 introFadeSeconds 里升到正式档——渐变走的还是同一套 blending 管线，
+            // 不另开一条写 RenderSettings 的路。
             int start = DetectZone();
             if (start >= 0)
             {
                 current = start;
                 target = start;
-                Apply(SnapshotOf(profile.Get(start)), true);
+                if (introFadeSeconds > 0.01f)
+                {
+                    var full = SnapshotOf(profile.Get(start));
+                    var dark = full;
+                    dark.ambientIntensity *= 0.3f;
+                    dark.lightIntensity *= 0.25f;
+                    from = dark;
+                    to = full;
+                    blending = true;
+                    blendT = 0f;
+                    Apply(dark, true);
+                }
+                else
+                {
+                    Apply(SnapshotOf(profile.Get(start)), true);
+                }
                 RefreshZoneReflection(start);
             }
         }

@@ -351,6 +351,84 @@ namespace ShanhaiBamin.EditorTools
                 sb.AppendLine("  ⚠ 场景里没有 XR Origin，20 个接近触发器找不到玩家，走近不会弹卡片也不会响");
             }
 
+            // 入馆序：馆名匾、导览图墙、开馆磬。三样少一样，门厅就没有"介绍环节"。
+            GameObject plaque = null, guide = null, bell = null;
+            foreach (var go in all)
+            {
+                if (go.name == "IntroTitlePlaque") plaque = go;
+                else if (go.name == "IntroGuideBoard") guide = go;
+                else if (go.name == "IntroBell") bell = go;
+            }
+
+            if (plaque == null)
+            {
+                bad++;
+                sb.AppendLine("  ✗ 门厅没有馆名匾 IntroTitlePlaque");
+            }
+            else
+            {
+                string t = ReadText(plaque.transform, "Title");
+                string s = ReadText(plaque.transform, "Sub");
+                if (string.IsNullOrEmpty(t) || string.IsNullOrEmpty(s))
+                {
+                    bad++;
+                    sb.AppendLine($"  ✗ 馆名匾画布未生成或文字为空：「{t}」「{s}」");
+                }
+            }
+
+            if (guide == null)
+            {
+                bad++;
+                sb.AppendLine("  ✗ 门厅没有导览图墙 IntroGuideBoard");
+            }
+            else
+            {
+                string body = ReadText(guide.transform, "Body");
+                if (string.IsNullOrEmpty(body))
+                {
+                    bad++;
+                    sb.AppendLine("  ✗ 导览图文字带未生成或为空");
+                }
+
+                var ep = guide.GetComponent<ExhibitPoint>();
+                if (ep == null)
+                {
+                    bad++;
+                    sb.AppendLine("  ✗ 导览图墙没挂 ExhibitPoint，走近不出欢迎卡");
+                }
+                else
+                {
+                    var so = new SerializedObject(ep);
+                    if (so.FindProperty("info").objectReferenceValue == null ||
+                        so.FindProperty("panel").objectReferenceValue == null)
+                    {
+                        bad++;
+                        sb.AppendLine("  ✗ 导览图墙的 info / panel 没绑全");
+                    }
+                }
+
+                int planBlocks = 0;
+                foreach (Transform child in guide.transform)
+                {
+                    if (child.name.StartsWith("Hall_") || child.name.StartsWith("Corr_") ||
+                        child.name == "Plan_Sea" || child.name == "PlanMarker")
+                    {
+                        planBlocks++;
+                    }
+                }
+                if (planBlocks < 10)
+                {
+                    bad++;
+                    sb.AppendLine($"  ✗ 导览图平面块只有 {planBlocks} 个，应为 11（五厅加四走廊加海面加红点）");
+                }
+            }
+
+            if (bell == null || bell.GetComponent<AudioSource>()?.clip == null)
+            {
+                bad++;
+                sb.AppendLine("  ✗ 开馆磬 IntroBell 不存在或没有音频");
+            }
+
             return bad;
         }
 
