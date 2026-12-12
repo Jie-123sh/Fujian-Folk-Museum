@@ -363,7 +363,8 @@ namespace ShanhaiBamin.EditorTools
             box.size = bounds.size;
         }
 
-        static void WireExhibit(Transform root, InspectableInfo info, float radius, float panelY)
+        static void WireExhibit(Transform root, InspectableInfo info, float radius, float panelY,
+            float panelZ = 0f)
         {
             var trigger = root.gameObject.AddComponent<ProximityTrigger>();
             var soTrigger = new SerializedObject(trigger);
@@ -374,8 +375,10 @@ namespace ShanhaiBamin.EditorTools
             var soPanel = new SerializedObject(panel);
             // 12/13 实机反馈字太小：卡片 0.45×0.30 里 20px 正文在 2 m 外读不动。
             // 放大到 0.85×0.56，字号 44/26——站在 2 m 外的观展距离刚好舒适可读。
+            // panelZ：大件（福船）卡片不能悬在器物中心正上方——玩家站在台边，
+            // 水平隔着一个船身读不清；把卡片挪到朝观众一侧的台沿。
             soPanel.FindProperty("sizeMeters").vector2Value = new Vector2(0.85f, 0.56f);
-            soPanel.FindProperty("offset").vector3Value = new Vector3(0f, panelY, 0f);
+            soPanel.FindProperty("offset").vector3Value = new Vector3(0f, panelY, panelZ);
             soPanel.FindProperty("titleFontSize").intValue = 44;
             soPanel.FindProperty("bodyFontSize").intValue = 26;
             soPanel.ApplyModifiedPropertiesWithoutUndo();

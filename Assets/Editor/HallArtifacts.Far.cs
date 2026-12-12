@@ -490,7 +490,10 @@ namespace ShanhaiBamin.EditorTools
             FitCollider(root);
             var info = MakeInfo("Z4_16_Fuchuan", "福船（1:2 复原）", "明代形制", "闽南沿海",
                 "尖底、水密隔舱，一舱破进水其余舱仍密闭，远洋不沉。船头朝海，出门就是它要去的方向。");
-            WireExhibit(root, info, 4.5f, 2.9f);
+            // 12/13 实机反馈：卡片原来悬在船中心上方 2.9 m（世界高 3.4 m），
+            // 玩家站船台边水平隔着大半个船身，根本读不清。
+            // 压到船台朝南一侧、1.65 m 视线高度——站到台沿前 1 m 内正好平视。
+            WireExhibit(root, info, 4.5f, 1.15f, -0.85f);
         }
 
         /// <summary>17 渔网：近海张网，网眼大小定鱼获。</summary>
