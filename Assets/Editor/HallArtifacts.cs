@@ -295,7 +295,10 @@ namespace ShanhaiBamin.EditorTools
             FitCollider(root);
             var info = MakeInfo("Z1_06_Tulou", "土楼剖面模型", "清代形制", "闽西客家",
                 "圆楼三四层，一圈夯土墙里几十间房，中央祖堂祭祖议事——你脚下的这座圆厅，就是照它做的。");
-            WireExhibit(root, info, 3.4f, 2.5f);
+            // 12/13 实机反馈：卡片悬在圆心上方 2.5 m，被瓦顶圆盘挡住半张。
+            // 压到夯土环墙外侧朝南（观众进厅方向）、1.6 m 视线高度，
+            // 绕楼走到南面抬头即读；z=-1.55 在环墙半径 1.35 之外，不会被墙体穿模。
+            WireExhibit(root, info, 3.4f, 1.6f, -1.55f);
         }
 
         static Transform MakeArtifact(Transform plinthRoot, int index, string name)
