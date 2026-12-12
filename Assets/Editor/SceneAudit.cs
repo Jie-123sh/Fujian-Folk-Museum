@@ -124,6 +124,14 @@ namespace ShanhaiBamin.EditorTools
             sb.AppendLine($"展台 {plinths} / 器物 {artifacts} / 可抓取 {grabbable} / 摇转 {crank} / 铭牌宿主 {labelHost}");
             sb.AppendLine($"有问题的器物 {missing} 件");
 
+            // 12/12 起加的东西：展签、茶糊、器物音效、墙地顶材质、器物摆放。
+            // 老判据一条都碰不到它们，所以单独一段。
+            int extra = AuditExtras(all, sb);
+            if (extra > 0)
+            {
+                sb.AppendLine($"新增项问题 {extra} 处");
+            }
+
             if (plinths != 20)
             {
                 sb.AppendLine($"  ✗ 展台数应为 20，实际 {plinths}");
@@ -134,7 +142,7 @@ namespace ShanhaiBamin.EditorTools
             }
 
             string body = sb.ToString();
-            if (missing == 0 && plinths == 20 && labelHost > 0)
+            if (missing == 0 && extra == 0 && plinths == 20 && labelHost > 0)
             {
                 Debug.Log("[SceneAudit] 通过\n" + body);
             }
@@ -144,6 +152,293 @@ namespace ShanhaiBamin.EditorTools
             }
 
             return body;
+        }
+
+        /// <summary>
+        /// 12/12 新增项。返回问题数，问题行追加到 sb。
+        /// 只读，不改场景。
+        /// </summary>
+        static int AuditExtras(List<GameObject> all, StringBuilder sb)
+        {
+            int bad = 0;
+            int plateOk = 0, withAudio = 0, hovered = 0, pasteOk = 0;
+            var plinths = new List<Renderer>();
+            foreach (var go in all)
+            {
+                if (go.name.StartsWith("Plinth_") && go.GetComponent<Renderer>() != null)
+                {
+                    plinths.Add(go.GetComponent<Renderer>());
+                }
+            }
+
+            sb.AppendLine("—— 12/12 新增项 ——");
+
+            foreach (var go in all)
+            {
+                // 展签：info 与牌子都绑了，画布已建在场景里，两行字非空
+                var label = go.GetComponent<PlateLabel>();
+                if (label != null)
+                {
+                    var so = new SerializedObject(label);
+                    var canvas = FindByName(go.transform, "PlateCanvas");
+                    string nameText = ReadText(canvas, "Name");
+                    string metaText = ReadText(canvas, "Meta");
+
+                    bool ok = so.FindProperty("info").objectReferenceValue != null
+                           && so.FindProperty("plate").objectReferenceValue != null
+                           && canvas != null
+                           && !string.IsNullOrEmpty(nameText)
+                           && !string.IsNullOrEmpty(metaText);
+
+                    if (ok)
+                    {
+                        plateOk++;
+                    }
+                    else
+                    {
+                        bad++;
+                        sb.AppendLine($"  ✗ 展签 {Path(go)}：画布{(canvas == null ? "未建" : "已建")}，" +
+                                      $"名「{nameText}」，注「{metaText}」");
+                    }
+                }
+
+                if (!go.name.StartsWith("Artifact_"))
+                {
+                    continue;
+                }
+
+                // 展点卡片：info / panel 两个引用缺一个，走近就没卡片
+                var ep = go.GetComponent<ExhibitPoint>();
+                if (ep != null)
+                {
+                    var so = new SerializedObject(ep);
+                    if (so.FindProperty("info").objectReferenceValue == null)
+                    {
+                        bad++;
+                        sb.AppendLine($"  ✗ {Path(go)}：ExhibitPoint.info 未绑定");
+                    }
+                    if (so.FindProperty("panel").objectReferenceValue == null)
+                    {
+                        bad++;
+                        sb.AppendLine($"  ✗ {Path(go)}：ExhibitPoint.panel 未绑定");
+                    }
+                }
+
+                // 器物音效：挂了 AudioSource 却没 clip，运行时会空转一路
+                var sources = go.GetComponentsInChildren<AudioSource>(true);
+                foreach (var src in sources)
+                {
+                    if (src.clip == null)
+                    {
+                        bad++;
+                        sb.AppendLine($"  ✗ {Path(src.gameObject)}：AudioSource 没有 clip");
+                    }
+                }
+                if (sources.Length > 0)
+                {
+                    withAudio++;
+                }
+
+                // 悬停描边
+                var hover = Find<HoverHighlight>(go);
+                if (hover != null)
+                {
+                    var soHover = new SerializedObject(hover);
+                    var arr = soHover.FindProperty("targets");
+                    if (arr == null || arr.arraySize == 0)
+                    {
+                        bad++;
+                        sb.AppendLine($"  ✗ {Path(go)}：HoverHighlight.targets 是空的");
+                    }
+                    else
+                    {
+                        hovered++;
+                    }
+                }
+
+                // 茶糊：三个引用缺一个，摇转就没有产物
+                var paste = Find<PasteReveal>(go);
+                if (paste != null)
+                {
+                    var soPaste = new SerializedObject(paste);
+                    bool ok = soPaste.FindProperty("crank").objectReferenceValue != null
+                           && soPaste.FindProperty("paste").objectReferenceValue != null
+                           && soPaste.FindProperty("pasteRenderer").objectReferenceValue != null;
+                    if (ok)
+                    {
+                        pasteOk++;
+                    }
+                    else
+                    {
+                        bad++;
+                        sb.AppendLine($"  ✗ {Path(go)}：PasteReveal 的 crank / paste / pasteRenderer 没绑全");
+                    }
+                }
+
+                // 摆放：器物整体包围盒对最近那个展台的台面
+                bad += AuditPlacement(go, plinths, sb);
+            }
+
+            // 墙 / 地 / 顶：有没有掉回默认材质，或者材质丢了
+            int surfWall = 0, surfFloor = 0, surfCeil = 0, lostMat = 0;
+            foreach (var go in all)
+            {
+                var r = go.GetComponent<Renderer>();
+                if (r == null)
+                {
+                    continue;
+                }
+                if (r.sharedMaterial == null)
+                {
+                    lostMat++;
+                    bad++;
+                    sb.AppendLine($"  ✗ {Path(go)}：材质丢失（会显示成洋红）");
+                    continue;
+                }
+                if (r.sharedMaterial.shader.name != "ShanhaiBamin/Surface")
+                {
+                    continue;
+                }
+                if (go.name == "Floor") surfFloor++;
+                else if (go.name == "Ceiling") surfCeil++;
+                else if (go.name.StartsWith("Wall_") || go.name.StartsWith("ArcWall")) surfWall++;
+            }
+
+            // 头显入口：没有 XR Origin 就没有跟踪，也没有能用的主相机
+            int xrOrigins = 0;
+            foreach (var go in all)
+            {
+                if (go.name.StartsWith("XR Origin"))
+                {
+                    xrOrigins++;
+                }
+            }
+
+            sb.AppendLine($"展签 {plateOk} 块正常 / 器物带音效 {withAudio} 件 / 悬停描边 {hovered} 件 / 茶糊 {pasteOk} 个");
+            sb.AppendLine($"新表面：墙 {surfWall} / 地 {surfFloor} / 顶 {surfCeil}");
+            sb.AppendLine($"XR Origin {xrOrigins} 个");
+
+            if (surfFloor == 0 || surfCeil == 0 || surfWall == 0)
+            {
+                bad++;
+                sb.AppendLine("  ✗ 墙 / 地 / 顶没走 ShanhaiBamin/Surface，表面改造没落到场景上");
+            }
+            if (xrOrigins == 0)
+            {
+                // 这条不计进 bad：它不是接线错误，是整条头显链路还没开始
+                sb.AppendLine("  ⚠ 场景里没有 XR Origin，20 个接近触发器找不到玩家，走近不会弹卡片也不会响");
+            }
+
+            return bad;
+        }
+
+        /// <summary>器物包围盒与台面：悬空、下穿、超出台面。</summary>
+        static int AuditPlacement(GameObject artifact, List<Renderer> plinths, StringBuilder sb)
+        {
+            if (plinths.Count == 0)
+            {
+                return 0;
+            }
+
+            var renderers = artifact.GetComponentsInChildren<Renderer>(true);
+            bool any = false;
+            Bounds b = default;
+            foreach (var r in renderers)
+            {
+                if (!r.enabled || r is ParticleSystemRenderer)
+                {
+                    continue;
+                }
+                if (!any)
+                {
+                    b = r.bounds;
+                    any = true;
+                }
+                else
+                {
+                    b.Encapsulate(r.bounds);
+                }
+            }
+            if (!any)
+            {
+                return 0;
+            }
+
+            Renderer best = null;
+            float bestD = float.MaxValue;
+            foreach (var p in plinths)
+            {
+                Vector3 c = p.bounds.center;
+                float d = (c.x - b.center.x) * (c.x - b.center.x) + (c.z - b.center.z) * (c.z - b.center.z);
+                if (d < bestD)
+                {
+                    bestD = d;
+                    best = p;
+                }
+            }
+
+            Bounds t = best.bounds;
+            int bad = 0;
+
+            float gap = b.min.y - t.max.y;
+            if (gap > 0.03f)
+            {
+                bad++;
+                sb.AppendLine($"  ✗ {Path(artifact)} 悬空：最低点比台面高 {gap * 100f:0} cm（台 {best.name}）");
+            }
+            else if (gap < -0.03f)
+            {
+                bad++;
+                sb.AppendLine($"  ✗ {Path(artifact)} 下穿：最低点比台面低 {-gap * 100f:0} cm（台 {best.name}）");
+            }
+
+            float overX = Mathf.Max(b.max.x - t.max.x, t.min.x - b.min.x);
+            float overZ = Mathf.Max(b.max.z - t.max.z, t.min.z - b.min.z);
+            float over = Mathf.Max(overX, overZ);
+            if (over > 0.03f)
+            {
+                bad++;
+                sb.AppendLine($"  ✗ {Path(artifact)} 超出台面 {over * 100f:0} cm（台 {best.name}，器物 {b.size.x:0.00}×{b.size.z:0.00} m，台 {t.size.x:0.00}×{t.size.z:0.00} m）");
+            }
+
+            return bad;
+        }
+
+        static Transform FindByName(Transform t, string name)
+        {
+            if (t.name == name)
+            {
+                return t;
+            }
+            for (int i = 0; i < t.childCount; i++)
+            {
+                var hit = FindByName(t.GetChild(i), name);
+                if (hit != null)
+                {
+                    return hit;
+                }
+            }
+            return null;
+        }
+
+        static string ReadText(Transform root, string childName)
+        {
+            if (root == null)
+            {
+                return null;
+            }
+            var text = FindByName(root, childName)?.GetComponent<UnityEngine.UI.Text>();
+            return text == null ? null : text.text;
+        }
+
+        static string Path(GameObject go)
+        {
+            string p = go.name;
+            for (var t = go.transform.parent; t != null; t = t.parent)
+            {
+                p = t.name + "/" + p;
+            }
+            return p;
         }
 
         /// <summary>先看自己，再看子树（含未激活）。</summary>

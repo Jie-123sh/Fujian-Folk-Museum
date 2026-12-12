@@ -85,13 +85,30 @@ namespace ShanhaiBamin.Interaction
         {
             var go = new GameObject($"{name}_InspectAnchor");
             anchor = go.transform;
-            if (viewCamera != null)
-            {
-                anchor.SetParent(viewCamera.transform, false);
-            }
             anchor.localPosition = anchorLocalPosition;
             anchor.localRotation = Quaternion.identity;
             anchor.gameObject.SetActive(false);
+            EnsureAnchorOnCamera();
+        }
+
+        /// <summary>
+        /// 锚点要跟着头动，所以必须挂在相机下面。
+        /// 头显相机要等 XR 起来才启用，Awake 那一刻 Camera.main 常常是空的；
+        /// 那时建的锚点会留在世界原点，器物一抓就飞到原点去。所以每次抓住前补挂一次。
+        /// </summary>
+        void EnsureAnchorOnCamera()
+        {
+            if (viewCamera == null)
+            {
+                viewCamera = Camera.main;
+            }
+            if (viewCamera == null || anchor == null || anchor.parent == viewCamera.transform)
+            {
+                return;
+            }
+            anchor.SetParent(viewCamera.transform, false);
+            anchor.localPosition = anchorLocalPosition;
+            anchor.localRotation = Quaternion.identity;
         }
 
         void OnEnable()
@@ -116,6 +133,8 @@ namespace ShanhaiBamin.Interaction
 
         void OnGrabbed(SelectEnterEventArgs args)
         {
+            EnsureAnchorOnCamera();
+
             if (returning)
             {
                 StopAllCoroutines();

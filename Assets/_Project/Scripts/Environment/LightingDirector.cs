@@ -198,7 +198,20 @@ namespace ShanhaiBamin.Environment
 
         int DetectZone()
         {
-            if (zoneVolumes == null || player == null)
+            if (zoneVolumes == null)
+            {
+                return -1;
+            }
+
+            // 头显相机要等 XR 子系统起来才启用，Start 那一刻 Camera.main 多半还是 null。
+            // 只在 Start 找一次的话，player 会一直是空的，换厅永远不切光不切雾。
+            if (player == null && Camera.main != null)
+            {
+                player = Camera.main.transform;
+                Debug.Log("[Lighting] 补找到主相机，开始按玩家位置切厅");
+            }
+
+            if (player == null)
             {
                 return -1;
             }

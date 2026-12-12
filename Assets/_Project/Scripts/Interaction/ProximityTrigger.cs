@@ -33,17 +33,26 @@ namespace ShanhaiBamin.Interaction
 
         void Start()
         {
-            if (player == null && Camera.main != null)
-            {
-                player = Camera.main.transform;
-            }
+            ResolvePlayer();
         }
 
         void Update()
         {
             if (player == null)
             {
-                return;
+                // 不能只在 Start 找一次。头显相机要等 XR 子系统起来才启用，
+                // 那时 Camera.main 还是 null；之后它才变出来。
+                // 每半秒补找一次，二十个展台的开销可以忽略。
+                retryTimer += Time.deltaTime;
+                if (retryTimer < 0.5f)
+                {
+                    return;
+                }
+                retryTimer = 0f;
+                if (!ResolvePlayer())
+                {
+                    return;
+                }
             }
 
             bool inside = (player.position - transform.position).sqrMagnitude <= radius * radius;
@@ -54,6 +63,23 @@ namespace ShanhaiBamin.Interaction
 
             IsInside = inside;
             ProximityChanged?.Invoke(inside);
+        }
+
+        float retryTimer;
+
+        bool ResolvePlayer()
+        {
+            if (player != null)
+            {
+                return true;
+            }
+            var cam = Camera.main;
+            if (cam == null)
+            {
+                return false;
+            }
+            player = cam.transform;
+            return true;
         }
 
         void OnDrawGizmosSelected()

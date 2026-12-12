@@ -56,7 +56,12 @@ namespace ShanhaiBamin.EditorTools
             }
 
             // ---- 音频 ----
-            string[] clips = { "amb_sea", "amb_fire", "amb_wind", "amb_crowd", "amb_rain", "amb_cave" };
+            // amb_* 是厅级循环底噪，z1_* 是山厅器物的近距离音效。
+            // 12/12 之前清单里只有 amb_*，新加的器物音效等于没被检查过。
+            string[] clips = {
+                "amb_sea", "amb_fire", "amb_wind", "amb_crowd", "amb_rain", "amb_cave",
+                "z1_rammer", "z1_grind", "z1_cloth", "z1_box", "z1_bamboo",
+            };
             foreach (var name in clips)
             {
                 var clip = Resources.Load<AudioClip>($"Audio/{name}");

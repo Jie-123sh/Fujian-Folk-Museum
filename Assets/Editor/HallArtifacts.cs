@@ -129,6 +129,19 @@ namespace ShanhaiBamin.EditorTools
             soReveal.FindProperty("pasteRenderer").objectReferenceValue = paste.GetComponent<Renderer>();
             soReveal.ApplyModifiedPropertiesWithoutUndo();
 
+            // 悬停描边。茶厅的焙笼、茶筛（HallArtifacts.Far.MakeCrank）都挂了，
+            // 这里原来漏了：全场只有擂茶钵盯着看不会亮圈，观众不知道它能动。
+            var hover = root.gameObject.AddComponent<HoverHighlight>();
+            var renderers = root.GetComponentsInChildren<Renderer>();
+            var soHover = new SerializedObject(hover);
+            var arr = soHover.FindProperty("targets");
+            arr.arraySize = renderers.Length;
+            for (int i = 0; i < renderers.Length; i++)
+            {
+                arr.GetArrayElementAtIndex(i).objectReferenceValue = renderers[i];
+            }
+            soHover.ApplyModifiedPropertiesWithoutUndo();
+
             var info = MakeInfo("Z1_02_TeaMortar", "擂茶钵", "清末", "闽西客家",
                 "茶叶、花生、芝麻同擂成糊，冲开水即是待客第一碗。进门先上擂茶，再谈事。");
             WireExhibit(root, info, 2.0f, 0.6f);
