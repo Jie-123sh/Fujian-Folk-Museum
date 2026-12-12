@@ -31,8 +31,10 @@ namespace ShanhaiBamin.UI
 
         [Header("尺寸")]
         [SerializeField] Vector2 sizeMeters = new Vector2(0.38f, 0.16f);
-        [SerializeField] int nameFontSize = 34;
-        [SerializeField] int metaFontSize = 18;
+        // 12/13 实机反馈"看不到字"：34px 在 0.38 m 宽的牌上只有 2.6 cm 高，
+        // 1.5 m 外约占屏幕 1/60。名字放大到 44，年代行到 22。
+        [SerializeField] int nameFontSize = 44;
+        [SerializeField] int metaFontSize = 22;
 
         [Header("配色")]
         [SerializeField] Color nameColor = new Color(0.93f, 0.90f, 0.83f, 1f);

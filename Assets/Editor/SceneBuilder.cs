@@ -596,7 +596,9 @@ namespace ShanhaiBamin.EditorTools
             light.range = 14f;
             light.intensity = 4.5f;
             light.color = new Color(1f, 0.97f, 0.90f);
-            light.shadows = LightShadows.Soft;
+            // 同茶厅顶光：3 m 宽的船投一片软影很好看，但射灯阴影是按整灯
+            // 渲 cube map 的，预览与 Quest 都扛不住。船的立体感靠双灯照明补。
+            light.shadows = LightShadows.None;
         }
 
         /// <summary>圆厅用的扁圆盘（地板/顶板）。圆柱默认直径 1 高 2，缩放换成半径 r、厚 t。</summary>
@@ -817,25 +819,27 @@ namespace ShanhaiBamin.EditorTools
             go.transform.SetParent(parent, false);
             go.transform.position = new Vector3(x, 0f, z);
 
-            // 台体：1.0 × 1.0 × 0.95。厅放大之后 0.8 的台子在 16 米宽的厅里显得很小。
+            // 台体：1.0 × 1.1 × 1.0。厅放大之后 0.8 的台子在 16 米宽的厅里显得很小。
+            // 12/13 实机看：0.95 台面在大屏 VR 里低于视线很多，展品要弯腰看——
+            // 抬到 1.1（博物馆标准视线高度的下沿），器物再叠在台面上正好落进视野。
             // 注意 Cube() 是按世界坐标摆的（建墙时父节点都在原点，所以一直没暴露），
             // 这里的父节点已经挪到 (x,0,z)，必须再补一次 localPosition，
             // 否则二十个台体会全部堆在世界原点——表现是器物悬空、地上只剩射灯光斑。
-            var body = Cube("Body", Vector3.zero, new Vector3(1.0f, 0.95f, 1.0f), matPlinth, go.transform);
-            body.transform.localPosition = new Vector3(0f, 0.475f, 0f);
+            var body = Cube("Body", Vector3.zero, new Vector3(1.0f, 1.1f, 1.0f), matPlinth, go.transform);
+            body.transform.localPosition = new Vector3(0f, 0.55f, 0f);
 
             // 铭牌：贴在正面（朝南），向外倾 15 度。
             // 12/12 改成深色底板：原来和台体同色，2 厘米厚的浅色板在展厅里只看得见一条边，
             // 上面又没有字，观众根本认不出那是铭牌——深底浅字才读得出。
             var plate = Cube("Plate", Vector3.zero, new Vector3(0.42f, 0.2f, 0.02f), matPlate, go.transform);
-            plate.transform.localPosition = new Vector3(0f, 0.74f, -0.52f);
+            plate.transform.localPosition = new Vector3(0f, 0.9f, -0.52f);
             plate.transform.localRotation = Quaternion.Euler(-15f, 0f, 0f);
 
             // 射灯：展台正上方，朝下打
             var spotGo = new GameObject("Spot");
             spotGo.transform.SetParent(go.transform, false);
             spotGo.transform.position = new Vector3(x, Mathf.Min(3.2f, roomHeight - 0.4f), z);
-            spotGo.transform.LookAt(new Vector3(x, 0.95f, z));
+            spotGo.transform.LookAt(new Vector3(x, 1.1f, z));
 
             var light = spotGo.AddComponent<Light>();
             light.type = LightType.Spot;
@@ -875,10 +879,11 @@ namespace ShanhaiBamin.EditorTools
             var light = tea.AddComponent<Light>();
             light.type = LightType.Spot;
             light.spotAngle = 14f;
-            light.range = 6f;
             light.intensity = 3.2f;
             light.color = new Color(1f, 0.86f, 0.68f);
-            light.shadows = LightShadows.Soft;
+            // 一束窄顶光投影的收益（一小圈影子）远小于开销（整灯进 shadow pass），
+            // 桌面预览实测掉帧，关掉。
+            light.shadows = LightShadows.None;
         }
 
         /// <summary>

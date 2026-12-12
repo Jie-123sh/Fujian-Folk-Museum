@@ -372,10 +372,12 @@ namespace ShanhaiBamin.EditorTools
 
             var panel = root.gameObject.AddComponent<InfoPanel>();
             var soPanel = new SerializedObject(panel);
-            soPanel.FindProperty("sizeMeters").vector2Value = new Vector2(0.6f, 0.4f);
+            // 12/13 实机反馈字太小：卡片 0.45×0.30 里 20px 正文在 2 m 外读不动。
+            // 放大到 0.85×0.56，字号 44/26——站在 2 m 外的观展距离刚好舒适可读。
+            soPanel.FindProperty("sizeMeters").vector2Value = new Vector2(0.85f, 0.56f);
             soPanel.FindProperty("offset").vector3Value = new Vector3(0f, panelY, 0f);
-            soPanel.FindProperty("titleFontSize").intValue = 30;
-            soPanel.FindProperty("bodyFontSize").intValue = 20;
+            soPanel.FindProperty("titleFontSize").intValue = 44;
+            soPanel.FindProperty("bodyFontSize").intValue = 26;
             soPanel.ApplyModifiedPropertiesWithoutUndo();
 
             var exhibit = root.gameObject.AddComponent<ExhibitPoint>();

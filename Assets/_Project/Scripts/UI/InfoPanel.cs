@@ -18,14 +18,14 @@ namespace ShanhaiBamin.UI
     {
         [Header("尺寸")]
         [Tooltip("面板实际宽度与高度，单位是米。")]
-        [SerializeField] Vector2 sizeMeters = new Vector2(0.45f, 0.30f);
+        [SerializeField] Vector2 sizeMeters = new Vector2(0.85f, 0.56f);
 
         [Tooltip("相对本物体的偏移。0.45 米大约在器物上方一拳处。")]
         [SerializeField] Vector3 offset = new Vector3(0f, 0.45f, 0f);
 
         [Header("文字")]
-        [SerializeField] int titleFontSize = 26;
-        [SerializeField] int bodyFontSize = 18;
+        [SerializeField] int titleFontSize = 44;
+        [SerializeField] int bodyFontSize = 26;
 
         [Header("配色")]
         [SerializeField] Color backgroundColor = new Color(0.05f, 0.05f, 0.06f, 0.88f);

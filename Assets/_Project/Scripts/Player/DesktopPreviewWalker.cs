@@ -55,6 +55,16 @@ namespace ShanhaiBamin.Player
         {
             controller = GetComponent<CharacterController>();
 
+            // 桌面预览的画质档：工程默认落在最高档（4 级联阴影、150 m 阴影距离、
+            // 软粒子），Game 视图里走两步就掉帧。预览不需要这些，压到 2 档
+            // （1 盏像素光、硬阴影、20 m 阴影距离）。VR 真机走 XR 分支不受影响——
+            // Quest 的画质在构建时由 Android 档决定，这里只动编辑器预览。
+            QualitySettings.shadowDistance = 20f;
+            QualitySettings.shadowCascades = 1;
+            QualitySettings.pixelLightCount = 2;
+            QualitySettings.softParticles = false;
+            Application.targetFrameRate = 72;
+
             // 头部就是相机所在的子物体。没有子相机时退化成自己看。
             var cam = GetComponentInChildren<Camera>();
             head = cam != null ? cam.transform : transform;
