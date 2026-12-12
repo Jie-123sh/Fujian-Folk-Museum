@@ -634,6 +634,14 @@ namespace ShanhaiBamin.EditorTools
             Cube("Floor", new Vector3(0f, -0.05f, centerZ), new Vector3(CorridorWidth, 0.1f, length), matFloor, corridor);
             Cube("Ceiling", new Vector3(0f, CorridorHeight + 0.05f, centerZ), new Vector3(CorridorWidth, 0.1f, length), matCeiling, corridor);
 
+            // 门槛石：山厅是圆盘地板，盘边在门洞两侧比走廊端面缩进约 0.19 m，
+            // 露出两块楔形天光缝（人在走廊望向圆厅时看得一清二楚）。两端各铺
+            // 一条 0.6 m 的地板补掉它，顺带把直墙厅门洞下墙厚处的潜在地缝
+            // 一起封死。顶面抬高 5 mm：叠在厅地板上方不会 z-fighting，
+            // 看起来是一道磨旧的门槛石，福建老宅门口本来就有。
+            Cube("Floor_Sill_S", new Vector3(0f, -0.045f, zStart), new Vector3(CorridorWidth, 0.1f, 0.6f), matFloor, corridor);
+            Cube("Floor_Sill_N", new Vector3(0f, -0.045f, zEnd), new Vector3(CorridorWidth, 0.1f, 0.6f), matFloor, corridor);
+
             float halfW = CorridorWidth * 0.5f;
             // 侧墙往两端各多伸 0.35 m，插进门洞里。山厅改圆厅后，圆墙和走廊墙
             // 在门洞两侧接不上（圆的边缘在门洞处比走廊端面缩进去约 0.2 m），
