@@ -71,6 +71,7 @@ namespace ShanhaiBamin.EditorTools
         static Material matCeiling;
         static Material matPlinth;
         static Material matEarth;
+        static Material matPlate;
 
         [MenuItem("Shanhai Bamin/2. 生成展厅场景", false, 20)]
         public static void BuildFromMenu()
@@ -169,6 +170,7 @@ namespace ShanhaiBamin.EditorTools
             matCeiling = LoadOrCreate("M_Ceiling", Palette.Hex("#8E8B84"), 0.02f);
             matPlinth = LoadOrCreate("M_Plinth", Palette.Hex("#CFC9BC"), 0.22f);
             matEarth = LoadOrCreate("M_Earth", Palette.Hex("#B98B5E"), 0.03f);
+            matPlate = LoadOrCreate("M_Plate", Palette.Hex("#2E2C28"), 0.02f);
         }
 
         static Material LoadOrCreate(string name, Color color, float gloss)
@@ -617,8 +619,10 @@ namespace ShanhaiBamin.EditorTools
             var body = Cube("Body", Vector3.zero, new Vector3(1.0f, 0.95f, 1.0f), matPlinth, go.transform);
             body.transform.localPosition = new Vector3(0f, 0.475f, 0f);
 
-            // 铭牌：贴在正面（朝南），向外倾 15 度
-            var plate = Cube("Plate", Vector3.zero, new Vector3(0.42f, 0.2f, 0.02f), matPlinth, go.transform);
+            // 铭牌：贴在正面（朝南），向外倾 15 度。
+            // 12/12 改成深色底板：原来和台体同色，2 厘米厚的浅色板在展厅里只看得见一条边，
+            // 上面又没有字，观众根本认不出那是铭牌——深底浅字才读得出。
+            var plate = Cube("Plate", Vector3.zero, new Vector3(0.42f, 0.2f, 0.02f), matPlate, go.transform);
             plate.transform.localPosition = new Vector3(0f, 0.74f, -0.52f);
             plate.transform.localRotation = Quaternion.Euler(-15f, 0f, 0f);
 
@@ -632,7 +636,7 @@ namespace ShanhaiBamin.EditorTools
             light.type = LightType.Spot;
             light.spotAngle = 38f;
             light.range = 5f;
-            light.intensity = 1.6f;
+            light.intensity = 2.1f;   // 12/12 从 1.6 提上来：厅放大后又加了雾，1.6 的光斑落在器物上已经看不出来
             light.color = new Color(1f, 0.94f, 0.85f);
             light.shadows = LightShadows.None; // 20 盏投影在 Quest 上是吃不消的，实测后再定
         }

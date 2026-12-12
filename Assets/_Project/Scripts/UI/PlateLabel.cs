@@ -1,0 +1,146 @@
+using UnityEngine;
+using UnityEngine.UI;
+using ShanhaiBamin.Interaction;
+
+namespace ShanhaiBamin.UI
+{
+    /// <summary>
+    /// 展台正面的铭牌：器物名 + 年代·地域，印在深色小牌上。
+    ///
+    /// 为什么铭牌不能只是一块空板：
+    /// 大纲 2.3 定的铭牌尺寸是 0.3 × 0.15，这个尺寸在 1.5 米外刚好能读三四个字，
+    /// 只够放名字。观众走到台前先看牌，再看物，牌上有字才知道自己在看什么；
+    /// 牌上什么都没有，二十个展台就只是二十个白盒子。
+    ///
+    /// 画布在**构建期**就生成（编辑器里由 HallArtifacts 调 EnsureBuilt），
+    /// 不是等 Awake：批处理截图、以及任何在编辑器里直接看场景的时候都不会执行 Awake，
+    /// 只靠 Awake 建画布，渲出来的铭牌永远是空白的黑牌。运行时照样能用，
+    /// 因为 Awake 里会先找已有的子画布，有就只刷新文字。
+    ///
+    /// 画布挂在展台根节点、位置抄牌子：牌子的 Cube 缩放是 0.42 × 0.2 × 0.02，
+    /// 非等比缩放会把手底下的画布压扁，字号跟着变形，所以不能当它的子物体。
+    /// </summary>
+    public class PlateLabel : MonoBehaviour
+    {
+        [Header("内容")]
+        [SerializeField] InspectableInfo info;
+
+        [Header("位置")]
+        [Tooltip("牌子本体，画布贴在它的正面。")]
+        [SerializeField] Transform plate;
+
+        [Header("尺寸")]
+        [SerializeField] Vector2 sizeMeters = new Vector2(0.38f, 0.16f);
+        [SerializeField] int nameFontSize = 34;
+        [SerializeField] int metaFontSize = 18;
+
+        [Header("配色")]
+        [SerializeField] Color nameColor = new Color(0.93f, 0.90f, 0.83f, 1f);
+        [SerializeField] Color metaColor = new Color(0.72f, 0.68f, 0.60f, 1f);
+
+        const float UiToMeter = 0.001f;
+        const string CanvasName = "PlateCanvas";
+
+        Text nameText;
+        Text metaText;
+
+        void Awake()
+        {
+            EnsureBuilt();
+        }
+
+        /// <summary>建画布；已经建过就只刷新文字。编辑器和运行时都调这一个入口。</summary>
+        public void EnsureBuilt()
+        {
+            var existing = transform.Find(CanvasName);
+            if (existing != null)
+            {
+                nameText = existing.Find("Name")?.GetComponent<Text>();
+                metaText = existing.Find("Meta")?.GetComponent<Text>();
+                Refresh();
+                return;
+            }
+
+            Build();
+        }
+
+        void Refresh()
+        {
+            if (info == null)
+            {
+                return;
+            }
+            if (nameText != null)
+            {
+                nameText.text = info.displayName;
+            }
+            if (metaText != null)
+            {
+                metaText.text = info.BuildShortLine();
+            }
+        }
+
+        void Build()
+        {
+            if (info == null)
+            {
+                return;
+            }
+
+            var canvasGo = new GameObject(CanvasName, typeof(RectTransform));
+            canvasGo.transform.SetParent(transform, false);
+
+            // 牌子正面朝南（-Z），文字也跟着翻过来；倾斜角抄牌子的，读者站着才不用歪头
+            if (plate != null)
+            {
+                canvasGo.transform.rotation = plate.rotation * Quaternion.Euler(0f, 180f, 0f);
+                canvasGo.transform.position = plate.position + plate.rotation * new Vector3(0f, 0f, -0.013f);
+            }
+            else
+            {
+                canvasGo.transform.localPosition = new Vector3(0f, 0.74f, -0.535f);
+            }
+
+            var canvas = canvasGo.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.WorldSpace;
+            canvas.sortingOrder = 5;
+
+            var rect = canvasGo.GetComponent<RectTransform>();
+            rect.sizeDelta = sizeMeters / UiToMeter;
+            rect.localScale = Vector3.one * UiToMeter;
+
+            nameText = MakeText(canvasGo.transform, "Name", nameFontSize, nameColor, TextAnchor.UpperCenter);
+            var nameRect = nameText.rectTransform;
+            nameRect.anchorMin = new Vector2(0f, 0.34f);
+            nameRect.anchorMax = new Vector2(1f, 1f);
+            nameRect.offsetMin = new Vector2(6f, 0f);
+            nameRect.offsetMax = new Vector2(-6f, -4f);
+
+            metaText = MakeText(canvasGo.transform, "Meta", metaFontSize, metaColor, TextAnchor.UpperCenter);
+            var metaRect = metaText.rectTransform;
+            metaRect.anchorMin = new Vector2(0f, 0f);
+            metaRect.anchorMax = new Vector2(1f, 0.36f);
+            metaRect.offsetMin = new Vector2(6f, 4f);
+            metaRect.offsetMax = new Vector2(-6f, 0f);
+
+            Refresh();
+        }
+
+        Text MakeText(Transform parent, string name, int size, Color color, TextAnchor anchor)
+        {
+            var go = new GameObject(name, typeof(RectTransform));
+            go.transform.SetParent(parent, false);
+
+            var text = go.AddComponent<Text>();
+            text.font = UiFont.Resolve(size);
+            text.fontSize = size;
+            text.color = color;
+            text.alignment = anchor;
+            text.horizontalOverflow = HorizontalWrapMode.Wrap;
+            text.verticalOverflow = VerticalWrapMode.Truncate;
+            text.supportRichText = false;
+            text.raycastTarget = false;
+            return text;
+        }
+    }
+}

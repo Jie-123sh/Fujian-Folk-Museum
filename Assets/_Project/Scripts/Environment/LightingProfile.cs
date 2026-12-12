@@ -57,16 +57,20 @@ namespace ShanhaiBamin.Environment
                 fogDensity = 0f
             },
             // 1 山厅：暖土黄，雾最浓
+            // 12/12 调过一轮：雾色原来是 (0.72,0.66,0.55)，比墙面白得多，
+            // 环境光又只有 0.35，渲出来的山厅像蒙了一层奶，展台都看不清。
+            // 雾是"空气里的潮气"，不该比墙还亮——雾色压到 0.46，环境光抬到 0.55，
+            // 雾密度 0.045 → 0.03（指数雾在 Unity 里是 exp(-density·z)，0.045 在 10 米外就吃掉一半对比度）。
             new ZoneLighting
             {
                 zoneName = "山厅",
                 colorTemperature = 3200f,
                 lightColor = new Color(1f, 0.82f, 0.65f),
-                lightIntensity = 0.55f,
-                ambientColor = new Color(0.42f, 0.36f, 0.28f),
-                ambientIntensity = 0.35f,
-                fogColor = new Color(0.72f, 0.66f, 0.55f),
-                fogDensity = 0.045f
+                lightIntensity = 0.85f,
+                ambientColor = new Color(0.52f, 0.45f, 0.36f),
+                ambientIntensity = 0.55f,
+                fogColor = new Color(0.46f, 0.41f, 0.34f),
+                fogDensity = 0.030f
             },
             // 2 茶厅：深暖，只有一束顶光
             new ZoneLighting
@@ -77,8 +81,8 @@ namespace ShanhaiBamin.Environment
                 lightIntensity = 0.30f,
                 ambientColor = new Color(0.30f, 0.26f, 0.20f),
                 ambientIntensity = 0.20f,
-                fogColor = new Color(0.55f, 0.50f, 0.42f),
-                fogDensity = 0.030f
+                fogColor = new Color(0.50f, 0.45f, 0.38f),
+                fogDensity = 0.018f
             },
             // 3 厝厅：暖红，红砖反光
             new ZoneLighting

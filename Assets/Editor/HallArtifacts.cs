@@ -28,7 +28,7 @@ namespace ShanhaiBamin.EditorTools
         const string MaterialDir = "Assets/_Project/Materials";
         const string InfoDir = "Assets/_Project/Resources/Exhibits";
 
-        static Material matEarth, matIndigo, matBamboo, matWood, matClay, matStone, matBrass;
+        static Material matEarth, matIndigo, matBamboo, matWood, matClay, matStone, matBrass, matPaste;
 
         /// <summary>在山厅的 5 个展台上建器物。必须在 BuildPlinths 之后调用。</summary>
         public static void BuildZ1(Transform museumRoot)
@@ -69,9 +69,10 @@ namespace ShanhaiBamin.EditorTools
 
             FitCollider(root);
             var info = MakeInfo("Z1_01_Rammer", "夯杵", "清末至民国", "闽西客家",
-                "土楼墙用生土夯筑，一杵一杵打实，一天只能起一层。");
+                "土楼生土夯筑，一杵一杵打实，一天只起一层。秋后土半干最黏，全村轮工。");
             WireExhibit(root, info, 2.0f, 0.55f);
             MakeGrabbable(root, info, inspect: true, anchorDistance: 0.55f);
+            AddProximityAudio(root, "z1_rammer", 0.5f);
         }
 
         /// <summary>2 擂茶钵：钵身固定，杵头单独做成一节，抓住画圈就是磨茶。</summary>
@@ -114,9 +115,24 @@ namespace ShanhaiBamin.EditorTools
             so.FindProperty("maxAngle").floatValue = 720f;
             so.ApplyModifiedPropertiesWithoutUndo();
 
+            // 茶糊：藏在钵口下的一层薄饼。建的时候缩到最小，摇起来由 PasteReveal 放大。
+            // 必须在 FitCollider 之后建：先建会把 12 厘米的小饼算进碰撞包围盒，
+            // 观众伸手抓钵时会提前抓到空气。
+            var paste = Part(root, "Paste", PrimitiveType.Cylinder,
+                new Vector3(0f, 0.225f, 0f), new Vector3(0.34f, 0.006f, 0.34f), matPaste, Vector3.zero);
+            paste.transform.localScale = new Vector3(0.12f, 0.006f, 0.12f);
+
+            var reveal = root.gameObject.AddComponent<PasteReveal>();
+            var soReveal = new SerializedObject(reveal);
+            soReveal.FindProperty("crank").objectReferenceValue = crank;
+            soReveal.FindProperty("paste").objectReferenceValue = paste.transform;
+            soReveal.FindProperty("pasteRenderer").objectReferenceValue = paste.GetComponent<Renderer>();
+            soReveal.ApplyModifiedPropertiesWithoutUndo();
+
             var info = MakeInfo("Z1_02_TeaMortar", "擂茶钵", "清末", "闽西客家",
-                "茶叶、花生、芝麻同擂成糊，冲开水即是客家待客第一碗。");
+                "茶叶、花生、芝麻同擂成糊，冲开水即是待客第一碗。进门先上擂茶，再谈事。");
             WireExhibit(root, info, 2.0f, 0.6f);
+            AddProximityAudio(root, "z1_grind", 0.45f);
         }
 
         /// <summary>3 客家蓝衫：衣服连衣架一起拿起来看，不做摇转。</summary>
@@ -125,11 +141,13 @@ namespace ShanhaiBamin.EditorTools
             var root = MakeArtifact(plinthRoot, index, "Artifact_IndigoShirt");
 
             Part(root, "Body", PrimitiveType.Cube,
-                new Vector3(0f, 0.42f, 0f), new Vector3(0.58f, 0.8f, 0.04f), matIndigo, new Vector3(-8f, 0f, 0f));
+                new Vector3(0f, 0.40f, 0f), new Vector3(0.58f, 0.8f, 0.04f), matIndigo, new Vector3(-8f, 0f, 0f));
+            // 袖子往衣身里收了 3 厘米、外翻角从 12° 收到 8°：
+            // 原来两个袖只跟衣身叠 2 厘米，插肩处留出一条缝，正视像两片布浮在衣服两边
             Part(root, "Sleeve_L", PrimitiveType.Cube,
-                new Vector3(-0.35f, 0.6f, 0.03f), new Vector3(0.16f, 0.42f, 0.04f), matIndigo, new Vector3(-8f, 0f, 12f));
+                new Vector3(-0.32f, 0.58f, 0.03f), new Vector3(0.16f, 0.42f, 0.04f), matIndigo, new Vector3(-8f, 0f, 8f));
             Part(root, "Sleeve_R", PrimitiveType.Cube,
-                new Vector3(0.35f, 0.6f, 0.03f), new Vector3(0.16f, 0.42f, 0.04f), matIndigo, new Vector3(-8f, 0f, -12f));
+                new Vector3(0.32f, 0.58f, 0.03f), new Vector3(0.16f, 0.42f, 0.04f), matIndigo, new Vector3(-8f, 0f, -8f));
             Part(root, "Collar", PrimitiveType.Cube,
                 new Vector3(0f, 0.83f, 0.04f), new Vector3(0.14f, 0.05f, 0.05f), matIndigo, Vector3.zero);
 
@@ -139,12 +157,13 @@ namespace ShanhaiBamin.EditorTools
 
             FitCollider(root);
             var info = MakeInfo("Z1_03_IndigoShirt", "客家蓝衫", "民国", "闽西客家",
-                "靛蓝染，耐脏耐磨，客家人下田上山都穿这一件。");
+                "靛蓝染，耐脏耐磨，下田上山都穿这一件。染料取山间蓝草，旧了再染一遍。");
             WireExhibit(root, info, 2.0f, 1.05f);
 
             // 衣服连衣架一起拿起来，能看到肩线与背面；杆长 0.8 米，
             // 锚点必须比小件远一点，否则拿到眼前只剩一块布，看不出是哪件
             MakeGrabbable(root, info, inspect: true, anchorDistance: 0.55f);
+            AddProximityAudio(root, "z1_cloth", 0.4f);
         }
 
         /// <summary>4 族谱箱：木箱加铜扣，可以拿起来看背面。</summary>
@@ -163,9 +182,10 @@ namespace ShanhaiBamin.EditorTools
 
             FitCollider(root);
             var info = MakeInfo("Z1_04_GenealogyBox", "族谱箱", "清代", "闽西客家",
-                "谱在人在，迁徙时先抬谱箱，再抬祖宗牌。");
+                "谱在人在，迁徙时先抬谱箱，再抬祖宗牌。厚木箱体，为的是躲闽西的潮气。");
             WireExhibit(root, info, 2.0f, 0.55f);
             MakeGrabbable(root, info, inspect: true);
+            AddProximityAudio(root, "z1_box", 0.45f);
         }
 
         /// <summary>5 竹编谷箩：竹篾编的圆箩，可以拿起来看底部的编法。</summary>
@@ -184,9 +204,10 @@ namespace ShanhaiBamin.EditorTools
 
             FitCollider(root);
             var info = MakeInfo("Z1_05_GrainBasket", "竹编谷箩", "民国", "闽西客家",
-                "秋收装谷，一箩约三十斤，两人抬一担。");
+                "秋收装谷，一箩约三十斤，两人抬一担。篾条泡软才编得紧，缝大了就漏谷。");
             WireExhibit(root, info, 2.0f, 0.6f);
             MakeGrabbable(root, info, inspect: true);
+            AddProximityAudio(root, "z1_bamboo", 0.42f);
         }
 
         // ---------- 组装 ----------
@@ -276,6 +297,45 @@ namespace ShanhaiBamin.EditorTools
             so.FindProperty("info").objectReferenceValue = info;
             so.FindProperty("panel").objectReferenceValue = panel;
             so.ApplyModifiedPropertiesWithoutUndo();
+
+            AddPlateLabel(root, info);
+        }
+
+        /// <summary>
+        /// 把器物名印到展台正面的铭牌上。
+        ///
+        /// 挂在这里而不是每件器物的 Build 里：二十件都走 WireExhibit 这一条路，
+        /// 改一处二十个台一起有字，不会出现「山厅有牌、海厅是白板」。
+        /// </summary>
+        static void AddPlateLabel(Transform root, InspectableInfo info)
+        {
+            var plinth = root.parent;
+            if (plinth == null)
+            {
+                return;
+            }
+
+            var plate = plinth.Find("Plate");
+            if (plate == null)
+            {
+                Debug.LogWarning($"[HallArtifacts] {plinth.name} 上没有 Plate，铭牌文字未生成");
+                return;
+            }
+
+            var label = plinth.gameObject.GetComponent<PlateLabel>();
+            if (label == null)
+            {
+                label = plinth.gameObject.AddComponent<PlateLabel>();
+            }
+
+            var so = new SerializedObject(label);
+            so.FindProperty("info").objectReferenceValue = info;
+            so.FindProperty("plate").objectReferenceValue = plate;
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            // 构建期就把画布生出来。只靠 Awake 的话，批处理截图与编辑器里看场景都是空白黑牌，
+            // 因为这两个时候根本没有进入播放模式。
+            label.EnsureBuilt();
         }
 
         static void MakeGrabbable(Transform root, InspectableInfo info, bool inspect, float anchorDistance = 0.35f)
@@ -309,6 +369,46 @@ namespace ShanhaiBamin.EditorTools
             soHover.ApplyModifiedPropertiesWithoutUndo();
         }
 
+        /// <summary>
+        /// 走近才响的器物音效。ExhibitPoint 负责淡入淡出与进出判定，这里只给音源与音色。
+        ///
+        /// 全 3D（spatialBlend = 1）：展厅里五个展台围成一圈，如果按 2D 播，
+        /// 站在擂茶钵前面听到的却是蓝衫的布料声，人会立刻觉得「声音是贴上去的」。
+        ///
+        /// 关多普勒：观众在馆里走得很慢，多普勒唯一的实际效果是转头时音高抖一下。
+        /// </summary>
+        static void AddProximityAudio(Transform root, string clipName, float targetVolume)
+        {
+            var clip = AssetDatabase.LoadAssetAtPath<AudioClip>($"Assets/_Project/Resources/Audio/{clipName}.ogg");
+            if (clip == null)
+            {
+                Debug.LogWarning($"[HallArtifacts] 缺少音效 {clipName}.ogg，{root.name} 走近时不会有声");
+                return;
+            }
+
+            var src = root.gameObject.AddComponent<AudioSource>();
+            src.clip = clip;
+            src.loop = true;
+            src.playOnAwake = false;
+            src.volume = 0f;
+            src.spatialBlend = 1f;
+            src.rolloffMode = AudioRolloffMode.Linear;
+            src.minDistance = 0.4f;
+            src.maxDistance = 3.2f;
+            src.dopplerLevel = 0f;
+
+            var exhibit = root.GetComponent<ExhibitPoint>();
+            if (exhibit == null)
+            {
+                return;
+            }
+
+            var so = new SerializedObject(exhibit);
+            so.FindProperty("ambientAudio").objectReferenceValue = src;
+            so.FindProperty("targetVolume").floatValue = targetVolume;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
         // ---------- 资源 ----------
 
         static void EnsureMaterials()
@@ -320,6 +420,7 @@ namespace ShanhaiBamin.EditorTools
             matClay = LoadOrCreate("M_ArtClay", Palette.Hex("#9C5B3C"));
             matStone = LoadOrCreate("M_ArtStone", Palette.Hex("#7D8489"));
             matBrass = LoadOrCreate("M_ArtBrass", Palette.Hex("#A98A4E"));
+            matPaste = LoadOrCreate("M_ArtPaste", Palette.Hex("#6B5A34"));
         }
 
         static Material LoadOrCreate(string name, Color color)
