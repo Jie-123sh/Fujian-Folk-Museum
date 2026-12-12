@@ -119,7 +119,10 @@ namespace ShanhaiBamin.EditorTools
         {
             var root = new GameObject("IntroTitlePlaque");
             root.transform.SetParent(museumRoot, false);
-            root.transform.position = new Vector3(0f, 3.95f, 4.88f);   // 北墙内皮再让出 3 厘米
+            // 北墙厚 0.3，内皮 z=4.85。旧值 4.88 按 6 cm 墙厚算的，整块匾埋进墙体、
+            // 正面与墙面共面 z-fight——走动时被墙面深度遮挡，文字忽隐忽没。
+            // 板厚 0.06：心放 4.79，板占 4.76..4.82，背面距墙面 3 cm、正面凸出 9 cm。
+            root.transform.position = new Vector3(0f, 3.95f, 4.79f);
 
             Cube("Board", Vector3.zero, new Vector3(5.0f, 0.72f, 0.06f), matPlate, root.transform);
 
