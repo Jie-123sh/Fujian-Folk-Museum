@@ -36,7 +36,15 @@ namespace ShanhaiBamin.EditorTools
             matBrick = LoadOrCreate("M_ArtBrick", Palette.Hex("#9A4A3A"));
             matGold = LoadOrCreate("M_ArtGold", Palette.Hex("#B08A3E"));
             matSail = LoadOrCreate("M_ArtSail", Palette.Hex("#D8CCB2"));
+            // 12/12 换件新增：炒茶锅的铸铁与王船的船体、灯笼
+            matIron = LoadOrCreate("M_ArtIron", Palette.Hex("#3A3A3C"));
+            matIronDark = LoadOrCreate("M_ArtIronDark", Palette.Hex("#26262A"));
+            matHull = LoadOrCreate("M_ArtHull", Palette.Hex("#6B4A2F"));
+            matMast = LoadOrCreate("M_ArtMast", Palette.Hex("#8A6A42"));
+            matLantern = LoadOrCreate("M_ArtLantern", Palette.Hex("#C4402E"));
         }
+
+        static Material matIron, matIronDark, matHull, matMast, matLantern;
 
         // ================= 茶厅 · 闽北武夷 =================
 
@@ -54,7 +62,7 @@ namespace ShanhaiBamin.EditorTools
             BuildTeaRoaster(plinthRoot);
             BuildTeaSieve(plinthRoot);
             BuildJianBowl(plinthRoot);
-            BuildTeaScoop(plinthRoot);
+            BuildTeaPan(plinthRoot);
             BuildTeaBasket(plinthRoot);
 
             Debug.Log("[HallArtifacts] 茶厅 5 件器物已就位");
@@ -137,23 +145,28 @@ namespace ShanhaiBamin.EditorTools
         }
 
         /// <summary>9 茶则：量茶的竹片，一则为一次冲泡的量。</summary>
-        static void BuildTeaScoop(Transform plinthRoot)
+        /// <summary>9 炒茶锅：岩茶「双炒双揉」的第一道火候。12/12 网络核对后替换原茶则（瑞泉岩茶博物馆古法工具清单有实物）。</summary>
+        static void BuildTeaPan(Transform plinthRoot)
         {
-            var root = MakeAt(plinthRoot, 8, 2, "Artifact_TeaScoop");
+            var root = MakeAt(plinthRoot, 8, 2, "Artifact_TeaFryingPan");
 
-            Part(root, "Blade", PrimitiveType.Cube,
-                new Vector3(0f, 0.03f, 0f), new Vector3(0.075f, 0.012f, 0.22f), matBamboo, new Vector3(-6f, 0f, 0f));
-            // 前端上翘的一节，是茶则唯一的造型特征
-            Part(root, "Tip", PrimitiveType.Cube,
-                new Vector3(0f, 0.055f, 0.115f), new Vector3(0.075f, 0.012f, 0.05f), matBamboo, new Vector3(-38f, 0f, 0f));
-            Part(root, "Holder", PrimitiveType.Cube,
-                new Vector3(0f, 0.012f, 0f), new Vector3(0.16f, 0.024f, 0.3f), matWood, Vector3.zero);
+            // 厚壁浅盆：锅身 + 口沿一圈卷边，内膛是一块略沉的深色锅底
+            Part(root, "Bowl", PrimitiveType.Cylinder,
+                new Vector3(0f, 0.085f, 0f), new Vector3(0.44f, 0.17f, 0.44f), matIron, Vector3.zero);
+            Part(root, "Inner", PrimitiveType.Cylinder,
+                new Vector3(0f, 0.11f, 0f), new Vector3(0.38f, 0.03f, 0.38f), matIronDark, Vector3.zero);
+            Part(root, "Rim", PrimitiveType.Cylinder,
+                new Vector3(0f, 0.18f, 0f), new Vector3(0.48f, 0.02f, 0.48f), matIron, Vector3.zero);
+
+            // 木柄斜插在锅沿一侧，热锅不烫手
+            Part(root, "Handle", PrimitiveType.Cylinder,
+                new Vector3(0.29f, 0.21f, 0f), new Vector3(0.035f, 0.40f, 0.035f), matWood, new Vector3(0f, 0f, -70f));
 
             FitCollider(root);
-            var info = MakeInfo("Z2_09_TeaScoop", "茶则", "民国", "闽北武夷",
-                "量茶的竹片，一则为一次冲泡的量，不用秤。");
-            WireExhibit(root, info, 1.6f, 0.3f);
-            MakeGrabbable(root, info, inspect: true, anchorDistance: 0.28f);
+            var info = MakeInfo("Z2_09_TeaFryingPan", "炒茶锅", "清末", "闽北武夷",
+                "岩茶看青做青、双炒双揉，高温锁香全在这一口锅，火候差一分味道就变。");
+            WireExhibit(root, info, 1.8f, 0.42f);
+            MakeGrabbable(root, info, inspect: true, anchorDistance: 0.35f);
         }
 
         /// <summary>10 竹焙篓：装茶运输的长竹篓，透气防潮。</summary>
@@ -363,7 +376,7 @@ namespace ShanhaiBamin.EditorTools
             BuildFishingNet(plinthRoot);
             BuildMazuStatue(plinthRoot);
             BuildXunpuHeaddress(plinthRoot);
-            BuildConchHorn(plinthRoot);
+            BuildWangchuan(plinthRoot);
 
             Debug.Log("[HallArtifacts] 海厅 5 件器物已就位");
         }
@@ -506,28 +519,41 @@ namespace ShanhaiBamin.EditorTools
         }
 
         /// <summary>20 海螺号：出海号令，螺声一响全村知道船要走了。</summary>
-        static void BuildConchHorn(Transform plinthRoot)
+        /// <summary>20 送王船模型：UNESCO 人类非遗，闽南独有。12/12 网络核对后替换原海螺号。</summary>
+        static void BuildWangchuan(Transform plinthRoot)
         {
-            var root = MakeAt(plinthRoot, 19, 4, "Artifact_ConchHorn");
+            var root = MakeAt(plinthRoot, 19, 4, "Artifact_Wangchuan");
 
-            // 三段圆锥（用逐渐变细的圆柱近似）拼出螺的喇叭形，轴沿 X
-            Part(root, "Tail", PrimitiveType.Cylinder,
-                new Vector3(-0.14f, 0.1f, 0f), new Vector3(0.05f, 0.1f, 0.05f), matSail, new Vector3(0f, 0f, 90f));
-            Part(root, "Mid", PrimitiveType.Cylinder,
-                new Vector3(0.02f, 0.1f, 0f), new Vector3(0.1f, 0.11f, 0.1f), matSail, new Vector3(0f, 0f, 90f));
-            Part(root, "Mouth", PrimitiveType.Cylinder,
-                new Vector3(0.16f, 0.1f, 0f), new Vector3(0.17f, 0.09f, 0.17f), matSail, new Vector3(0f, 0f, 90f));
-            // 口沿一圈深色，喇叭口才不像个白色圆盘
-            Part(root, "Lip", PrimitiveType.Cylinder,
-                new Vector3(0.245f, 0.1f, 0f), new Vector3(0.19f, 0.012f, 0.19f), matBrick, new Vector3(0f, 0f, 90f));
+            // 船体：中段大、艏艉收拢，用三段宽度渐变的箱体近似
+            Part(root, "Hull_Mid", PrimitiveType.Cube,
+                new Vector3(0f, 0.10f, 0f), new Vector3(0.16f, 0.10f, 0.42f), matHull, Vector3.zero);
+            Part(root, "Hull_Bow", PrimitiveType.Cube,
+                new Vector3(0f, 0.10f, 0.26f), new Vector3(0.10f, 0.09f, 0.14f), matHull, new Vector3(0f, 0f, 10f));
+            Part(root, "Hull_Stern", PrimitiveType.Cube,
+                new Vector3(0f, 0.10f, -0.26f), new Vector3(0.12f, 0.10f, 0.12f), matHull, new Vector3(0f, 0f, -8f));
 
-            Part(root, "Stand", PrimitiveType.Cube,
-                new Vector3(0f, 0.03f, 0f), new Vector3(0.5f, 0.06f, 0.24f), matWood, Vector3.zero);
+            // 桅杆 + 横杆：王船是帆船形制
+            Part(root, "Mast", PrimitiveType.Cylinder,
+                new Vector3(0f, 0.30f, 0.04f), new Vector3(0.018f, 0.34f, 0.018f), matMast, Vector3.zero);
+            Part(root, "Yard", PrimitiveType.Cylinder,
+                new Vector3(0f, 0.40f, 0.04f), new Vector3(0.012f, 0.26f, 0.012f), matMast, new Vector3(0f, 0f, 90f));
+
+            // 一排红灯笼：送王船最标志性的视觉，船帆上挂满写有省份的红灯笼
+            for (int i = 0; i < 5; i++)
+            {
+                float x = (i - 2) * 0.058f;
+                Part(root, $"Lantern_{i}", PrimitiveType.Sphere,
+                    new Vector3(x, 0.38f, 0.045f), new Vector3(0.036f, 0.042f, 0.036f), matLantern, Vector3.zero);
+            }
+
+            // 底座：王船入海前停在滩涂的木架
+            Part(root, "Cradle", PrimitiveType.Cube,
+                new Vector3(0f, 0.03f, 0f), new Vector3(0.44f, 0.05f, 0.30f), matWood, Vector3.zero);
 
             FitCollider(root);
-            var info = MakeInfo("Z4_20_ConchHorn", "海螺号", "民国", "闽南沿海",
-                "出海号令，螺声一响全村知道船要走了。");
-            WireExhibit(root, info, 1.8f, 0.45f);
+            var info = MakeInfo("Z4_20_Wangchuan", "送王船模型", "清代至今", "闽南沿海",
+                "王爷船载着米油蔬菜送到滩涂，点火升烟，火光映海，替全村捎去平安。");
+            WireExhibit(root, info, 1.8f, 0.5f);
             MakeGrabbable(root, info, inspect: true, anchorDistance: 0.32f);
         }
 
