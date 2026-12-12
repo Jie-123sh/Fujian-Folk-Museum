@@ -164,12 +164,14 @@ namespace ShanhaiBamin.EditorTools
         {
             System.IO.Directory.CreateDirectory(MaterialDir);
 
-            // 闽地底色：白灰墙、青石地、素顶、灰白展台，山厅另有夯土墙
-            matWall = LoadOrCreate("M_Wall", Palette.Hex("#D6CFC0"), 0.10f);
-            matFloor = LoadOrCreate("M_Floor", Palette.Hex("#6E6F6C"), 0.05f);
-            matCeiling = LoadOrCreate("M_Ceiling", Palette.Hex("#8E8B84"), 0.02f);
+            // 闽地底色：白灰墙 + 木柱、青石地、木梁天花、灰白展台，山厅另有夯土墙。
+            // 12/12 换掉纯色：墙地顶改走 ShanhaiBamin/Surface，图案按世界坐标算，
+            // 相邻墙在拐角自动接上，不需要给每面墙单独排 UV。
+            matWall = LoadOrCreateSurface("M_SurfWall", Palette.Hex("#E0DACD"), Palette.Hex("#4A3728"), Palette.Hex("#7A7368"), Palette.Hex("#97432E"), 0.06f, 0);
+            matFloor = LoadOrCreateSurface("M_SurfFloor", Palette.Hex("#8A867C"), Palette.Hex("#3F3D38"), Palette.Hex("#55524A"), Palette.Hex("#8A867C"), 0.20f, 1);
+            matCeiling = LoadOrCreateSurface("M_SurfCeiling", Palette.Hex("#A89676"), Palette.Hex("#5A4433"), Palette.Hex("#3A3028"), Palette.Hex("#A89676"), 0.03f, 2);
+            matEarth = LoadOrCreateSurface("M_SurfEarth", Palette.Hex("#C4A377"), Palette.Hex("#7A5B38"), Palette.Hex("#5E462C"), Palette.Hex("#C4A377"), 0.03f, 3);
             matPlinth = LoadOrCreate("M_Plinth", Palette.Hex("#CFC9BC"), 0.22f);
-            matEarth = LoadOrCreate("M_Earth", Palette.Hex("#B98B5E"), 0.03f);
             matPlate = LoadOrCreate("M_Plate", Palette.Hex("#2E2C28"), 0.02f);
         }
 
@@ -208,6 +210,39 @@ namespace ShanhaiBamin.EditorTools
             }
 
             AssetDatabase.CreateAsset(mat, path);
+            return mat;
+        }
+
+        /// <summary>墙 / 地 / 顶三类面用 ShanhaiBamin/Surface，图案编号 0 墙 1 地 2 顶 3 夯土。</summary>
+        static Material LoadOrCreateSurface(string name, Color color, Color tint2, Color grout, Color brick, float gloss, float pattern)
+        {
+            string path = $"{MaterialDir}/{name}.mat";
+            var shader = Shader.Find("ShanhaiBamin/Surface");
+            if (shader == null)
+            {
+                Debug.LogError("[SceneBuilder] 找不到 ShanhaiBamin/Surface shader，退回 ShanhaiBamin/Gallery。");
+                return LoadOrCreate(name, color, gloss);
+            }
+
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (mat == null)
+            {
+                mat = new Material(shader) { name = name };
+                AssetDatabase.CreateAsset(mat, path);
+            }
+            else if (mat.shader != shader)
+            {
+                // 资产是旧 shader 建的（M_Wall 那一批），直接换掉，否则图案参数根本不存在
+                mat.shader = shader;
+            }
+
+            mat.SetColor("_Color", color);
+            mat.SetColor("_Tint2", tint2);
+            mat.SetColor("_Grout", grout);
+            if (mat.HasProperty("_Brick")) mat.SetColor("_Brick", brick);
+            mat.SetFloat("_Glossiness", gloss);
+            mat.SetFloat("_Pattern", pattern);
+            EditorUtility.SetDirty(mat);
             return mat;
         }
 
