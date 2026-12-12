@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 851a4177c2324fb43a47d31f68c8240d, type: 3}
+  m_Name: C3_06_RidgeDraft
+  m_EditorClassIdentifier: 
+  displayName: "\u71D5\u5C3E\u810A\u58A8\u7EBF\u6837\u56FE"
+  period: "\u6E05\u4EE3"
+  region: "\u95FD\u5357"
+  description: "\u5320\u4EBA\u8D77\u6837\u5148\u753B\u58A8\u7EBF\uFF0C\u810A\u9AD8\u51E0\u5BF8\u3001\u7FD8\u89D2\u51E0\u5206\uFF0C\u56FE\u4E0A\u90FD\u6709\u5B9A\u6570\u3002"
+  isReplica: 0

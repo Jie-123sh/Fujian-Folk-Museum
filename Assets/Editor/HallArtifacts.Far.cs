@@ -222,6 +222,10 @@ namespace ShanhaiBamin.EditorTools
         {
             var root = MakeAt(plinthRoot, 10, 3, "Artifact_SwallowRidge");
 
+            // 12/12 晚放大 1.6 倍：燕尾脊是厝厅的视觉主角，原尺寸在 6.5 m 高的
+            // 厅里不明显。放大后构件长 1.9 m，脊尾上翘到展台上 1.4 m 处。
+            root.localScale = new Vector3(1.6f, 1.6f, 1.6f);
+
             // 垫一个小台把脊抬高，不然贴地摆像一根横放的棍子
             Part(root, "Stand", PrimitiveType.Cube,
                 new Vector3(0f, 0.05f, 0f), new Vector3(1.1f, 0.1f, 0.3f), matStone, Vector3.zero);
@@ -372,52 +376,121 @@ namespace ShanhaiBamin.EditorTools
 
             EnsureFarMaterials();
 
-            BuildFuchuan(plinthRoot);
+            BuildHeroFuchuan(museumRoot, plinthRoot);
             BuildFishingNet(plinthRoot);
             BuildMazuStatue(plinthRoot);
             BuildXunpuHeaddress(plinthRoot);
             BuildWangchuan(plinthRoot);
 
-            Debug.Log("[HallArtifacts] 海厅 5 件器物已就位");
+            Debug.Log("[HallArtifacts] 海厅 5 件器物已就位（含福船大件）");
         }
 
-        /// <summary>16 福船：尖底、水密隔舱，一舱破进水其余舱仍密闭。</summary>
-        static void BuildFuchuan(Transform plinthRoot)
+        /// <summary>
+        /// 16 福船：从展台小模型升级成 1:2 复原大船，落地摆在海厅北段、
+        /// 船头朝海。大件不可抓取（三米的船抓起来既不合理也拿不动），
+        /// 靠走近弹卡片讲解；脚下垫一块船台，命名沿用 Plinth_15 让
+        /// 展台计数、铭牌挂接都照旧工作。
+        /// </summary>
+        static void BuildHeroFuchuan(Transform museumRoot, Transform plinthRoot)
         {
-            var root = MakeAt(plinthRoot, 15, 4, "Artifact_Fuchuan");
+            // 船台：替代原来的 1×1 展台，是一块 2.8 × 1.5 的木台
+            var platform = new GameObject("Plinth_15_Z4");
+            platform.transform.SetParent(plinthRoot, false);
+            platform.transform.position = new Vector3(0f, 0f, 75.3f);
 
-            // 船身分三段：中段最宽，首尾收窄上翘。这是福船最容易被认出来的形状
+            var deck = Part(platform.transform, "Deck", PrimitiveType.Cube,
+                new Vector3(0f, 0.25f, 0f), new Vector3(2.8f, 0.5f, 1.5f), matWood, Vector3.zero);
+            // Part 会把部件碰撞体删掉统一收口，但船台不是抓取件，
+            // 没有碰撞体玩家会直接走进船身，这里单独补回一个。
+            deck.AddComponent<BoxCollider>();
+
+            // 深色铭牌嵌在船台正面（朝南，观众进门先看到）。
+            // M_Plate 与普通展台共用一块材质（SceneBuilder 已建过）。
+            Part(platform.transform, "Plate", PrimitiveType.Cube,
+                new Vector3(0f, 0.35f, -0.76f), new Vector3(0.5f, 0.22f, 0.02f),
+                LoadOrCreate("M_Plate", Palette.Hex("#2E2C28")), new Vector3(-12f, 0f, 0f));
+
+            var root = new GameObject("Hero_Fuchuan").transform;
+            root.SetParent(platform.transform, false);
+            root.localPosition = new Vector3(0f, 0.5f, 0.05f);
+
+            // 船身：龙骨以上高约 1 m，总长 3 m，艏艉上翘是福船的识别特征
             Part(root, "HullMid", PrimitiveType.Cube,
-                new Vector3(0f, 0.12f, 0f), new Vector3(0.72f, 0.14f, 0.3f), matWood, Vector3.zero);
+                new Vector3(0f, 0.45f, 0f), new Vector3(1.5f, 0.7f, 1.8f), matWood, Vector3.zero);
             Part(root, "HullBow", PrimitiveType.Cube,
-                new Vector3(0.44f, 0.17f, 0f), new Vector3(0.24f, 0.13f, 0.2f), matWood, new Vector3(0f, 0f, 14f));
+                new Vector3(0f, 0.6f, 1.3f), new Vector3(1.0f, 0.6f, 0.7f), matWood, new Vector3(-16f, 0f, 0f));
             Part(root, "HullStern", PrimitiveType.Cube,
-                new Vector3(-0.44f, 0.18f, 0f), new Vector3(0.24f, 0.14f, 0.22f), matWood, new Vector3(0f, 0f, -12f));
+                new Vector3(0f, 0.62f, -1.28f), new Vector3(1.2f, 0.65f, 0.55f), matWood, new Vector3(12f, 0f, 0f));
 
-            // 舷墙：两侧各一条，船才有"深"的感觉
+            // 舷墙：两侧各一条，红砖色舷墙把深色船体勾出轮廓
             Part(root, "Rail_L", PrimitiveType.Cube,
-                new Vector3(0f, 0.24f, 0.13f), new Vector3(0.8f, 0.1f, 0.04f), matBrick, Vector3.zero);
+                new Vector3(0.78f, 0.95f, 0f), new Vector3(0.08f, 0.35f, 2.6f), matBrick, Vector3.zero);
             Part(root, "Rail_R", PrimitiveType.Cube,
-                new Vector3(0f, 0.24f, -0.13f), new Vector3(0.8f, 0.1f, 0.04f), matBrick, Vector3.zero);
+                new Vector3(-0.78f, 0.95f, 0f), new Vector3(0.08f, 0.35f, 2.6f), matBrick, Vector3.zero);
 
             Part(root, "Mast", PrimitiveType.Cylinder,
-                new Vector3(0f, 0.62f, 0f), new Vector3(0.035f, 0.34f, 0.035f), matWood, Vector3.zero);
+                new Vector3(0f, 1.75f, 0.15f), new Vector3(0.09f, 1.1f, 0.09f), matMast, Vector3.zero);
             Part(root, "Sail", PrimitiveType.Cube,
-                new Vector3(-0.05f, 0.72f, 0f), new Vector3(0.42f, 0.5f, 0.015f), matSail, Vector3.zero);
+                new Vector3(0f, 1.7f, -0.28f), new Vector3(1.3f, 1.5f, 0.03f), matSail, Vector3.zero);
             Part(root, "Yard", PrimitiveType.Cylinder,
-                new Vector3(-0.05f, 0.96f, 0f), new Vector3(0.03f, 0.24f, 0.03f), matWood, new Vector3(0f, 0f, 90f));
+                new Vector3(0f, 2.5f, -0.28f), new Vector3(0.05f, 0.75f, 0.05f), matMast, new Vector3(0f, 0f, 90f));
 
-            // 托架：船比台面长，两头要垫起来，不能悬空
-            Part(root, "Stand_L", PrimitiveType.Cube,
-                new Vector3(-0.42f, 0.03f, 0f), new Vector3(0.18f, 0.06f, 0.28f), matStone, Vector3.zero);
-            Part(root, "Stand_R", PrimitiveType.Cube,
-                new Vector3(0.42f, 0.03f, 0f), new Vector3(0.18f, 0.06f, 0.28f), matStone, Vector3.zero);
+            // 舵：福船的平衡舵拖在船尾外，是它区别于沙船的细节
+            Part(root, "Rudder", PrimitiveType.Cube,
+                new Vector3(0f, 0.5f, -1.62f), new Vector3(0.06f, 0.7f, 0.4f), matWood, new Vector3(18f, 0f, 0f));
+
+            // 艉楼：福船尾部有高于甲板的操舵楼，轮廓立刻从"一堆箱子"变成"船"
+            Part(root, "Castle", PrimitiveType.Cube,
+                new Vector3(0f, 1.0f, -0.95f), new Vector3(1.2f, 0.4f, 0.6f), matWood, Vector3.zero);
+            Part(root, "CastleRoof", PrimitiveType.Cube,
+                new Vector3(0f, 1.24f, -0.95f), new Vector3(1.32f, 0.06f, 0.72f), matMast, Vector3.zero);
+
+            // 艏柱：船头再竖一块前倾的封板，收住上翘的船首
+            Part(root, "Prow", PrimitiveType.Cube,
+                new Vector3(0f, 0.98f, 1.62f), new Vector3(0.55f, 0.5f, 0.08f), matWood, new Vector3(-24f, 0f, 0f));
+
+            // 龙骨垫 + 前后支墩：船长 3.1 m 出了船台，两端要有垫，不能悬空。
+            // 垫料用浅色石料，跟深色船体拉开层次，不然整船糊成一团深棕。
+            Part(root, "Keel", PrimitiveType.Cube,
+                new Vector3(0f, 0.05f, 0f), new Vector3(1.2f, 0.1f, 2.4f), matStone, Vector3.zero);
+            Part(root, "Cradle_F", PrimitiveType.Cube,
+                new Vector3(0f, 0.09f, 1.15f), new Vector3(1.0f, 0.18f, 0.35f), matStone, Vector3.zero);
+            Part(root, "Cradle_B", PrimitiveType.Cube,
+                new Vector3(0f, 0.09f, -1.15f), new Vector3(1.0f, 0.18f, 0.35f), matStone, Vector3.zero);
+
+            // 船台射灯：海厅底光冷暗，大件没有自己的灯就是一团黑影。
+            // 角度放宽到 60°，把整船连桅带帆罩进去。
+            var spotGo = new GameObject("Spot");
+            spotGo.transform.SetParent(platform.transform, false);
+            spotGo.transform.localPosition = new Vector3(0f, 5.6f, 0f);
+            // 往南倾 45°：垂直朝下只能照亮甲板，朝观众的南立面照样是黑的；
+            // 压平之后南壳与甲板同时吃光，船的轮廓才立得起来
+            spotGo.transform.LookAt(new Vector3(0f, 0.4f, platform.transform.position.z - 4.2f));
+
+            var spot = spotGo.AddComponent<Light>();
+            spot.type = LightType.Spot;
+            spot.spotAngle = 70f;
+            spot.range = 10f;
+            spot.intensity = 4.5f;
+            spot.color = new Color(1f, 0.94f, 0.85f);
+            spot.shadows = LightShadows.None;
+
+            // 补一盏船头前的点光：海厅底光冷暗，光靠顶灯南立面还是吃不饱
+            var fillGo = new GameObject("Fill");
+            fillGo.transform.SetParent(platform.transform, false);
+            fillGo.transform.localPosition = new Vector3(0f, 2.3f, -2.2f);
+
+            var fill = fillGo.AddComponent<Light>();
+            fill.type = LightType.Point;
+            fill.range = 6.5f;
+            fill.intensity = 2.2f;
+            fill.color = new Color(1f, 0.92f, 0.82f);
+            fill.shadows = LightShadows.None;
 
             FitCollider(root);
-            var info = MakeInfo("Z4_16_Fuchuan", "福船模型", "明代形制", "闽南沿海",
-                "尖底、水密隔舱，一舱破进水其余舱仍密闭，远洋不沉。");
-            WireExhibit(root, info, 2.4f, 1.2f);
-            MakeGrabbable(root, info, inspect: true, anchorDistance: 0.8f);
+            var info = MakeInfo("Z4_16_Fuchuan", "福船（1:2 复原）", "明代形制", "闽南沿海",
+                "尖底、水密隔舱，一舱破进水其余舱仍密闭，远洋不沉。船头朝海，出门就是它要去的方向。");
+            WireExhibit(root, info, 4.5f, 2.9f);
         }
 
         /// <summary>17 渔网：近海张网，网眼大小定鱼获。</summary>
@@ -454,6 +527,11 @@ namespace ShanhaiBamin.EditorTools
         static void BuildMazuStatue(Transform plinthRoot)
         {
             var root = MakeAt(plinthRoot, 17, 4, "Artifact_MazuStatue");
+
+            // 12/12 晚放大：妈祖是海厅的精神主角，0.66 m 的坐像在 7.5 m 高的
+            // 厅里像个摆件。整体放大 1.5 倍后像高约 1 m，加上展台 1.95 m，
+            // 进门视线正好落在冠上。要在 FitCollider 之前缩放，碰撞体才算得准。
+            root.localScale = new Vector3(1.5f, 1.5f, 1.5f);
 
             Part(root, "Base", PrimitiveType.Cylinder,
                 new Vector3(0f, 0.035f, 0f), new Vector3(0.26f, 0.035f, 0.26f), matWood, Vector3.zero);
@@ -523,6 +601,10 @@ namespace ShanhaiBamin.EditorTools
         static void BuildWangchuan(Transform plinthRoot)
         {
             var root = MakeAt(plinthRoot, 19, 4, "Artifact_Wangchuan");
+
+            // 12/12 晚放大 1.8 倍：送王船和福船是海厅双主角，小模型压不住场子。
+            // 放大后船长 0.76 m，连灯笼带桅在展台上总高约 1.6 m，仍是可抓取的尺寸。
+            root.localScale = new Vector3(1.8f, 1.8f, 1.8f);
 
             // 船体：中段大、艏艉收拢，用三段宽度渐变的箱体近似
             Part(root, "Hull_Mid", PrimitiveType.Cube,

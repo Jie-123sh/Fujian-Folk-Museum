@@ -35,17 +35,30 @@ namespace ShanhaiBamin.EditorTools
             // 门厅往北看，交代全图
             new Shot { name = "hall_z0_gate", eye = new Vector3(0f, 1.7f, -4.2f), look = new Vector3(0f, 1.5f, 5f), zone = 0 },
 
-            // 山厅：器物全在东侧。站在南门内侧朝东北看，五件都在视野里
-            // （夯杵与蓝衫在近处两侧，谷箩居中，擂茶钵与族谱箱在远端）。
-            // 12/12 改过两次机位：最初站在 (-1.2, 10.4)，最近那个夯杵占掉右边整条边；
-            // 退到 (1.4, 12.0) 又让近排两件落到机身后面。现在贴着门口。
-            new Shot { name = "hall_z1_mountain", eye = new Vector3(0f, 1.68f, 9.9f), look = new Vector3(4f, 1.05f, 16.2f), zone = 1 },
-            new Shot { name = "z1_tea_mortar", eye = new Vector3(1.15f, 1.45f, 17.35f), look = new Vector3(2.6f, 1.08f, 19f), zone = 1 },
-            new Shot { name = "z1_indigo_shirt", eye = new Vector3(4.25f, 1.62f, 9.55f), look = new Vector3(5.6f, 1.55f, 11f), zone = 1 },
+            // 山厅是圆厅了：中央土楼剖面，展台沿半径 4.4 的圆周摆。
+            // 站南门内侧，视线越过土楼缺口望向东北两个展台。
+            new Shot { name = "hall_z1_mountain", eye = new Vector3(0f, 1.68f, 9.9f), look = new Vector3(3.4f, 1.15f, 17.4f), zone = 1 },
+            // 擂茶钵在环周东北位 (3.37, 17.83)，从西南侧近看
+            new Shot { name = "z1_tea_mortar", eye = new Vector3(2.1f, 1.45f, 16.4f), look = new Vector3(3.37f, 1.05f, 17.83f), zone = 1 },
+            // 蓝衫在西北位 (-3.37, 17.83)，从南侧近看
+            new Shot { name = "z1_indigo_shirt", eye = new Vector3(-2.3f, 1.6f, 16.0f), look = new Vector3(-3.37f, 1.5f, 17.83f), zone = 1 },
+            // 土楼剖面特写：站在东南 45°，正对剖开的缺口
+            new Shot { name = "z1_tulou", eye = new Vector3(2.7f, 1.55f, 12.6f), look = new Vector3(0.2f, 1.05f, 15f), zone = 1 },
 
-            new Shot { name = "hall_z2_tea", eye = new Vector3(0f, 1.7f, 26.2f), look = new Vector3(0f, 1.5f, 36f), zone = 2 },
-            new Shot { name = "hall_z3_house", eye = new Vector3(0f, 1.7f, 42.2f), look = new Vector3(0f, 1.5f, 52f), zone = 3 },
-            new Shot { name = "hall_z4_sea", eye = new Vector3(0f, 1.7f, 58.2f), look = new Vector3(0f, 1.6f, 72f), zone = 4 },
+            // 茶厅拉成 9×18 长条，站在南端往北纵深看
+            new Shot { name = "hall_z2_tea", eye = new Vector3(0f, 1.7f, 26.2f), look = new Vector3(0f, 1.5f, 39f), zone = 2 },
+            // 厝厅北移到 z 47..59：斜切角加中央天井，站东南角望天井与西北展台
+            new Shot { name = "hall_z3_house", eye = new Vector3(4.6f, 1.7f, 50.2f), look = new Vector3(-1.5f, 1.9f, 55.5f), zone = 3 },
+            // 厝厅天井仰拍：光从 4×4 洞口直灌下来
+            new Shot { name = "z3_skywell", eye = new Vector3(2.2f, 1.6f, 50.6f), look = new Vector3(0f, 5.6f, 53f), zone = 3 },
+            // 海厅北移到 z 63..79：福船大件在北段船台上，船头朝海
+            new Shot { name = "hall_z4_sea", eye = new Vector3(0f, 1.7f, 64.4f), look = new Vector3(0f, 1.6f, 76f), zone = 4 },
+            // 福船大件近景：从西南舷侧、略高处看整船，避开船台的正面大平面
+            new Shot { name = "z4_fuchuan", eye = new Vector3(2.6f, 1.9f, 71.9f), look = new Vector3(0f, 1.2f, 75.5f), zone = 4 },
+            // 走廊挂展：二号走廊，看东壁的世系图
+            new Shot { name = "corr_art", eye = new Vector3(-0.9f, 1.62f, 24.6f), look = new Vector3(1.35f, 1.55f, 22.6f), zone = 1 },
+            // 三号走廊东壁的漆线雕挂屏（图案 2，浓色），用来对照画芯渲染
+            new Shot { name = "corr_art2", eye = new Vector3(-0.9f, 1.62f, 46.6f), look = new Vector3(1.35f, 1.55f, 44.4f), zone = 3 },
         };
 
         [MenuItem("Shanhai Bamin/5. 巡场截图", false, 50)]

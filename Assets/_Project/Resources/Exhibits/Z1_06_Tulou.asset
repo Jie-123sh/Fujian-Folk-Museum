@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 851a4177c2324fb43a47d31f68c8240d, type: 3}
+  m_Name: Z1_06_Tulou
+  m_EditorClassIdentifier: 
+  displayName: "\u571F\u697C\u5256\u9762\u6A21\u578B"
+  period: "\u6E05\u4EE3\u5F62\u5236"
+  region: "\u95FD\u897F\u5BA2\u5BB6"
+  description: "\u5706\u697C\u4E09\u56DB\u5C42\uFF0C\u4E00\u5708\u592F\u571F\u5899\u91CC\u51E0\u5341\u95F4\u623F\uFF0C\u4E2D\u592E\u7956\u5802\u796D\u7956\u8BAE\u4E8B\u2014\u2014\u4F60\u811A\u4E0B\u7684\u8FD9\u5EA7\u5706\u5385\uFF0C\u5C31\u662F\u7167\u5B83\u505A\u7684\u3002"
+  isReplica: 0

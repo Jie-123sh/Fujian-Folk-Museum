@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 851a4177c2324fb43a47d31f68c8240d, type: 3}
+  m_Name: C4_07_RouteMap
+  m_EditorClassIdentifier: 
+  displayName: "\u6D77\u4E0A\u4E1D\u8DEF\u822A\u7EBF\u56FE"
+  period: "\u660E\u4EE3"
+  region: "\u95FD\u5357\u6CBF\u6D77"
+  description: "\u4ECE\u6708\u6E2F\u51FA\u53D1\uFF0C\u7ECF\u5415\u5B8B\u5230\u9A6C\u5C3C\u62C9\uFF0C\u5E06\u5F71\u4E09\u5343\u91CC\u3002"
+  isReplica: 0

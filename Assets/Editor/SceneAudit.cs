@@ -55,7 +55,7 @@ namespace ShanhaiBamin.EditorTools
                 Collect(root.transform, all);
             }
 
-            int plinths = 0, artifacts = 0, grabbable = 0, crank = 0, labelHost = 0;
+            int plinths = 0, artifacts = 0, grabbable = 0, crank = 0, labelHost = 0, heroes = 0;
             int missing = 0;
 
             foreach (var go in all)
@@ -68,6 +68,27 @@ namespace ShanhaiBamin.EditorTools
                 if (go.name == "InspectLabel" && go.GetComponent<InspectLabelPanel>() != null)
                 {
                     labelHost++;
+                }
+
+                // 主角大件（福船复原、土楼剖面）：不可抓取是设计决定，不是缺陷。
+                // 判据只看走近讲解链路接没接上，抓取三件套对它们豁免。
+                if (go.name.StartsWith("Hero_"))
+                {
+                    heroes++;
+                    var heroProblems = new List<string>();
+                    if (go.GetComponent<Collider>() == null) heroProblems.Add("缺 Collider");
+                    if (go.GetComponent<ProximityTrigger>() == null) heroProblems.Add("缺 ProximityTrigger");
+                    if (go.GetComponent<ExhibitPoint>() == null) heroProblems.Add("缺 ExhibitPoint");
+                    if (go.GetComponent<InfoPanel>() == null) heroProblems.Add("缺 InfoPanel");
+                    if (go.GetComponent<XRGrabInteractable>() != null) heroProblems.Add("大件不该可抓取");
+                    if (Find<Rigidbody>(go) != null) heroProblems.Add("大件不该有 Rigidbody");
+
+                    if (heroProblems.Count > 0)
+                    {
+                        missing++;
+                        sb.AppendLine($"  ✗ {go.name}：{string.Join("、", heroProblems)}");
+                    }
+                    continue;
                 }
 
                 if (!go.name.StartsWith("Artifact_"))
@@ -121,7 +142,7 @@ namespace ShanhaiBamin.EditorTools
                 }
             }
 
-            sb.AppendLine($"展台 {plinths} / 器物 {artifacts} / 可抓取 {grabbable} / 摇转 {crank} / 铭牌宿主 {labelHost}");
+            sb.AppendLine($"展台 {plinths} / 器物 {artifacts} / 可抓取 {grabbable} / 摇转 {crank} / 铭牌宿主 {labelHost} / 主角大件 {heroes}");
             sb.AppendLine($"有问题的器物 {missing} 件");
 
             // 12/12 起加的东西：展签、茶糊、器物音效、墙地顶材质、器物摆放。
@@ -299,9 +320,10 @@ namespace ShanhaiBamin.EditorTools
                 {
                     continue;
                 }
-                if (go.name == "Floor") surfFloor++;
-                else if (go.name == "Ceiling") surfCeil++;
-                else if (go.name.StartsWith("Wall_") || go.name.StartsWith("ArcWall")) surfWall++;
+                // 厝厅天井后顶板叫 Ceiling_W/E/S/N，圆厅顶板也是圆盘改名的可能性留在这里
+                if (go.name == "Floor" || go.name.StartsWith("Floor_")) surfFloor++;
+                else if (go.name == "Ceiling" || go.name.StartsWith("Ceiling_")) surfCeil++;
+                else if (go.name.StartsWith("Wall_") || go.name.StartsWith("ArcWall") || go.name.StartsWith("Arc_") || go.name.StartsWith("Cut_") || go.name.StartsWith("Lintel_")) surfWall++;
             }
 
             // 头显入口：没有 XR Origin 就没有跟踪，也没有能用的主相机

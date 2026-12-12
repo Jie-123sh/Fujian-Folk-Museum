@@ -43,6 +43,7 @@ namespace ShanhaiBamin.EditorTools
             EnsureMaterials();
             Directory.CreateDirectory(InfoDir);
 
+            BuildHeroTulou(museumRoot);
             BuildRammer(plinthRoot, 0);
             BuildTeaMortar(plinthRoot, 1);
             BuildIndigoShirt(plinthRoot, 2);
@@ -224,6 +225,78 @@ namespace ShanhaiBamin.EditorTools
         }
 
         // ---------- 组装 ----------
+
+        /// <summary>
+        /// 山厅中央的土楼剖面模型，整厅的主角大件。
+        ///
+        /// 山厅本身就是照土楼做的圆形大厅，中央摆一座 1:12 的剖面：
+        /// 外圈夯土环墙切开 90° 露出内部三层房间的木地板和隔墙，
+        /// 圆心是祖堂。玩家从南门进来绕着它走一圈，正好读完一圈展台。
+        /// 与福船大件一样不可抓取，走近弹卡片。
+        /// </summary>
+        static void BuildHeroTulou(Transform museumRoot)
+        {
+            var root = new GameObject("Hero_Tulou").transform;
+            root.SetParent(museumRoot, false);
+            root.localPosition = new Vector3(0f, 0f, 15f); // 圆厅圆心
+
+            // 石基座
+            Part(root, "Base", PrimitiveType.Cylinder,
+                new Vector3(0f, 0.05f, 0f), new Vector3(3.2f, 0.05f, 3.2f), matClay, Vector3.zero);
+
+            // 夯土环墙：20 段拼 270°，缺口朝正东（0°），从那里能看进楼内
+            const float ringR = 1.35f;
+            const int segments = 20;
+            float segLen = 2f * ringR * Mathf.Sin((270f / (segments - 1f)) * 0.5f * Mathf.Deg2Rad) * 1.06f;
+
+            for (int i = 0; i < segments; i++)
+            {
+                float deg = 45f + 270f * i / (segments - 1f); // 45° → 315°，缺口 90°
+                float a = deg * Mathf.Deg2Rad;
+
+                var seg = Part(root, $"Wall_{i:00}", PrimitiveType.Cube,
+                    new Vector3(ringR * Mathf.Cos(a), 0.95f, ringR * Mathf.Sin(a)),
+                    new Vector3(segLen, 1.7f, 0.06f), matEarth, Vector3.zero);
+                seg.transform.localRotation = Quaternion.LookRotation(new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)));
+            }
+
+            // 内部三层木楼板 + 一层半高的隔墙：剖面想交代的是"一圈土墙里塞满房间"
+            Part(root, "Floor_L1", PrimitiveType.Cylinder,
+                new Vector3(0f, 0.62f, 0f), new Vector3(2.1f, 0.015f, 2.1f), matWood, Vector3.zero);
+            Part(root, "Floor_L2", PrimitiveType.Cylinder,
+                new Vector3(0f, 1.14f, 0f), new Vector3(2.1f, 0.015f, 2.1f), matWood, Vector3.zero);
+            Part(root, "Floor_L3", PrimitiveType.Cylinder,
+                new Vector3(0f, 1.62f, 0f), new Vector3(2.1f, 0.015f, 2.1f), matWood, Vector3.zero);
+
+            for (int i = 0; i < 5; i++)
+            {
+                float deg = 90f + 45f * i; // 90°..270°，避开东侧缺口
+                float a = deg * Mathf.Deg2Rad;
+                var dir = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+
+                var part = Part(root, $"Divider_{i:00}", PrimitiveType.Cube,
+                    new Vector3(dir.x * 0.775f, 0.37f, dir.z * 0.775f),
+                    new Vector3(0.04f, 0.55f, 1.05f), matWood, Vector3.zero);
+                // 长边沿半径方向：让 +Z（厚度方向之后的长度轴）指向圆心外
+                part.transform.localRotation = Quaternion.LookRotation(dir);
+            }
+
+            // 圆心的祖堂：土楼的心脏，一小间带瓦顶
+            Part(root, "Ancestral", PrimitiveType.Cube,
+                new Vector3(0f, 0.37f, 0f), new Vector3(0.5f, 0.55f, 0.44f), matWood, Vector3.zero);
+            Part(root, "AncestralRoof", PrimitiveType.Cube,
+                new Vector3(0f, 0.72f, 0f), new Vector3(0.64f, 0.09f, 0.56f), matBrass, Vector3.zero);
+
+            // 瓦顶：灰瓦盘，微微出檐。上一版半径 1.5、厚 0.28，檐口太宽太沉，
+            // 从斜上方看把三层楼板全盖住了，模型像个墩子；收到 1.42、抬到墙顶上方。
+            Part(root, "Roof", PrimitiveType.Cylinder,
+                new Vector3(0f, 1.93f, 0f), new Vector3(2.84f, 0.10f, 2.84f), matStone, Vector3.zero);
+
+            FitCollider(root);
+            var info = MakeInfo("Z1_06_Tulou", "土楼剖面模型", "清代形制", "闽西客家",
+                "圆楼三四层，一圈夯土墙里几十间房，中央祖堂祭祖议事——你脚下的这座圆厅，就是照它做的。");
+            WireExhibit(root, info, 3.4f, 2.5f);
+        }
 
         static Transform MakeArtifact(Transform plinthRoot, int index, string name)
         {
