@@ -614,11 +614,18 @@ namespace ShanhaiBamin.EditorTools
                 mr.sharedMaterial = mat;
             }
 
+            // 圆柱侧面的 CapsuleCollider 在压扁后是个薄饼且不贴合盘缘，
+            // 所以当初在这里删掉了它——但删掉后山厅地板就没有任何碰撞，
+            // 玩家一走进圆厅就穿过地板掉出场景。换成一个覆盖整盘的
+            // BoxCollider（Cube 的做法）：薄饼高度只有 10 cm，方形盒在
+            // 圆盘内的四个角略微探出盘缘，但那正是墙脚线以内，走不进去。
             var col = disc.GetComponent<Collider>();
             if (col != null)
             {
                 Object.DestroyImmediate(col);
             }
+            var box = disc.AddComponent<BoxCollider>();
+            box.size = new Vector3(radius * 2f, thickness, radius * 2f);
 
             return disc;
         }
