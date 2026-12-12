@@ -429,6 +429,27 @@ namespace ShanhaiBamin.EditorTools
                 sb.AppendLine("  ✗ 开馆磬 IntroBell 不存在或没有音频");
             }
 
+            // 海厅北缘封口：石栏可见、隐形挡墙有碰撞体没渲染器。
+            // 缺了它玩家从敞开的北面走出去，掉穿无碰撞的海面落进虚空。
+            GameObject seaCurb = null, seaBlocker = null;
+            foreach (var go in all)
+            {
+                if (go.name == "SeaEdgeCurb") seaCurb = go;
+                else if (go.name == "SeaEdgeBlocker") seaBlocker = go;
+            }
+            if (seaCurb == null || seaCurb.GetComponent<Renderer>() == null ||
+                seaCurb.GetComponent<Collider>() == null)
+            {
+                bad++;
+                sb.AppendLine("  ✗ 海厅北缘观海石栏 SeaEdgeCurb 缺失或没有渲染/碰撞");
+            }
+            if (seaBlocker == null || seaBlocker.GetComponent<BoxCollider>() == null ||
+                seaBlocker.GetComponent<Renderer>() != null)
+            {
+                bad++;
+                sb.AppendLine("  ✗ 海厅北缘隐形挡墙 SeaEdgeBlocker 缺失、没有 BoxCollider 或不该带渲染器");
+            }
+
             return bad;
         }
 
