@@ -406,7 +406,8 @@ namespace ShanhaiBamin.EditorTools
             // 船台：替代原来的 1×1 展台，是一块 2.8 × 1.5 的木台
             var platform = new GameObject("Plinth_15_Z4");
             platform.transform.SetParent(plinthRoot, false);
-            platform.transform.position = new Vector3(0f, 0f, 75.3f);
+            // U 形平面：海厅整体挪到东臂 (30,53)，船台跟着走
+            platform.transform.position = new Vector3(30f, 0f, 57.3f);
 
             var deck = Part(platform.transform, "Deck", PrimitiveType.Cube,
                 new Vector3(0f, 0.25f, 0f), new Vector3(2.8f, 0.5f, 1.5f), matWood, Vector3.zero);
@@ -475,7 +476,7 @@ namespace ShanhaiBamin.EditorTools
             spotGo.transform.localPosition = new Vector3(0f, 5.6f, 0f);
             // 往南倾 45°：垂直朝下只能照亮甲板，朝观众的南立面照样是黑的；
             // 压平之后南壳与甲板同时吃光，船的轮廓才立得起来
-            spotGo.transform.LookAt(new Vector3(0f, 0.4f, platform.transform.position.z - 4.2f));
+            spotGo.transform.LookAt(new Vector3(platform.transform.position.x, 0.4f, platform.transform.position.z - 4.2f));
 
             var spot = spotGo.AddComponent<Light>();
             spot.type = LightType.Spot;

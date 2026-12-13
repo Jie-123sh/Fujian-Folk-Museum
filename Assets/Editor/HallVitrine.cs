@@ -70,8 +70,10 @@ namespace ShanhaiBamin.EditorTools
 
             var root = new GameObject("VitrineWall_Z3");
             root.transform.SetParent(museumRoot, false);
-            // 局部 +x 朝墙（东），+z 沿墙往北
-            root.transform.position = new Vector3(Z3WallX - Z3VitrineDepth * 0.5f, 0f, Z3CenterZ);
+            // U 形平面：厝厅东墙要开东门通海厅，通柜让到西墙。
+            // 局部 +x 朝墙（现在是西），+z 沿墙往北，所以整体绕 Y 转 180°。
+            root.transform.position = new Vector3(-(Z3WallX - Z3VitrineDepth * 0.5f), 0f, Z3CenterZ);
+            root.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
 
             float halfD = Z3VitrineDepth * 0.5f;
             float halfL = Z3VitrineLength * 0.5f;

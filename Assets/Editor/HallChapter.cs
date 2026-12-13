@@ -63,20 +63,24 @@ namespace ShanhaiBamin.EditorTools
                 "船造得比浪高，舱隔得比命密。从月港解缆，一船瓷器、茶叶和一封侨批，" +
                 "把闽南人的生计铺到了南洋。海不是边界，是路。船回来时，带的是银元和一句平安。",
                 "福船 · 送王船 · 妈祖 · 侨批",
-                new Vector3(2.15f, 0f, 63.95f));
+                // U 形平面：海厅入口从南门换成西门，牌跟着贴到西门内侧南墙边
+                new Vector3(21.4f, 0f, 50.2f), 90f);
         }
 
         static void Build(Transform root, string id, string numeral, string title, string subtitle,
-            string lead, string inventory, Vector3 pos)
+            string lead, string inventory, Vector3 pos, float yaw = 0f)
         {
             var go = new GameObject($"HallChapter_{id}");
             go.transform.SetParent(root, false);
             go.transform.position = pos;
 
-            // 牌面平行于参观方向（+Z），可读面朝西。
-            // 画布的可读面在局部 -Z 一侧，所以 +Z 要背对 FaceNormal；
-            // 再上仰 8°——展牌略仰，站着看不用低头。
-            go.transform.rotation = Quaternion.LookRotation(-FaceNormal, Vector3.up)
+            // 牌面平行于参观方向，可读面朝行进路线。
+            // 基准朝向是「朝西偏北」（西臂三厅都是南北向进门）；
+            // 海厅从西门进、往里走是往东，整块牌要绕 Y 转 90°，
+            // 牌面才落到「朝北」——走过时侧头就是正面。
+            // 画布的可读面在局部 -Z 一侧，所以 +Z 要背对法线；再上仰 8°。
+            var normal = Quaternion.Euler(0f, yaw, 0f) * FaceNormal;
+            go.transform.rotation = Quaternion.LookRotation(-normal, Vector3.up)
                                     * Quaternion.Euler(8f, 0f, 0f);
             var t = go.transform;
 

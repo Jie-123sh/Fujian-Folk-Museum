@@ -417,10 +417,10 @@ namespace ShanhaiBamin.EditorTools
                         planBlocks++;
                     }
                 }
-                if (planBlocks < 10)
+                if (planBlocks < 15)
                 {
                     bad++;
-                    sb.AppendLine($"  ✗ 导览图平面块只有 {planBlocks} 个，应为 11（五厅加四走廊加海面加红点）");
+                    sb.AppendLine($"  ✗ 导览图平面块只有 {planBlocks} 个，应为 15（六厅加出馆门斗、六条走廊、海面、红点）");
                 }
             }
 
@@ -499,8 +499,10 @@ namespace ShanhaiBamin.EditorTools
                 sb.AppendLine($"  ✗ 单元说明牌缺失：{string.Join("、", missingChapters)}");
             }
 
-            // 墙面图版 13 块：茶厅工序 6 / 茶路 4 / 厝厅材料 3。
+            // 墙面图版 12 块：茶厅工序 6 / 茶路 4 / 厝厅材料 2。
             // 少一块就是一面墙退回空白——12/13 之前正是"地面满、墙上空"。
+            // 厝厅从 3 块减到 2 块：东墙开了通海厅的门洞，西墙让给沿墙通柜，
+            // 只剩门洞两侧各 1.9 m。
             int wallPanels = 0;
             foreach (var go in all)
             {
@@ -513,13 +515,15 @@ namespace ShanhaiBamin.EditorTools
                     }
                 }
             }
-            if (wallPanels < 13)
+            if (wallPanels < 12)
             {
                 bad++;
-                sb.AppendLine($"  ✗ 墙面图版 {wallPanels}/13（茶厅工序 6 + 茶路 4 + 厝厅材料 3）");
+                sb.AppendLine($"  ✗ 墙面图版 {wallPanels}/12（茶厅工序 6 + 茶路 4 + 厝厅材料 2）");
             }
 
-            // 尾厅：结语墙 + 留言台 + 望海凳。动线靠它收住，缺了就又是"看完海原路退回"。
+            // 尾厅：结语墙 + 四厅回顾 + 留言台 + 长凳 + 出馆门斗。
+            // U 形动线靠这一段收住——缺了出馆门斗，观众走到尾厅南门就是一面墙，
+            // 又变成"看完不知道往哪走"。
             var finale = GameObject.Find("FinalePanel");
             if (finale == null || finale.transform.Find("FinaleCanvas") == null)
             {
@@ -533,8 +537,100 @@ namespace ShanhaiBamin.EditorTools
                 if (!desk || !bench)
                 {
                     bad++;
-                    sb.AppendLine($"  ✗ 尾厅缺件：留言台 {(desk ? "有" : "缺")}、望海凳 {(bench ? "有" : "缺")}");
+                    sb.AppendLine($"  ✗ 尾厅缺件：留言台 {(desk ? "有" : "缺")}、长凳 {(bench ? "有" : "缺")}");
                 }
+
+                int recap = 0;
+                for (int i = 0; i < 4; i++)
+                {
+                    var r = GameObject.Find($"Recap_{i}");
+                    if (r != null && r.transform.Find("Canvas") != null)
+                    {
+                        recap++;
+                    }
+                }
+                if (recap < 4)
+                {
+                    bad++;
+                    sb.AppendLine($"  ✗ 尾厅四厅回顾 {recap}/4");
+                }
+            }
+
+            // 出馆门斗：北墙接尾厅南门那 3 m 廊，南墙一道关着的木门。
+            var lobby = GameObject.Find("ExitLobby");
+            if (lobby == null || lobby.transform.Find("ExitSign") == null)
+            {
+                bad++;
+                sb.AppendLine("  ✗ 出馆门斗 ExitLobby / ExitSign 缺失，动线在尾厅断头");
+            }
+
+            bad += AuditPath(sb);
+
+            return bad;
+        }
+
+        /// <summary>
+        /// 动线连通性：沿参观路径取点，逐点验"脚下有地板、身位里没墙"。
+        ///
+        /// 为什么要这条：U 形平面的门洞是按厅的相对位置算的，只要有一处门洞
+        /// 和走廊对不上（比如尾厅中心 27、海厅南门 30），走廊就直接怼在实墙上，
+        /// 而截图从厅里看完全正常——只有走进那条廊才发现过不去。
+        /// 采样点按参观顺序排，一处断掉后面的都会报，方便定位。
+        /// </summary>
+        static int AuditPath(StringBuilder sb)
+        {
+            var pts = new (string name, Vector3 p)[]
+            {
+                ("门厅", new Vector3(0f, 0f, 0f)),
+                ("门厅—山厅走廊", new Vector3(0f, 0f, 7f)),
+                ("山厅", new Vector3(0f, 0f, 15f)),
+                ("山厅—茶厅走廊", new Vector3(0f, 0f, 23f)),
+                ("茶厅", new Vector3(0f, 0f, 34f)),
+                ("茶厅—厝厅走廊", new Vector3(0f, 0f, 45f)),
+                ("厝厅", new Vector3(0f, 0f, 53f)),
+                ("厝厅东门", new Vector3(8f, 0f, 53f)),
+                ("东廊中段", new Vector3(14f, 0f, 53f)),
+                ("海厅西门", new Vector3(20f, 0f, 53f)),
+                ("海厅", new Vector3(30f, 0f, 52f)),
+                ("海厅南门", new Vector3(30f, 0f, 45f)),
+                ("海厅—尾厅走廊", new Vector3(30f, 0f, 43f)),
+                ("尾厅北门", new Vector3(30f, 0f, 41f)),
+                ("尾厅", new Vector3(30f, 0f, 35f)),
+                ("尾厅南门", new Vector3(30f, 0f, 29f)),
+                ("尾厅—门斗走廊", new Vector3(30f, 0f, 27.5f)),
+                ("出馆门斗", new Vector3(30f, 0f, 24f)),
+            };
+
+            int bad = 0;
+            foreach (var t in pts)
+            {
+                var eye = new Vector3(t.p.x, 1.0f, t.p.z);
+
+                // 脚下要有地板：从 1 m 高向下打，命中面得是地面高度
+                if (!Physics.Raycast(eye, Vector3.down, out var hit, 1.6f) || hit.point.y > 0.3f)
+                {
+                    bad++;
+                    sb.AppendLine($"  ✗ 动线断在「{t.name}」：脚下没有地板");
+                    continue;
+                }
+
+                // 身位里不能有墙：0.7 × 1.0 × 0.7 的盒子，够一个人过就行
+                var hits = Physics.OverlapBox(new Vector3(t.p.x, 1.2f, t.p.z),
+                    new Vector3(0.35f, 0.5f, 0.35f), Quaternion.identity);
+                foreach (var c in hits)
+                {
+                    if (c.name.StartsWith("Wall") || c.name.StartsWith("Cut_"))
+                    {
+                        bad++;
+                        sb.AppendLine($"  ✗ 动线被墙挡住：「{t.name}」处的 {c.name}");
+                        break;
+                    }
+                }
+            }
+
+            if (bad == 0)
+            {
+                sb.AppendLine($"  ✓ 动线连通：{pts.Length} 个采样点全部有地板、无遮挡");
             }
 
             return bad;

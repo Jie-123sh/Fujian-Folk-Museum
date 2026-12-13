@@ -7,169 +7,416 @@ using ShanhaiBamin.UI;
 namespace ShanhaiBamin.EditorTools
 {
     /// <summary>
-    /// 尾厅：海厅西北斜角墙上的结语墙。
+    /// 尾厅：四厅走完的收束处。
     ///
-    /// 原来动线止于海面开口——观众看完海一转身，身后什么都没有，只能原路走回门厅，
-    /// 78 米的路退回去，展览没有"收住"。规范里中小馆用「序厅—主展区—尾厅」三幕，
-    /// 序厅管进场，尾厅管收束（结语 + 留言 + 出口指向）。
+    /// 12/13 第三版改法：原来尾厅是借海厅西北那面 4.2 m 切角斜墙做的，
+    /// 平面改成 U 形之后，海厅整体搬到东臂，「看完海转身」的那个位置不再是斜墙，
+    /// 而且斜墙前面只有 1.5 m 进深，留言台和长凳挤在一起，看着像塞进去的。
     ///
-    /// 为什么不新起一间房：海厅北面整面敞开对着海，再加墙就把海挡了；
-    /// 而西北那面 4.2 m 的切角斜墙本来就空着，位置正在"看完海转身"的视线里，
-    /// 把它做成结语墙，等于让整个展览以海为背景收尾。
-    ///
-    /// 三件东西：结语墙（大字 + 一段话 + 出口指向）、留言台（簿 + 笔）、望海凳。
-    /// 都贴着斜墙摆 1.5 m 的进深，不占中轴，福船照样绕得过去。
+    /// 现在单开一间 14×12 的尾厅，接在海厅南门后面：
+    /// 北门进、南门出，西墙是结语墙，东墙挂四厅回顾，中间一张留言台、一条长凳，
+    /// 南门出去是一间 4×4 的出馆门斗，尽头一道关着的木门。
+    /// 动线到这里就收住了——不用再走 80 米退回去。
     /// </summary>
     public static class HallFinale
     {
         const string MaterialDir = "Assets/_Project/Materials";
 
-        // 海厅：宽 20（西墙内皮 x=-9.85）、深 16（z 63..79）、四角切 4.2。
-        // 西北斜墙从 (-10,74.8) 到 (-5.8,79)，中点 (-7.9,76.9)，
-        // 墙面法线朝厅内 = (0.707, 0, -0.707)。墙厚 0.3，内皮在中点前 0.15。
-        static readonly Vector3 WallMid = new Vector3(-7.9f, 0f, 76.9f);
-        static readonly Vector3 FaceDir = new Vector3(0.7071068f, 0f, -0.7071068f);
+        // 尾厅 14×12，中心 (27,35)：x 20..34，z 29..41。墙厚 0.3，内皮比中线缩 0.15
+        const float TailX = 30f;
+        const float TailZ = 35f;
+        const float TailHalfW = 7f;
+        const float TailHalfD = 6f;
+        const float Inset = 0.15f;
 
         const float PanelW = 4.4f;
         const float PanelH = 2.5f;
-        const float PanelY = 1.55f;
+        const float PanelY = 1.95f;
         const float PanelT = 0.06f;
+
+        // 出馆门斗 4×4，中心 (27,24)：z 22..26，北墙接尾厅南门那 3 m 廊
+        const float LobbyX = 30f;
+        const float LobbyZ = 24f;
+        const float LobbyHalf = 2f;
+        const float LobbyH = 3.6f;
 
         static Material matPanel;
         static Material matFrame;
         static Material matStone;
         static Material matDesk;
         static Material matPaper;
+        static Material matWall;
+        static Material matFloor;
+        static Material matCeil;
+        static Material matBand;
 
         public static void BuildAll(Transform museumRoot)
         {
             EnsureMaterials();
 
-            // 结语墙中心：沿法线让出"墙内皮 0.15 + 板厚一半"，背面贴住墙面
-            Vector3 center = WallMid + FaceDir * (0.15f + PanelT * 0.5f) + Vector3.up * PanelY;
+            BuildPanel(museumRoot);
+            BuildRecap(museumRoot);
 
-            BuildPanel(museumRoot, center);
+            // 地面引导带：北门到南门一条 1.2 m 宽的深色石带，
+            // 走过四个厅之后，这条带子把"该往哪走"说清楚，也压住大片空地。
+            Box("GuideBand", new Vector3(TailX, 0.004f, TailZ - 1f),
+                new Vector3(1.5f, 0.01f, 10.2f), matBand, museumRoot, false);
 
-            // 留言台与望海凳都摆开，别压在结语文字上：
-            // 台在牌南端外 1.5 m（有人写东西不挡别人看牌），凳正对海面开口。
-            BuildDesk(museumRoot, new Vector3(-5.75f, 0f, 76.1f),
-                new Vector3(0.83f, 0f, -0.55f));
-            BuildBench(museumRoot, new Vector3(-3.55f, 0f, 76.2f),
-                new Vector3(-0.12f, 0f, 1f));
+            // 留言台朝北：从北门进来正对着它，写东西的人挡不住后面看结语墙的
+            BuildDesk(museumRoot, new Vector3(TailX - 4.6f, 0f, 32.6f), new Vector3(0f, 0f, 1f));
+
+            // 长凳在东侧、斜对着结语墙（坐下去抬眼就是那两句话）
+            BuildBench(museumRoot, new Vector3(TailX + 3.6f, 0f, 32.6f), new Vector3(-0.90f, 0f, 0.44f));
+
+            BuildQiaopi(museumRoot);
+            BuildWashLamps(museumRoot);
+            BuildPendant(museumRoot);
         }
 
-        // ---------- 结语墙 ----------
+        // ---------- 结语墙（西墙，朝东）----------
 
-        static void BuildPanel(Transform root, Vector3 center)
+        static void BuildPanel(Transform root)
         {
             var go = new GameObject("FinalePanel");
             go.transform.SetParent(root, false);
-            go.transform.position = center;
-            // 画布可读面在局部 -Z，所以 +Z 要背对厅内
-            go.transform.rotation = Quaternion.LookRotation(-FaceDir, Vector3.up);
+            go.transform.position = new Vector3(TailX - TailHalfW + Inset + PanelT * 0.5f, 0f, TailZ + 1f);
+            // 画布可读面在局部 -Z：+Z 朝西（贴墙），-Z 朝东（厅内）
+            go.transform.rotation = Quaternion.LookRotation(Vector3.left, Vector3.up);
             var t = go.transform;
 
-            Box("Board", Vector3.zero, new Vector3(PanelW, PanelH, PanelT), matPanel, t, false);
+            // 板面：宽沿局部 X（=世界 Z），高沿 Y，厚沿 Z
+            Box("Back", new Vector3(0f, PanelY, 0f), new Vector3(PanelW, PanelH, PanelT), matPanel, t, true);
+            Box("Frame_T", new Vector3(0f, PanelY + PanelH * 0.5f + 0.02f, 0f), new Vector3(PanelW + 0.1f, 0.04f, PanelT + 0.05f), matFrame, t, false);
+            Box("Frame_B", new Vector3(0f, PanelY - PanelH * 0.5f - 0.02f, 0f), new Vector3(PanelW + 0.1f, 0.04f, PanelT + 0.05f), matFrame, t, false);
+            Box("Frame_L", new Vector3(-PanelW * 0.5f - 0.02f, PanelY, 0f), new Vector3(0.04f, PanelH + 0.1f, PanelT + 0.05f), matFrame, t, false);
+            Box("Frame_R", new Vector3(PanelW * 0.5f + 0.02f, PanelY, 0f), new Vector3(0.04f, PanelH + 0.1f, PanelT + 0.05f), matFrame, t, false);
 
-            // 木框：四边各一根，压在板面上
-            const float f = 0.09f;
-            float fx = -PanelT * 0.5f - 0.012f;
-            Box("Frame_T", new Vector3(0f, PanelH * 0.5f + f * 0.5f, fx),
-                new Vector3(PanelW + f * 2f, f, 0.03f), matFrame, t, false);
-            Box("Frame_B", new Vector3(0f, -PanelH * 0.5f - f * 0.5f, fx),
-                new Vector3(PanelW + f * 2f, f, 0.03f), matFrame, t, false);
-            Box("Frame_L", new Vector3(-PanelW * 0.5f - f * 0.5f, 0f, fx),
-                new Vector3(f, PanelH, 0.03f), matFrame, t, false);
-            Box("Frame_R", new Vector3(PanelW * 0.5f + f * 0.5f, 0f, fx),
-                new Vector3(f, PanelH, 0.03f), matFrame, t, false);
+            // 板下一条石基：板底 0.7 m，直接悬在砖裙上会像贴上去的，
+            // 加一条 12 cm 的石基把它"坐"在墙上。
+            Box("Base", new Vector3(0f, PanelY - PanelH * 0.5f - 0.06f, 0.02f),
+                new Vector3(PanelW + 0.14f, 0.12f, PanelT + 0.12f), matStone, t, true);
 
-            // 画布挂在根节点（Board 是非均匀缩放，挂进去会被再乘一次）
-            var canvas = MakeCanvas(t, "FinaleCanvas", new Vector2(PanelW - 0.1f, PanelH - 0.1f),
-                new Vector3(0f, 0f, -PanelT * 0.5f - 0.006f), Quaternion.identity);
+            var canvas = MakeCanvas(t, "FinaleCanvas", new Vector2(PanelW, PanelH),
+                new Vector3(0f, PanelY, -PanelT * 0.5f - 0.002f), Quaternion.identity);
             var ct = canvas.transform;
 
-            var label = MakeText(ct, "Label", 104, Palette.Hex("#C9B48A"), TextAnchor.UpperLeft);
+            var label = MakeText(ct, "Label", 124, Palette.Hex("#C9B48A"), TextAnchor.UpperLeft);
             var lr = label.rectTransform;
-            lr.anchorMin = new Vector2(0f, 0.875f);
+            lr.anchorMin = new Vector2(0f, 0.885f);
             lr.anchorMax = new Vector2(1f, 1f);
-            lr.offsetMin = new Vector2(90f, 0f);
-            lr.offsetMax = new Vector2(-70f, -8f);
-            label.text = "结 语　·　尾厅 望海";
+            lr.offsetMin = new Vector2(110f, 0f);
+            lr.offsetMax = new Vector2(-90f, -14f);
+            label.text = "结 语  ·  尾 厅";
 
-            // 两句大字分成两个 Text，不用 \n：
-            // 工程里的中文字体是静态图集，行高不随 fontSize 放大，
-            // 300 号字挤在同一段里两行会压到一起（第一版就是这样重叠的）。
-            var big1 = MakeText(ct, "Big1", 300, Palette.Hex("#EDE6D6"), TextAnchor.MiddleLeft);
+            // 两句大字必须各占一个 Text：中文字体是静态图集，
+            // 行高不随 fontSize 放大，写在一段里两行会压成一行。
+            var big1 = MakeText(ct, "Big1", 300, Palette.Hex("#EDE6D6"), TextAnchor.UpperLeft);
             var b1 = big1.rectTransform;
-            b1.anchorMin = new Vector2(0f, 0.715f);
-            b1.anchorMax = new Vector2(1f, 0.868f);
-            b1.offsetMin = new Vector2(88f, 0f);
-            b1.offsetMax = new Vector2(-60f, 0f);
+            b1.anchorMin = new Vector2(0f, 0.705f);
+            b1.anchorMax = new Vector2(1f, 0.875f);
+            b1.offsetMin = new Vector2(105f, 0f);
+            b1.offsetMax = new Vector2(-80f, 0f);
             big1.text = "山不够吃，就下海";
 
-            var big2 = MakeText(ct, "Big2", 300, Palette.Hex("#EDE6D6"), TextAnchor.MiddleLeft);
+            var big2 = MakeText(ct, "Big2", 300, Palette.Hex("#EDE6D6"), TextAnchor.UpperLeft);
             var b2 = big2.rectTransform;
-            b2.anchorMin = new Vector2(0f, 0.565f);
-            b2.anchorMax = new Vector2(1f, 0.712f);
-            b2.offsetMin = new Vector2(88f, 0f);
-            b2.offsetMax = new Vector2(-60f, 0f);
+            b2.anchorMin = new Vector2(0f, 0.545f);
+            b2.anchorMax = new Vector2(1f, 0.715f);
+            b2.offsetMin = new Vector2(105f, 0f);
+            b2.offsetMax = new Vector2(-80f, 0f);
             big2.text = "船走再远，也认这个门";
 
-            // 分隔线：画布高 2.4（±1.2），anchor 0.542 ≈ y=0.10
-            Box("Rule", new Vector3(0f, 0.10f, -PanelT * 0.5f - 0.008f),
-                new Vector3(PanelW - 0.3f, 0.004f, 0.002f), matFrame, t, false);
+            // 分隔线：板中心在 y=PanelY，线落在板中线下方 7.5 cm
+            Box("Rule", new Vector3(0f, PanelY + 0.075f, -PanelT * 0.5f - 0.008f),
+                new Vector3(PanelW - 0.34f, 0.004f, 0.002f), matFrame, t, false);
 
-            // 正文三句各占一个 Text，理由同上：字体行高不随字号走，多行挤在一段里会叠
+            // 正文三句各占一行：和上面同一个道理，别指望 \n 的行高会跟着字号走
             string[] lines =
             {
                 "四个厅走完，闽南人的日子大概就这两句：",
                 "山里的土楼把人聚住，海边的船把人送出去。",
-                "过番的人从南洋寄回一封信、一笔银，信上第一句多半是平安。",
+                "过番的人寄回一封信、一笔银，信上第一句多是平安。",
             };
-
             for (int i = 0; i < lines.Length; i++)
             {
-                var line = MakeText(ct, $"Body{i}", 112, Palette.Hex("#DDD5C4"), TextAnchor.MiddleLeft);
-                var rr = line.rectTransform;
-                float top = 0.490f - i * 0.095f;
-                rr.anchorMin = new Vector2(0f, top - 0.095f);
-                rr.anchorMax = new Vector2(1f, top);
-                rr.offsetMin = new Vector2(88f, 0f);
-                rr.offsetMax = new Vector2(-72f, 0f);
-                line.text = lines[i];
+                var body = MakeText(ct, $"Body{i}", 146, Palette.Hex("#DDD5C4"), TextAnchor.UpperLeft);
+                var br = body.rectTransform;
+                float top = 0.505f - i * 0.115f;
+                br.anchorMin = new Vector2(0f, top - 0.09f);
+                br.anchorMax = new Vector2(1f, top);
+                br.offsetMin = new Vector2(105f, 0f);
+                br.offsetMax = new Vector2(-80f, 0f);
+                body.text = lines[i];
             }
 
-            var foot = MakeText(ct, "Foot", 90, Palette.Hex("#A79E8C"), TextAnchor.LowerLeft);
+            var foot = MakeText(ct, "Foot", 112, Palette.Hex("#A79E8C"), TextAnchor.LowerLeft);
             var fr = foot.rectTransform;
             fr.anchorMin = new Vector2(0f, 0f);
-            fr.anchorMax = new Vector2(1f, 0.165f);
-            fr.offsetMin = new Vector2(88f, 12f);
-            fr.offsetMax = new Vector2(-72f, 0f);
-            foot.text = "出口沿原路回门厅　·　路上还有没看完的展台";
+            fr.anchorMax = new Vector2(1f, 0.13f);
+            fr.offsetMin = new Vector2(105f, 16f);
+            fr.offsetMax = new Vector2(-80f, 0f);
+            foot.text = "出馆请走南门　·　路上还有没看完的展台";
+        }
 
-            // 洗墙灯：两盏从下往上洗，不装在天花——斜墙 7.5 m 高，
-            // 顶上的灯打下来会在牌面中间留下一条硬边阴影。
+        // ---------- 四厅回顾（东墙，朝西）----------
+
+        static void BuildRecap(Transform root)
+        {
+            string[] num = { "壹", "贰", "叁", "肆" };
+            string[] name = { "山中的家", "一叶山海", "天井里的日子", "向海而生" };
+
+            // 挂北墙：从海厅那 4 m 走廊拐进来，抬头就是一路看过的四个单元。
+            // 原来挂东墙，进门是侧对着的，得走到厅里回头才看见——回顾的意义就没了。
+            // 门洞两侧各 5.35 m，各排两块，中间留出通道。
+            float wallZ = TailZ + TailHalfD - Inset - 0.02f;
+            // 门洞占 x 28.5..31.5，牌必须落在两侧各 5.35 m 的墙段里，
+            // 第一版按 ±1.2 排，两张正好压在门洞上，被切掉一半。
+            float[] xs = { TailX - 4.85f, TailX - 3.55f, TailX + 3.55f, TailX + 4.85f };
+
+            for (int i = 0; i < 4; i++)
+            {
+                var go = new GameObject($"Recap_{i}");
+                go.transform.SetParent(root, false);
+                go.transform.position = new Vector3(xs[i], 0f, wallZ);
+                // 可读面在局部 -Z：+Z 贴墙（朝北），-Z 朝厅内（朝南）
+                go.transform.rotation = Quaternion.identity;
+                var t = go.transform;
+
+                // 深底浅字：纸白色 #EFE8D8 挂在 #E0DACD 的白灰墙上，
+                // 对比度几乎为零，实机截图里就是两块白纸，字全糊了。
+                Box("Back", new Vector3(0f, 1.75f, 0f), new Vector3(0.98f, 1.16f, 0.04f), matPanel, t, true);
+                Box("Frame", new Vector3(0f, 1.75f, 0.01f), new Vector3(1.02f, 1.20f, 0.03f), matFrame, t, false);
+
+                var canvas = MakeCanvas(t, "Canvas", new Vector2(0.98f, 1.16f),
+                    new Vector3(0f, 1.75f, -0.022f), Quaternion.identity);
+                var ct = canvas.transform;
+
+                var big = MakeText(ct, "Num", 96, Palette.Hex("#C9B48A"), TextAnchor.UpperCenter);
+                var nr = big.rectTransform;
+                nr.anchorMin = new Vector2(0f, 0.62f);
+                nr.anchorMax = new Vector2(1f, 1f);
+                nr.offsetMin = Vector2.zero;
+                nr.offsetMax = new Vector2(0f, -20f);
+                big.text = num[i];
+
+                var title = MakeText(ct, "Name", 82, Palette.Hex("#EDE6D6"), TextAnchor.UpperCenter);
+                var tr = title.rectTransform;
+                tr.anchorMin = new Vector2(0f, 0.20f);
+                tr.anchorMax = new Vector2(1f, 0.60f);
+                tr.offsetMin = new Vector2(20f, 0f);
+                tr.offsetMax = new Vector2(-20f, 0f);
+                title.text = name[i];
+            }
+        }
+
+        // ---------- 出馆门斗 ----------
+
+        /// <summary>
+        /// 尾厅南门外一间 4×4 的小室。南墙一道关着的木门，门上一块「出 馆」小匾。
+        /// 不做真正的门洞：玩家走到这里就该结束了，再放一个能穿过去的洞，
+        /// 外面是空的天空盒，反而像没做完。
+        /// </summary>
+        public static void BuildExitLobby(Transform museumRoot)
+        {
+            EnsureMaterials();
+
+            var go = new GameObject("ExitLobby");
+            go.transform.SetParent(museumRoot, false);
+            go.transform.position = new Vector3(LobbyX, 0f, LobbyZ);
+            var t = go.transform;
+
+            float w = LobbyHalf * 2f;
+            float d = LobbyHalf * 2f;
+
+            Box("Floor", new Vector3(0f, -0.05f, 0f), new Vector3(w, 0.1f, d), matFloor, t, true);
+            Box("Ceiling", new Vector3(0f, LobbyH + 0.05f, 0f), new Vector3(w, 0.1f, d), matCeil, t, true);
+
+            // 东西墙
+            Box("Wall_W", new Vector3(-LobbyHalf, LobbyH * 0.5f, 0f), new Vector3(0.3f, LobbyH, d + 0.3f), matWall, t, true);
+            Box("Wall_E", new Vector3(LobbyHalf, LobbyH * 0.5f, 0f), new Vector3(0.3f, LobbyH, d + 0.3f), matWall, t, true);
+
+            // 北墙：门洞 3.0 宽，接走廊
+            float sideDepth = (d - 3.0f) * 0.5f;
+            float lintel = LobbyH - 3.4f;
+            if (sideDepth > 0.01f)
+            {
+                Box("Wall_N_W", new Vector3(-(1.5f + sideDepth * 0.5f), LobbyH * 0.5f, LobbyHalf),
+                    new Vector3(sideDepth, LobbyH, 0.3f), matWall, t, true);
+                Box("Wall_N_E", new Vector3(+(1.5f + sideDepth * 0.5f), LobbyH * 0.5f, LobbyHalf),
+                    new Vector3(sideDepth, LobbyH, 0.3f), matWall, t, true);
+            }
+            if (lintel > 0.01f)
+            {
+                Box("Wall_N_Lintel", new Vector3(0f, 3.4f + lintel * 0.5f, LobbyHalf),
+                    new Vector3(3.0f, lintel, 0.3f), matWall, t, true);
+            }
+
+            // 南墙：整面实墙，中间嵌一道 2.4 × 2.8 的木门（关着）
+            Box("Wall_S_W", new Vector3(-(1.2f + (LobbyHalf - 1.2f) * 0.5f), LobbyH * 0.5f, -LobbyHalf),
+                new Vector3(LobbyHalf - 1.2f, LobbyH, 0.3f), matWall, t, true);
+            Box("Wall_S_E", new Vector3(+(1.2f + (LobbyHalf - 1.2f) * 0.5f), LobbyH * 0.5f, -LobbyHalf),
+                new Vector3(LobbyHalf - 1.2f, LobbyH, 0.3f), matWall, t, true);
+            Box("Wall_S_Lintel", new Vector3(0f, 2.8f + (LobbyH - 2.8f) * 0.5f, -LobbyHalf),
+                new Vector3(2.4f, LobbyH - 2.8f, 0.3f), matWall, t, true);
+
+            // 门扇：两片对开，中间一道缝
             for (int i = -1; i <= 1; i += 2)
             {
-                var pos = center + new Vector3(-FaceDir.z, 0f, FaceDir.x) * (i * 1.35f)
-                          - FaceDir * 1.9f + Vector3.up * 0.35f;
-                var target = center + new Vector3(-FaceDir.z, 0f, FaceDir.x) * (i * 1.1f);
+                Box("DoorLeaf", new Vector3(i * 0.595f, 1.39f, -LobbyHalf + 0.10f),
+                    new Vector3(1.16f, 2.78f, 0.06f), matDesk, t, true);
+            }
+            Box("DoorKnob", new Vector3(-0.10f, 1.05f, -LobbyHalf + 0.16f),
+                new Vector3(0.05f, 0.16f, 0.05f), matFrame, t, false);
 
-                var lamp = new GameObject($"Finale_Wash_{i}");
-                lamp.transform.SetParent(root, false);
-                lamp.transform.position = pos;
-                lamp.transform.rotation = Quaternion.LookRotation((target - pos).normalized, Vector3.up);
+            // 门口一块石头门槛
+            Box("Threshold", new Vector3(0f, 0.06f, -LobbyHalf + 0.34f),
+                new Vector3(2.4f, 0.12f, 0.5f), matStone, t, true);
 
-                var li = lamp.AddComponent<Light>();
+            // 门楣上一块木匾：「出 馆」。原来只是一层浅色字浮在白墙上，
+            // 站在廊里几乎看不见——补一块深色背板，字才有对比。
+            //
+            // 牌挂在南墙的内侧（local -Z 是南），看的人是打尾厅往南走过来的，
+            // 所以画布要落在板的**北面**、并且朝北：局部 +Z 朝墙里（Vector3.back），
+            // 可读面 -Z 才朝厅内。原来用 identity 摆在板子南面，
+            // 结果是读者看见板的背面，门匾一直是块空木板。
+            Box("ExitSignBoard", new Vector3(0f, 3.06f, -LobbyHalf + 0.16f),
+                new Vector3(1.5f, 0.42f, 0.03f), matDesk, t, false);
+            var canvas = MakeCanvas(t, "ExitSign", new Vector2(1.5f, 0.42f),
+                new Vector3(0f, 3.06f, -LobbyHalf + 0.179f), Quaternion.LookRotation(Vector3.back, Vector3.up));
+            var txt = MakeText(canvas.transform, "Txt", 132, Palette.Hex("#E8E2D2"), TextAnchor.MiddleCenter);
+            var r = txt.rectTransform;
+            r.anchorMin = Vector2.zero;
+            r.anchorMax = Vector2.one;
+            r.offsetMin = Vector2.zero;
+            r.offsetMax = Vector2.zero;
+            txt.text = "出　馆";
+
+            // 灯：门斗小，一盏吸顶就够
+            var lamp = new GameObject("LobbyLamp");
+            lamp.transform.SetParent(t, false);
+            lamp.transform.position = new Vector3(LobbyX, LobbyH - 0.25f, LobbyZ);
+            var li = lamp.AddComponent<Light>();
+            li.type = LightType.Point;
+            li.range = 6f;
+            li.intensity = 1.6f;
+            li.color = new Color(1f, 0.92f, 0.80f);
+            li.shadows = LightShadows.None;
+        }
+
+        // ---------- 侨批 ----------
+
+        /// <summary>
+        /// 结语墙两侧各一块侨批原文。结语里那句"信上第一句多是平安"
+        /// 需要落到实物上——真迹抄录比再写一段说明更有分量。
+        /// 版式照侨批的实际样子：红格信纸、竖写、末尾批注银数。
+        /// </summary>
+        static void BuildQiaopi(Transform root)
+        {
+            string[] head = { "侨 批 · 一", "侨 批 · 二" };
+            string[][] body =
+            {
+                new[] { "母亲大人膝下：", "儿在番平平安安，", "附银四元，祈查收。" },
+                new[] { "……船期未定，", "儿拟明春归家。", "家中勿念。" },
+            };
+            float[] zs = { TailZ - 4.4f, TailZ + 3.6f };
+            float x = TailX - TailHalfW + Inset + 0.03f;
+
+            for (int i = 0; i < 2; i++)
+            {
+                var go = new GameObject($"Qiaopi_{i}");
+                go.transform.SetParent(root, false);
+                go.transform.position = new Vector3(x, 0f, zs[i]);
+                // 可读面在局部 -Z：+Z 贴西墙，-Z 朝厅内（朝东）
+                go.transform.rotation = Quaternion.LookRotation(Vector3.left, Vector3.up);
+                var t = go.transform;
+
+                Box("Frame", new Vector3(0f, 1.62f, 0f), new Vector3(0.96f, 1.34f, 0.04f), matFrame, t, true);
+                Box("Paper", new Vector3(0f, 1.62f, -0.022f), new Vector3(0.86f, 1.24f, 0.01f), matPaper, t, false);
+
+                var canvas = MakeCanvas(t, "Canvas", new Vector2(0.86f, 1.24f),
+                    new Vector3(0f, 1.62f, -0.03f), Quaternion.identity);
+                var ct = canvas.transform;
+
+                var label = MakeText(ct, "Head", 52, Palette.Hex("#8A6A3C"), TextAnchor.UpperCenter);
+                var lr = label.rectTransform;
+                lr.anchorMin = new Vector2(0f, 0.86f);
+                lr.anchorMax = new Vector2(1f, 1f);
+                lr.offsetMin = new Vector2(20f, 0f);
+                lr.offsetMax = new Vector2(-20f, -16f);
+                label.text = head[i];
+
+                // 一行一个 Text：中文字体是静态图集，\n 的行高不随字号放大，
+                // 三段写在一个 Text 里会压成一行（结语墙踩过一次）。
+                for (int l = 0; l < 3; l++)
+                {
+                    var txt = MakeText(ct, $"Line{l}", 54, Palette.Hex("#3A2E22"), TextAnchor.UpperLeft);
+                    var tr = txt.rectTransform;
+                    float top = 0.78f - l * 0.21f;
+                    tr.anchorMin = new Vector2(0f, top - 0.19f);
+                    tr.anchorMax = new Vector2(1f, top);
+                    tr.offsetMin = new Vector2(56f, 0f);
+                    tr.offsetMax = new Vector2(-34f, 0f);
+                    txt.text = body[i][l];
+                }
+            }
+        }
+
+        // ---------- 顶灯 ----------
+
+        /// <summary>
+        /// 尾厅的中央吊灯。尾厅挂在海厅那档冷蓝光下（LightingProfile 只有五档），
+        /// 但"从海上回来、回到屋里"应该是暖的——两盏洗墙灯只照墙，
+        /// 厅心这片空地还是暗的，桌凳看着像翻倒的。
+        /// 灯罩是四片木格，纸面朝下，暖光压到 1.8 的强度，不抢结语墙。
+        /// </summary>
+        static void BuildPendant(Transform root)
+        {
+            var go = new GameObject("FinalePendant");
+            go.transform.SetParent(root, false);
+            go.transform.position = new Vector3(TailX, 4.25f, TailZ - 0.6f);
+            var t = go.transform;
+
+            Box("Shade", Vector3.zero, new Vector3(0.86f, 0.10f, 0.86f), matFrame, t, false);
+            Box("Paper", new Vector3(0f, -0.055f, 0f), new Vector3(0.76f, 0.02f, 0.76f), matPaper, t, false);
+            Box("Rod", new Vector3(0f, 0.42f, 0f), new Vector3(0.04f, 0.84f, 0.04f), matFrame, t, false);
+
+            var li = go.AddComponent<Light>();
+            li.type = LightType.Point;
+            li.range = 11f;
+            li.intensity = 2.0f;
+            li.color = new Color(1f, 0.90f, 0.74f);
+            li.shadows = LightShadows.None;
+        }
+
+        // ---------- 洗墙灯 ----------
+
+        /// <summary>
+        /// 两盏落地洗墙灯，斜着打亮结语墙。
+        /// 不做天花内嵌：尾厅层高 5 m、板顶 3.2 m，嵌灯从 5 m 打下来
+        /// 会在板面留下一排光斑轮廓；落地灯从 3 m 侧面斜切，板面是匀的。
+        /// </summary>
+        static void BuildWashLamps(Transform root)
+        {
+            float panelX = TailX - TailHalfW + Inset + PanelT * 0.5f;
+            for (int i = -1; i <= 1; i += 2)
+            {
+                var go = new GameObject($"FinaleWash_{i}");
+                go.transform.SetParent(root, false);
+                var pos = new Vector3(panelX + 1.55f, 4.15f, TailZ + 1f + i * 1.25f);
+                go.transform.position = pos;
+                go.transform.LookAt(new Vector3(panelX, PanelY, TailZ + 1f + i * 0.55f));
+
+                var li = go.AddComponent<Light>();
                 li.type = LightType.Spot;
-                li.range = 5.2f;
-                li.spotAngle = 78f;
-                li.intensity = 1.5f;
+                li.range = 6.5f;
+                li.spotAngle = 74f;
+                li.intensity = 2.4f;
                 li.color = new Color(1f, 0.93f, 0.82f);
                 li.shadows = LightShadows.None;
 
-                // 灯体本身露出来（落地小射灯），不然地上凭空有光
-                Box("Body", new Vector3(0f, 0f, 0f), new Vector3(0.10f, 0.10f, 0.14f), matStone, lamp.transform, false);
+                // 灯体挂在天花下，不做落地立杆——立杆从地面顶到 3 m，
+                // 正好戳在板前面，看图就是两根柱子把展墙夹住了。
+                Box("Head", pos, new Vector3(0.16f, 0.16f, 0.26f), matStone, root, false);
             }
         }
 
@@ -214,7 +461,7 @@ namespace ShanhaiBamin.EditorTools
             pen.GetComponent<MeshRenderer>().sharedMaterial = matStone;
             Object.DestroyImmediate(pen.GetComponent<Collider>());
 
-            // 台前一块 30 cm 高的铜牌：写"留言"两个字，站远了也看得见这是干什么的
+            // 台前一块铜牌：写"留言"两个字，站远了也看得见这是干什么的
             Box("Sign", new Vector3(0.02f, 0.79f, -0.24f), new Vector3(0.30f, 0.09f, 0.012f), matFrame, t, false);
             var canvas = MakeCanvas(t, "DeskSign", new Vector2(0.28f, 0.07f),
                 new Vector3(0.02f, 0.79f, -0.248f), Quaternion.identity);
@@ -227,13 +474,12 @@ namespace ShanhaiBamin.EditorTools
             txt.text = "留　言";
         }
 
-        // ---------- 望海凳 ----------
+        // ---------- 长凳 ----------
 
         static void BuildBench(Transform root, Vector3 pos, Vector3 face)
         {
             var go = new GameObject("FinaleBench");
             go.transform.SetParent(root, false);
-            // 正对海面开口，坐下抬头就是海
             go.transform.position = pos;
             go.transform.rotation = Quaternion.LookRotation(face.normalized, Vector3.up);
             var t = go.transform;
@@ -255,8 +501,14 @@ namespace ShanhaiBamin.EditorTools
             matPanel = LoadSimple("M_FinalePanel", Palette.Hex("#2A2723"), 0.03f);
             matFrame = LoadSimple("M_FinaleFrame", Palette.Hex("#8A6A3C"), 0.35f);
             matStone = LoadSimple("M_FinaleStone", Palette.Hex("#6F6A60"), 0.10f);
-            matDesk = LoadSimple("M_FinaleDesk", Palette.Hex("#4A3A2A"), 0.22f);
+            matDesk = LoadSimple("M_FinaleDesk", Palette.Hex("#6B5238"), 0.28f);
             matPaper = LoadSimple("M_FinalePaper", Palette.Hex("#EFE8D8"), 0.05f);
+            matBand = LoadSimple("M_FinaleBand", Palette.Hex("#55524B"), 0.24f);
+
+            // 门斗沿用主馆的墙地顶，免得又多出三套材质对不上色
+            matWall = AssetDatabase.LoadAssetAtPath<Material>($"{MaterialDir}/M_SurfWall.mat");
+            matFloor = AssetDatabase.LoadAssetAtPath<Material>($"{MaterialDir}/M_SurfFloor.mat");
+            matCeil = AssetDatabase.LoadAssetAtPath<Material>($"{MaterialDir}/M_SurfCeiling.mat");
         }
 
         static Material LoadSimple(string name, Color color, float gloss)

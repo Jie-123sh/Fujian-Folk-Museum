@@ -74,26 +74,100 @@ namespace ShanhaiBamin.EditorTools
                     Numeral(i + 1), roadTitle[i], roadBody[i]);
             }
 
-            // 厝厅：宽 16（内皮 x=-7.85），深 12（z 47..59），四角切 2.6，
-            // 西墙净长 6.8（z 49.6..56.4），三块图版居中排
-            float houseWest = -(8f - 0.15f - PanelT * 0.5f);
+            // 厝厅：宽 16（东墙内皮 x=7.85），深 12（z 47..59），四角切 2.6。
+            // 12/13 第三版：东墙中间开了通海厅的门洞（z 51.5..54.5），西墙让给
+            // 沿墙通柜，剩下能挂的只有门洞两侧各 1.9 m——正好一块图版。
+            // 原来第三块「木雕」取消：通柜里本身就摆着木雕小件，正文也写了。
+            float houseEast = 8f - 0.15f - PanelT * 0.5f;
 
-            string[] houseTitle = { "红 砖", "燕 尾 脊", "木 雕" };
+            string[] houseTitle = { "红 砖", "燕 尾 脊" };
             string[] houseBody =
             {
                 "闽南红砖偏红带紫，砖缝用白灰勾，讲究的人家做“出砖入石”。",
                 "正脊两端起翘如燕尾，脊上多剪粘人物花鸟，越富的人家越热闹。",
-                "门厅、梁架、神龛都施雕，漆金的多是清末以后的活。",
             };
+            float[] houseZ = { 50.55f, 55.45f };
 
-            for (int i = 0; i < 3; i++)
+            for (int i = 0; i < 2; i++)
             {
-                Build(museumRoot, $"HouseCraft_{i}", new Vector3(houseWest, PanelY, 51.1f + i * 1.9f),
-                    Quaternion.LookRotation(new Vector3(-1f, 0f, 0f), Vector3.up),
+                Build(museumRoot, $"HouseCraft_{i}", new Vector3(houseEast, PanelY, houseZ[i]),
+                    Quaternion.LookRotation(new Vector3(1f, 0f, 0f), Vector3.up),
                     Numeral(i + 1), houseTitle[i], houseBody[i]);
             }
 
-            Debug.Log("[HallWallPanels] 墙面图版 13 块：茶厅工序 6 / 茶路 4 / 厝厅材料 3");
+            // 厝厅北墙：封掉北门之后剩下 16 m 白墙，正对南门进来那条中轴，
+            // 是全场最大的一块空墙。照通柜那面壁画的样子做一幅 7.2 × 2.6 的红砖厝壁，
+            // 图案走 ArtPlate 的 Mural（白灰底 + 三层山 + 云气 + 红砖金线边框）。
+            BuildHouseMural(museumRoot);
+
+            Debug.Log("[HallWallPanels] 墙面图版 12 块：茶厅工序 6 / 茶路 4 / 厝厅材料 2，另加厝厅北墙壁画 1 幅");
+        }
+
+        /// <summary>厝厅北墙整幅壁画：木框 + ArtPlate Mural + 两盏洗墙灯。</summary>
+        static void BuildHouseMural(Transform root)
+        {
+            const float w = 7.2f;
+            const float h = 2.6f;
+            const float bottom = 1.35f;
+            float z = 59f - 0.15f - 0.0225f;
+
+            var shader = Shader.Find("ShanhaiBamin/ArtPlate");
+            if (shader == null)
+            {
+                Debug.LogError("[HallWallPanels] 找不到 ArtPlate shader，厝厅北墙壁画未生成");
+                return;
+            }
+
+            var mat = new Material(shader) { name = "M_Mural_Z3North" };
+            mat.SetFloat("_Pattern", 7f);
+            mat.SetFloat("_Glossiness", 0.04f);
+            AssetDatabase.DeleteAsset("Assets/_Project/Materials/M_Mural_Z3North.mat");
+            AssetDatabase.CreateAsset(mat, "Assets/_Project/Materials/M_Mural_Z3North.mat");
+
+            var wood = AssetDatabase.LoadAssetAtPath<Material>($"{MaterialDir}/M_MuralFrame.mat");
+            if (wood == null)
+            {
+                var sh = Shader.Find("ShanhaiBamin/Gallery") ?? Shader.Find("Standard");
+                wood = new Material(sh) { name = "M_MuralFrame" };
+                if (wood.HasProperty("_Color"))
+                {
+                    wood.SetColor("_Color", Palette.Hex("#4A3826"));
+                }
+                AssetDatabase.CreateAsset(wood, $"{MaterialDir}/M_MuralFrame.mat");
+            }
+
+            var go = new GameObject("HouseMural");
+            go.transform.SetParent(root, false);
+            go.transform.position = new Vector3(0f, bottom + h * 0.5f, z);
+            var t = go.transform;
+
+            Box("Panel", Vector3.zero, new Vector3(w, h, 0.045f), mat, t);
+
+            const float fr = 0.08f;
+            Box("Frame_Top", new Vector3(0f, h * 0.5f + fr * 0.5f, -0.026f), new Vector3(w + fr * 2f, fr, 0.03f), wood, t);
+            Box("Frame_Bottom", new Vector3(0f, -h * 0.5f - fr * 0.5f, -0.026f), new Vector3(w + fr * 2f, fr, 0.03f), wood, t);
+            Box("Frame_W", new Vector3(-w * 0.5f - fr * 0.5f, 0f, -0.026f), new Vector3(fr, h, 0.03f), wood, t);
+            Box("Frame_E", new Vector3(w * 0.5f + fr * 0.5f, 0f, -0.026f), new Vector3(fr, h, 0.03f), wood, t);
+
+            for (int i = 0; i < 2; i++)
+            {
+                var pos = new Vector3((i == 0 ? -1f : 1f) * w * 0.26f, bottom + h + 0.6f, z - 0.55f);
+                var lamp = new GameObject($"HouseMural_Spot_{i}");
+                lamp.transform.SetParent(root, false);
+                lamp.transform.position = pos;
+                lamp.transform.LookAt(new Vector3(pos.x, bottom + h * 0.55f, z));
+
+                var li = lamp.AddComponent<Light>();
+                li.type = LightType.Spot;
+                li.range = 8f;
+                li.spotAngle = 72f;
+                li.intensity = 1.6f;
+                li.color = new Color(1f, 0.94f, 0.84f);
+                li.shadows = LightShadows.None;
+
+                // 灯体挂着一根短杆，不然墙上凭空一片光
+                Box("Lamp", new Vector3(pos.x, pos.y, pos.z), new Vector3(0.14f, 0.14f, 0.22f), wood, root);
+            }
         }
 
         static string Numeral(int i)
