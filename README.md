@@ -106,9 +106,11 @@ Unity 2022.3.62f3c1 + XR Interaction Toolkit 2.5.4 + OpenXR 1.10.0，目标设�
 1. `git lfs install`，再 clone。**顺序不能反**，否则音频拉下来只是指针文件
 2. 用 Unity 2022.3.62f3c1 打开工程，等包解析完成
 3. 菜单 `Shanhai Bamin > 1. 初始化工程`，生成参数资产、材质与场景
-4. 按 [SETUP.md](SETUP.md) 配 XR：Android 标签下勾 OpenXR、加 Oculus Touch Controller Profile、生成 XR Origin
+4. 头显侧两条命令，已全部脚本化（不再需要按 SETUP.md 点 GUI）：
+   - `Shanhai Bamin > A. 配 OpenXR 与 Android 设置`：给 Android / Standalone 挂 OpenXR 加载器、开 Oculus Touch 配置与 Meta Quest Support、Android 改 ARM64 + IL2CPP + API 29
+   - `Shanhai Bamin > 8. 重建 XR Origin`：生成 XR Origin（含相机、双手控制器、摇杆移动与转向）并接上桌面/VR 二选一切换器
 
-第 4 步漏掉 Controller Profile 的表现很迷惑：头显能进场景、画面正常，但手柄完全没反应，而且不报错。
+第 4 步用 `ShanhaiBamin.EditorTools.XrSetup.ConfigureBatch` 也能跑，批处理无需 GUI。漏配 Oculus Touch 的表现很迷惑：头显能进场景、画面正常，但手柄完全没反应，而且不报错。
 
 ---
 
@@ -120,9 +122,18 @@ Unity 2022.3.62f3c1 + XR Interaction Toolkit 2.5.4 + OpenXR 1.10.0，目标设�
 Unity.exe -batchmode -quit -projectPath . -executeMethod ShanhaiBamin.EditorTools.SceneBuilder.BuildBatch
 Unity.exe -batchmode -quit -projectPath . -executeMethod ShanhaiBamin.EditorTools.SceneAudit.AuditBatch
 Unity.exe -batchmode -quit -projectPath . -executeMethod ShanhaiBamin.EditorTools.HallPreview.CaptureBatch
+Unity.exe -batchmode -quit -projectPath . -executeMethod ShanhaiBamin.EditorTools.CardPreview.AllBatch
+Unity.exe -batchmode -quit -projectPath . -executeMethod ShanhaiBamin.EditorTools.XrSetup.ConfigureBatch
+Unity.exe -batchmode -quit -projectPath . -executeMethod ShanhaiBamin.EditorTools.ShopSelfTest.RunBatch
+Unity.exe -batchmode -quit -projectPath . -executeMethod ShanhaiBamin.EditorTools.TideSelfTest.RunBatch
+Unity.exe -batchmode -quit -projectPath . -executeMethod ShanhaiBamin.EditorTools.AndroidBuild.BuildBatch
 ```
 
-自检覆盖：20 展台、28 块展签文字、20 件悬停描边、接近触发/音频/放置、墙地顶表面 shader、入馆序三件套、六厅单元说明牌、厝厅通柜、12 块墙面图版 + 西墙壁画、尾厅三件套 + 出馆门斗、18 点动线连通。截图输出到仓库外 `03_Submission/screenshots/`。
+`CardPreview.AllBatch` 把构建、自检、巡场截图、卡片预览串成一次跑，日常改场景用这条就够。最后一条会切 Android 平台并出 APK 到 `03_Submission/package/`，首次 IL2CPP 约 3 分钟。
+
+自检覆盖：20 展台、28 块展签文字、20 件悬停描边、接近触发/音频/放置、墙地顶表面 shader、入馆序三件套、六厅单元说明牌、厝厅通柜、12 块墙面图版 + 西墙壁画、尾厅三件套 + 出馆门斗、18 点动线连通，以及 12/13 之后加的四条硬判据：XR Origin 与双 rig 切换器、视线交互必须有扳机/停留路径、潮汐五路接全（手轮/海面/材质/浪声）、文创店 5 件商品带原位与价格。截图输出到仓库外 `03_Submission/screenshots/`。
+
+两个逻辑自检不进 Play，直接调方法断言数值（编辑期 `Time.deltaTime` 恒为 0，观测式测试测不出东西）：`ShopSelfTest` 验进篮/合计/防重复/结账/归位五步，`TideSelfTest` 验满潮/半退/退尽三档水面高度与湿度单调。失败会抛异常，批处理退出码非 0。
 
 ---
 
@@ -181,7 +192,7 @@ Assets/
 | 空间改造（山厅圆厅、厝厅天井、茶厅长条、走廊挂展、主角大件） | 完成 |
 | 门厅入馆序（馆名匾、导览图墙、磬声、灯光渐亮） | 完成 |
 | 巡场截图（15 张，含铭牌近检机位） | 完成 |
-| XR Origin 与头显 build | **待做**（下一步） |
+| XR Origin 与头显 build | 完成（APK 27 MB，ARM64，Quest 侧载可用） |
 
 ---
 

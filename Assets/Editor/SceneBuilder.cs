@@ -136,6 +136,12 @@ namespace ShanhaiBamin.EditorTools
             // 海厅外面的海面
             BuildSeaView(root);
 
+            // 观海处的潮汐绞盘与潮汐总控（转手轮 → 海面 / 雾 / 浪声 / 器物湿度一起变）
+            TideSetup.Build(root);
+
+            // 尾厅南侧的文创店：货架、篮子、结算台
+            ShopBuilder.Build(root);
+
             // 二十个展位（门厅不放展台，只放地图墙）
             BuildPlinths(root);
 
@@ -192,6 +198,10 @@ namespace ShanhaiBamin.EditorTools
 
             // 桌面预览用玩家（带 CharacterController，Play 后可 WASD 走动）
             BuildPlayerRig(root);
+
+            // 头显玩家：XR Origin + 摇杆移动 + 桌面/VR 二选一切换器。
+            // 生成后默认关着，进 Play 由 PlayerRigSwitcher 按设备决定开哪一套。
+            XrRigBuilder.Build(GameObject.Find("PlayerPreview"));
 
             // 检视铭牌：拿起器物时在视野右侧浮出名称与讲解
             BuildInspectLabel(root);

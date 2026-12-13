@@ -90,6 +90,19 @@ namespace ShanhaiBamin.EditorTools
             // 门斗东墙的「回到门厅」传送钮
             new Shot { name = "z5_teleport", eye = new Vector3(29.4f, 1.60f, 24.8f), look = new Vector3(31.8f, 1.32f, 23.2f), zone = 4 },
 
+            // 海厅观海处的潮汐绞盘，背景就是海面（截图里能看出水位档位）
+            new Shot { name = "z4_tide", eye = new Vector3(32.8f, 1.55f, 57.5f), look = new Vector3(32.8f, 1.30f, 59.7f), zone = 4 },
+
+            // 17 抄网（Z4 第 16 台）：展台已恢复标准带罩形态（台面 1.1、罩顶 1.74），
+            // 站 1.4 m 外、眼高 1.6 平视罩内，才看得到菱形网兜与木柄
+            new Shot { name = "z4_net", eye = new Vector3(31.9f, 1.55f, 47.1f), look = new Vector3(33.6f, 1.20f, 47.7f), zone = 4 },
+            new Shot { name = "z4_net_close", eye = new Vector3(32.4f, 1.60f, 46.9f), look = new Vector3(33.58f, 1.16f, 47.66f), zone = 4 },
+
+            // 尾厅文创店：正面看货架与柜台
+            new Shot { name = "z5_shop", eye = new Vector3(31.6f, 1.62f, 34.6f), look = new Vector3(36.0f, 1.15f, 32.4f), zone = 5 },
+            // 结算面板正面：文字朝向只能近距离看出来，远了字太小读不出镜像
+            new Shot { name = "z5_shop_panel", eye = new Vector3(35.6f, 1.62f, 33.4f), look = new Vector3(35.6f, 1.60f, 31.4f), zone = 5 },
+
             // 走廊挂展：二号走廊东壁的世系图
             new Shot { name = "corr_art", eye = new Vector3(-0.9f, 1.62f, 24.6f), look = new Vector3(1.35f, 1.55f, 22.6f), zone = 1 },
             // 三号走廊东壁的漆线雕挂屏

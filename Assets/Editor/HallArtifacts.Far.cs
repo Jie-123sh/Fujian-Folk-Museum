@@ -73,6 +73,13 @@ namespace ShanhaiBamin.EditorTools
         {
             var root = MakeAt(plinthRoot, 5, 2, "Artifact_TeaRoaster");
 
+            // ⑤ Sculta 通道：有 obj 用 obj，没有就回退到下面的 Primitive 拼法
+            if (TryBuildScultaModel(root, "Z2_06_TeaRoaster"))
+            {
+                FinishTeaRoaster(root);
+                return;
+            }
+
             Part(root, "Body", PrimitiveType.Cylinder,
                 new Vector3(0f, 0.26f, 0f), new Vector3(0.5f, 0.26f, 0.5f), matBamboo, Vector3.zero);
             Part(root, "RimTop", PrimitiveType.Cylinder,
@@ -91,18 +98,20 @@ namespace ShanhaiBamin.EditorTools
                     new Vector3(0.025f, 0.46f, 0.025f), matWood, Vector3.zero);
             }
 
-            FitCollider(root);
-            var info = MakeInfo("Z2_06_TeaRoaster", "焙茶笼", "清末", "闽北武夷",
-                "岩茶炭焙，笼置焙坑上，翻焙三次，火候差一分味道就变。",
-                "毛竹", "竹篾编制，笼底留炭火孔");
-            WireExhibit(root, info, 2.0f);
-            MakeCrank(root, Vector3.up, 540f, springBack: false);
+            FinishTeaRoaster(root);
         }
 
         /// <summary>7 茶筛：平放的大筛，抓住绕竖轴摇，筛面微微倾斜。</summary>
         static void BuildTeaSieve(Transform plinthRoot)
         {
             var root = MakeAt(plinthRoot, 6, 2, "Artifact_TeaSieve");
+
+            // ⑤ Sculta 通道：有 obj 用 obj，没有就回退到下面的 Primitive 拼法
+            if (TryBuildScultaModel(root, "Z2_07_TeaSieve"))
+            {
+                FinishTeaSieve(root);
+                return;
+            }
 
             Part(root, "Mesh", PrimitiveType.Cylinder,
                 new Vector3(0f, 0.12f, 0f), new Vector3(0.5f, 0.012f, 0.5f), matBamboo, new Vector3(4f, 0f, 0f));
@@ -115,18 +124,20 @@ namespace ShanhaiBamin.EditorTools
             Part(root, "Foot", PrimitiveType.Cylinder,
                 new Vector3(0f, 0.008f, 0f), new Vector3(0.3f, 0.008f, 0.3f), matWood, Vector3.zero);
 
-            FitCollider(root);
-            var info = MakeInfo("Z2_07_TeaSieve", "茶筛", "民国", "闽北武夷",
-                "筛分茶末，粗的留，细的走，一筛分出三个等级。",
-                "竹篾·细绢", "双层篾圈绷绢，按筛目分级");
-            WireExhibit(root, info, 2.0f);
-            MakeCrank(root, Vector3.up, 360f, springBack: true);
+            FinishTeaSieve(root);
         }
 
         /// <summary>8 建盏：口径 12 cm 的束口盏，黑釉，只能拿起来看。</summary>
         static void BuildJianBowl(Transform plinthRoot)
         {
             var root = MakeAt(plinthRoot, 7, 2, "Artifact_JianBowl");
+
+            // ⑤ Sculta 通道：有 obj 用 obj，没有就回退到下面的 Primitive 拼法
+            if (TryBuildScultaModel(root, "Z2_08_JianBowl"))
+            {
+                FinishJianBowl(root);
+                return;
+            }
 
             Part(root, "Body", PrimitiveType.Cylinder,
                 new Vector3(0f, 0.045f, 0f), new Vector3(0.11f, 0.035f, 0.11f), matGlaze, Vector3.zero);
@@ -139,12 +150,7 @@ namespace ShanhaiBamin.EditorTools
             Part(root, "GlazeLine", PrimitiveType.Cylinder,
                 new Vector3(0f, 0.078f, 0f), new Vector3(0.094f, 0.002f, 0.094f), matBrick, Vector3.zero);
 
-            FitCollider(root);
-            var info = MakeInfo("Z2_08_JianBowl", "建盏", "宋代", "闽北建阳",
-                "宋代斗茶首选，兔毫、油滴都是窑变，一窑难得几只好盏。",
-                "铁胎黑釉", "龙窑柴烧，窑变出兔毫油滴");
-            WireExhibit(root, info, 1.6f);
-            MakeGrabbable(root, info, inspect: true, anchorDistance: 0.28f);
+            FinishJianBowl(root);
         }
 
         /// <summary>9 茶则：量茶的竹片，一则为一次冲泡的量。</summary>
@@ -152,6 +158,13 @@ namespace ShanhaiBamin.EditorTools
         static void BuildTeaPan(Transform plinthRoot)
         {
             var root = MakeAt(plinthRoot, 8, 2, "Artifact_TeaFryingPan");
+
+            // ⑤ Sculta 通道：有 obj 用 obj，没有就回退到下面的 Primitive 拼法
+            if (TryBuildScultaModel(root, "Z2_09_TeaFryingPan"))
+            {
+                FinishTeaPan(root);
+                return;
+            }
 
             // 厚壁浅盆：锅身 + 口沿一圈卷边，内膛是一块略沉的深色锅底
             Part(root, "Bowl", PrimitiveType.Cylinder,
@@ -165,18 +178,20 @@ namespace ShanhaiBamin.EditorTools
             Part(root, "Handle", PrimitiveType.Cylinder,
                 new Vector3(0.29f, 0.21f, 0f), new Vector3(0.035f, 0.40f, 0.035f), matWood, new Vector3(0f, 0f, -70f));
 
-            FitCollider(root);
-            var info = MakeInfo("Z2_09_TeaFryingPan", "炒茶锅", "清末", "闽北武夷",
-                "岩茶看青做青、双炒双揉，高温锁香全在这一口锅，火候差一分味道就变。",
-                "生铁", "翻砂浇铸，锅底厚、锅沿薄");
-            WireExhibit(root, info, 1.8f);
-            MakeGrabbable(root, info, inspect: true, anchorDistance: 0.35f);
+            FinishTeaPan(root);
         }
 
         /// <summary>10 竹焙篓：装茶运输的长竹篓，透气防潮。</summary>
         static void BuildTeaBasket(Transform plinthRoot)
         {
             var root = MakeAt(plinthRoot, 9, 2, "Artifact_TeaBasket");
+
+            // ⑤ Sculta 通道：有 obj 用 obj，没有就回退到下面的 Primitive 拼法
+            if (TryBuildScultaModel(root, "Z2_10_TeaBasket"))
+            {
+                FinishTeaBasket(root);
+                return;
+            }
 
             Part(root, "Body", PrimitiveType.Cylinder,
                 new Vector3(0f, 0.38f, 0f), new Vector3(0.3f, 0.38f, 0.3f), matBamboo, Vector3.zero);
@@ -192,12 +207,7 @@ namespace ShanhaiBamin.EditorTools
             Part(root, "Handle", PrimitiveType.Cylinder,
                 new Vector3(0f, 0.8f, 0f), new Vector3(0.035f, 0.09f, 0.035f), matWood, new Vector3(0f, 0f, 90f));
 
-            FitCollider(root);
-            var info = MakeInfo("Z2_10_TeaBasket", "竹焙篓", "民国", "闽北武夷",
-                "装茶运输，竹壁透气防潮，一篓装到山下不返青。",
-                "毛竹", "六角眼编法，篓口加盖");
-            WireExhibit(root, info, 2.0f);
-            MakeGrabbable(root, info, inspect: true, anchorDistance: 0.55f);
+            FinishTeaBasket(root);
         }
 
         // ================= 厝厅 · 闽南 =================
@@ -736,35 +746,117 @@ namespace ShanhaiBamin.EditorTools
             WireExhibit(root, info, 4.5f, 1.3f, -1.75f);
         }
 
-        /// <summary>17 渔网：近海张网，网眼大小定鱼获。</summary>
+        /// <summary>17 抄网：近岸捞鱼虾的手网，圆口网兜，柄长一丈。</summary>
+        /// 几何体不再是 Primitive 拼的。原先两根立柱 + 5×5 细条拼一面平网，
+        /// 远看像铁栅栏：每条线一样粗、网面完全平、没有垂坠。改由 Sculta 生成
+        /// （24 根经线收口成兜 + 4 圈纬线 + 钢圈 + 杉木柄，约 5.9k 面）。
+        /// obj 分三份导出是因为 Unity 的 obj 导入不保留节点分组，十件合成一个
+        /// 网格、没有 usemtl，材质只能整件一个——木柄和钢圈会一起变白。
         static void BuildFishingNet(Transform plinthRoot)
         {
             var root = MakeAt(plinthRoot, 16, 4, "Artifact_FishingNet");
+            // 台体（Body）缩放 1.1、中心 0.55，顶面实在 1.1 m；MakeAt 用的 PlinthTop=0.95
+            // 比台面低 15 cm。0.3 m 以上的高件看不出来，抄网整件只有 0.14 m，
+            // 按 0.95 摆会连玻璃罩内都进不去——直接抬到罩内底面。
+            root.localPosition = new Vector3(0f, 1.102f, 0f);
 
-            Part(root, "Post_L", PrimitiveType.Cylinder,
-                new Vector3(-0.42f, 0.45f, 0f), new Vector3(0.045f, 0.45f, 0.045f), matWood, Vector3.zero);
-            Part(root, "Post_R", PrimitiveType.Cylinder,
-                new Vector3(0.42f, 0.45f, 0f), new Vector3(0.045f, 0.45f, 0.045f), matWood, Vector3.zero);
-            Part(root, "Bar", PrimitiveType.Cylinder,
-                new Vector3(0f, 0.88f, 0f), new Vector3(0.04f, 0.42f, 0.04f), matWood, new Vector3(0f, 0f, 90f));
+            var body = new GameObject("ScoopNet_Body");
+            body.transform.SetParent(root, false);
 
-            // 网面用细条拼，横五竖五。真贴一张网格图在纯色展厅里会显得脏，
-            // 用几何条既能看出网眼，又跟全馆的低多边形风格对上
-            for (int i = 0; i < 5; i++)
+            // 姿态用世界方向反推，不看展台自己的朝向。
+            // 展台整体朝厅心转 90°，在它的局部系里推俯角、偏航极易差一次旋转
+            // （试过两版：一版柄朝天翘，一版柄朝里缩成木棍影子）。
+            // 这里只声明世界系里要什么：柄放平、只朝观众侧低 18°，
+            // 网口就势朝上偏观众——网兜摊在台面上，不是立着也不是全靠。
+            // 柄的朝向在水平面里整体转了 −90°：原来正对镜头（−X），柄被透视缩成
+            // 一根短棍、网兜前后叠在一起看不出菱形目；转成沿台面横躺（−Z），
+            // 侧向看得到柄的真实长度，网口也摊开成侧面可见的椭圆。
+            // 只转正交 90°、不转 45°：斜放时世界 AABB 会被方形化放大 √2 倍，
+            // FitGlassCases 按它建罩，这一台的罩就比旁边大一整圈。
+            var wantDir = (Quaternion.AngleAxis(-90f, Vector3.up) *
+                           new Vector3(-0.93f, -0.31f, 0.20f)).normalized;
+            var invParent = Quaternion.Inverse(root.rotation);
+            body.transform.localRotation = Quaternion.LookRotation(invParent * wantDir, invParent * Vector3.forward);
+
+            var flipHandleToZ = Quaternion.Euler(0f, -90f, 0f);
+
+            // 先把三片挂到原点，再量顶点定位置——尺寸和居中量都靠实测，不手填偏移。
+            // 前两次都因为「柄朝哪个方向」的符号猜反，一端顶到 0.51 m 罩壁外。
+            body.transform.localPosition = Vector3.zero;
+            AttachScultaMesh(body.transform, "Z4_17_ScoopNet_rope", matSail, flipHandleToZ);
+            AttachScultaMesh(body.transform, "Z4_17_ScoopNet_metal", matIron, flipHandleToZ);
+            AttachScultaMesh(body.transform, "Z4_17_ScoopNet_wood", matWood, flipHandleToZ);
+
+            // 量一遍顶点（展台局部）：水平取中心、竖直把最低点压到台面（1.102）。
+            // 不用 Renderer.bounds——批处理里刚 Instantiate 的 obj 还没走渲染，
+            // bounds 是过期值（量出来长轴 1.15，实际只有 0.61），据此摆位会摆错。
+            var plinthT = root.parent;
+            float xmin = float.MaxValue, xmax = float.MinValue;
+            float zmin = float.MaxValue, zmax = float.MinValue;
+            float ymin = float.MaxValue, ymax = float.MinValue;
+            int vcount = 0;
+            foreach (var mf in root.GetComponentsInChildren<MeshFilter>())
             {
-                float t = i / 4f;
-                Part(root, $"NetH_{i}", PrimitiveType.Cube,
-                    new Vector3(0f, 0.86f - t * 0.72f, 0f), new Vector3(0.82f, 0.008f, 0.008f), matSail, Vector3.zero);
-                Part(root, $"NetV_{i}", PrimitiveType.Cube,
-                    new Vector3(-0.4f + t * 0.8f, 0.5f, 0f), new Vector3(0.008f, 0.72f, 0.008f), matSail, Vector3.zero);
+                var mesh = mf.sharedMesh;
+                if (mesh == null) continue;
+                var mtx = mf.transform.localToWorldMatrix;
+                foreach (var v in mesh.vertices)
+                {
+                    var lp = plinthT.InverseTransformPoint(mtx.MultiplyPoint3x4(v));
+                    xmin = Mathf.Min(xmin, lp.x); xmax = Mathf.Max(xmax, lp.x);
+                    zmin = Mathf.Min(zmin, lp.z); zmax = Mathf.Max(zmax, lp.z);
+                    ymin = Mathf.Min(ymin, lp.y); ymax = Mathf.Max(ymax, lp.y);
+                    vcount++;
+                }
             }
 
+            const float tableTop = 1.102f;          // 台面顶（Body 1.1 + 2 mm 余量）
+            float dy = tableTop - ymin;             // 抬到最低点贴台面
+            body.transform.localPosition = new Vector3(-(xmin + xmax) * 0.5f, dy, -(zmin + zmax) * 0.5f);
+
+            // 判据：默认罩 0.92×0.92×0.64 扣 2 cm 玻璃厚 → 半宽 0.44、罩高 0.56。
+            // 只有两条都过，FitGlassCases 才不会为了包住它把罩子放大成 1.27×0.92。
+            float bhx = (xmax - xmin) * 0.5f;
+            float bhz = (zmax - zmin) * 0.5f;
+            // 最低点已贴台面，所以罩内净高就等于顶点总高
+            float bTop = ymax - ymin;
             FitCollider(root);
-            var info = MakeInfo("Z4_17_FishingNet", "渔网", "民国", "闽南沿海",
-                "近海张网，网眼大小定鱼获，网眼太小连鱼苗一起捞。",
-                "麻线·木浮子", "手工打结，网目按鱼种分号");
+            var verdict = (bhx <= 0.44f && bhz <= 0.44f && bTop <= 0.56f) ? "罩内" : "越界，需再收";
+            Debug.Log($"[ScoopNet] 顶点包络 x±{bhx:F3} z±{bhz:F3} 高出台面 {bTop:F3}（{vcount} 顶点）→ {verdict}（上限 0.44 / 0.44 / 0.56）");
+
+            var info = MakeInfo("Z4_17_FishingNet", "手抄网", "民国", "闽南沿海",
+                "圆口网兜配长柄，站岸边一捞一提。网眼大小按鱼种换，太小连鱼苗一起兜上来。",
+                "麻线·杉木柄", "手工打结，钢圈绷口，兜底收成一撮");
             WireExhibit(root, info, 2.2f);
             MakeGrabbable(root, info, inspect: true, anchorDistance: 0.75f);
+        }
+
+        /// <summary>
+        /// 把 Sculta 导出的 obj 挂到父节点下，统一套一个调色板材质。
+        /// 三分件共用同一原点，所以只需整体摆位一次，三片自然叠成一把抄网。
+        /// </summary>
+        static void AttachScultaMesh(Transform parent, string fileName, Material mat, Quaternion localRot)
+        {
+            var path = $"Assets/_Project/Art/Models/Sculta/{fileName}.obj";
+            AssetDatabase.ImportAsset(path);
+
+            var src = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if (src == null)
+            {
+                Debug.LogError($"[HallArtifacts] 读不到 Sculta 导出件：{path}");
+                return;
+            }
+
+            var go = (GameObject)Object.Instantiate(src, parent);
+            go.name = fileName;
+            go.transform.localPosition = Vector3.zero;
+            go.transform.localRotation = localRot;
+            go.transform.localScale = Vector3.one;
+
+            foreach (var mr in go.GetComponentsInChildren<MeshRenderer>())
+            {
+                mr.sharedMaterial = mat;
+            }
         }
 
         /// <summary>18 妈祖像：出海前先拜，船上供一尊小像随行。</summary>
