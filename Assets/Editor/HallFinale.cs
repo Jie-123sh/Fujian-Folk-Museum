@@ -66,7 +66,9 @@ namespace ShanhaiBamin.EditorTools
             BuildDesk(museumRoot, new Vector3(TailX - 4.6f, 0f, 32.6f), new Vector3(0f, 0f, 1f));
 
             // 长凳在东侧、斜对着结语墙（坐下去抬眼就是那两句话）
-            BuildBench(museumRoot, new Vector3(TailX + 3.6f, 0f, 32.6f), new Vector3(-0.90f, 0f, 0.44f));
+            // 12/13 深夜：原来的位置 (33.6, 32.6) 正好横在文创店和厅心之间，
+            // 从门口看进去板凳像翻倒在过道上。挪到西侧贴墙，朝东对着货架。
+            BuildBench(museumRoot, new Vector3(26.6f, 0f, 33.4f), new Vector3(0.92f, 0f, -0.39f));
 
             BuildQiaopi(museumRoot);
             BuildWashLamps(museumRoot);
@@ -404,8 +406,11 @@ namespace ShanhaiBamin.EditorTools
                 new[] { "母亲大人膝下：", "儿在番平平安安，", "附银四元，祈查收。" },
                 new[] { "……船期未定，", "儿拟明春归家。", "家中勿念。" },
             };
-            float[] zs = { TailZ - 4.4f, TailZ + 3.6f };
-            float x = TailX - TailHalfW + Inset + 0.03f;
+            // 12/13 深夜：两块侨批原来和结语墙板同一个 x（23.18、板厚 6 cm），
+            // 相框直接嵌在板面里，侧面看就是"墙板上贴了两张纸"，远看两块连成一片。
+            // 往外挪 10 cm 离开板面，留一道阴影缝；z 再各让 0.5 m，别贴着板边。
+            float[] zs = { TailZ - 4.9f, TailZ + 4.1f };
+            float x = TailX - TailHalfW + Inset + PanelT + 0.07f;
 
             for (int i = 0; i < 2; i++)
             {

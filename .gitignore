@@ -56,3 +56,7 @@ Assets/_Project/Art/Models/Sculta/net_*.png.meta
 Assets/_Project/Art/Models/Sculta/_probe.png*
 Assets/_Project/Art/Models/Sculta/jian_bowl_check.png*
 Assets/_Project/Art/Models/Sculta/_obsolete/
+
+# ImageGen 原图（中文长名，宽度/尺寸不合用），最终入库的是裁好的 *_Z*.png
+Assets/_Project/Art/Textures/Generated/中国画横幅长卷_*.png
+Assets/_Project/Art/Textures/Generated/中国画横幅长卷_*.png.meta

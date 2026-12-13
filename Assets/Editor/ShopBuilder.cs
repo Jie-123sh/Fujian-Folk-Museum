@@ -23,7 +23,9 @@ namespace ShanhaiBamin.EditorTools
         const string MaterialDir = "Assets/_Project/Materials";
 
         // 尾厅：centerX 30 / centerZ 35 / 14×12 / 南门在 z=29 正中
-        static readonly Vector3 CounterPos = new Vector3(35.6f, 0f, 31.4f);
+        // 12/13 深夜重排：柜台原来悬在厅心 (35.6, 31.4)，从南门进来先看到一张
+        // 孤零零的桌子。改成贴东墙、靠南角，让出中间的通道；货架留在原处不动。
+        static readonly Vector3 CounterPos = new Vector3(36.0f, 0f, 30.7f);
         static readonly Vector3 ShelfPos = new Vector3(36.3f, 0f, 35.2f);
 
         public static void Build(Transform parent)
@@ -88,6 +90,24 @@ namespace ShanhaiBamin.EditorTools
             var sign = MakeSign(root, new Vector3(35.3f, 1.72f, 35.2f),
                 "文创 · 可拿起放入篮子", 54, new Color(0.99f, 0.90f, 0.70f), 2.4f, 0.34f);
             sign.rotation = Quaternion.LookRotation(Vector3.right); // 面向厅内（西侧）：可读面在 -Z，forward 必须指 +X
+
+            // 店招：挂在货架顶部，进门第一眼看到的是店名而不是一排空架子
+            var masthead = MakeSign(root, new Vector3(35.32f, 2.10f, 35.2f),
+                "山海文创", 96, new Color(0.96f, 0.86f, 0.62f), 2.9f, 0.56f);
+            masthead.rotation = Quaternion.LookRotation(Vector3.right);
+
+            // 价格牌：五件商品原来只有柜签，看不出卖多少钱。
+            // 挂在各自隔板前沿，跟商品同一列，抬头就能对上。
+            string[] tagName = { "土楼木雕", "漆线雕小盘", "福船模型", "武夷岩茶", "蓝衫书签" };
+            float[] tagPrice = { 68f, 120f, 260f, 45f, 18f };
+            float[] tagBoardY = { 0.40f, 0.40f, 0.86f, 0.86f, 1.32f };
+            float[] tagZ = { -1.05f, -0.30f, 0.55f, 1.15f, -0.55f };
+            for (int i = 0; i < tagName.Length; i++)
+            {
+                var tag = MakeSign(root, new Vector3(36.03f, tagBoardY[i] - 0.075f, ShelfPos.z + tagZ[i]),
+                    $"{tagName[i]}　¥{tagPrice[i]:0}", 34, new Color(0.94f, 0.90f, 0.80f), 0.46f, 0.11f);
+                tag.rotation = Quaternion.LookRotation(Vector3.right);
+            }
         }
 
         static void BuildTulou(Transform root, Material wood, Material brass)
