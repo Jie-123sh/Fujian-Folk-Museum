@@ -415,10 +415,7 @@ namespace ShanhaiBamin.EditorTools
 
                     var card = go.AddComponent<InfoPanel>();
                     var soCard = new SerializedObject(card);
-                    soCard.FindProperty("sizeMeters").vector2Value = new Vector2(1.20f, 0.74f);
                     soCard.FindProperty("offset").vector3Value = Vector3.zero;
-                    soCard.FindProperty("titleFontSize").intValue = 58;
-                    soCard.FindProperty("bodyFontSize").intValue = 34;
                     soCard.ApplyModifiedPropertiesWithoutUndo();
 
                     var near = go.AddComponent<ProximityTrigger>();
@@ -447,10 +444,7 @@ namespace ShanhaiBamin.EditorTools
             // 放大到 0.85×0.56，字号 44/26——站在 2 m 外的观展距离刚好舒适可读。
             // panelZ：大件（福船）卡片不能悬在器物中心正上方——玩家站在台边，
             // 水平隔着一个船身读不清；把卡片挪到朝观众一侧的台沿。
-            soPanel.FindProperty("sizeMeters").vector2Value = new Vector2(1.20f, 0.74f);
             soPanel.FindProperty("offset").vector3Value = new Vector3(0f, panelY, panelZ);
-            soPanel.FindProperty("titleFontSize").intValue = 58;
-            soPanel.FindProperty("bodyFontSize").intValue = 34;
             soPanel.ApplyModifiedPropertiesWithoutUndo();
 
             var exhibit = root.gameObject.AddComponent<ExhibitPoint>();

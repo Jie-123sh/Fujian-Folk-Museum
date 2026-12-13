@@ -279,12 +279,9 @@ namespace ShanhaiBamin.EditorTools
 
             var panel = root.gameObject.AddComponent<InfoPanel>();
             var soPanel = new SerializedObject(panel);
-            soPanel.FindProperty("sizeMeters").vector2Value = new Vector2(0.80f, 0.58f);
             // 卡片原来浮在图正前方 1.15 m，把整幅导览图挡掉一半。
             // 挪到图幅上缘、离墙 0.95 m——抬头看匾、低头看图的视线上方，不压图。
             soPanel.FindProperty("offset").vector3Value = new Vector3(0.95f, 0.95f, 0.6f);
-            soPanel.FindProperty("titleFontSize").intValue = 38;
-            soPanel.FindProperty("bodyFontSize").intValue = 24;
             soPanel.ApplyModifiedPropertiesWithoutUndo();
 
             var exhibit = root.gameObject.AddComponent<ExhibitPoint>();

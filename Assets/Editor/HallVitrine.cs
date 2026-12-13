@@ -216,10 +216,7 @@ namespace ShanhaiBamin.EditorTools
 
             var card = cardGo.AddComponent<InfoPanel>();
             var soCard = new SerializedObject(card);
-            soCard.FindProperty("sizeMeters").vector2Value = new Vector2(1.20f, 0.74f);
             soCard.FindProperty("offset").vector3Value = Vector3.zero;
-            soCard.FindProperty("titleFontSize").intValue = 58;
-            soCard.FindProperty("bodyFontSize").intValue = 34;
             soCard.ApplyModifiedPropertiesWithoutUndo();
 
             var near = cardGo.AddComponent<ProximityTrigger>();

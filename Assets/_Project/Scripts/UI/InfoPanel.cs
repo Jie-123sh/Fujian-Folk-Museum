@@ -1,43 +1,51 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace ShanhaiBamin.UI
 {
     /// <summary>
-    /// 展品信息卡片。走近展台时浮在器物上方，显示器物名与一句讲解，始终转向玩家。
+    /// 展品信息卡片。走到展台附近时出现在视线正前方，像一块举在眼前的牌子。
     ///
-    /// 为什么整个 UI 用代码生成而不是做 prefab：
-    /// 20 个展台要挂 20 份，prefab 一旦漏挂 RectTransform 的某个锚点，
-    /// 表现是文字跑到画布外面，在 VR 里很难判断是配置错了还是代码错了。
-    /// 代码生成只有一份来源，改一次 20 个一起变。
+    /// 12/13 实机改过两次才定下来。第一版把卡片固定挂在器物上方偏一侧，
+    /// 站在台前时它一半跑出画面，走近还得转头去找——用户连着两轮说"位置不对"。
+    /// 现在每帧钉在相机前 panelDistance 米、与相机同姿态：视线落在哪儿，卡片就在哪儿。
     ///
-    /// 字体：Unity 内置字体不含中文字形，直接用它中文会显示成方框。
-    /// 这里优先找系统里的中文字体，找不到才退回内置字体（届时需要换成导入的开源中文字体）。
+    /// 为什么用世界空间画布而不是 Screen Space Overlay：
+    /// 这个项目最后要出 Quest APK，Overlay 画布在头显里根本不参与双眼渲染，
+    /// 桌面能看、戴上就没了。世界空间画布挂在相机前，桌面和 VR 用同一套表现。
+    ///
+    /// 画布生成后脱离展台层级：展台有的被拉到 2.8 倍宽（燕尾脊那台），
+    /// 留在父级下面 localScale 会被带歪，卡片跟着变形。
     /// </summary>
     public class InfoPanel : MonoBehaviour
     {
         [Header("尺寸")]
-        [Tooltip("面板实际宽度与高度，单位是米。")]
-        [SerializeField] Vector2 sizeMeters = new Vector2(0.85f, 0.56f);
+        [Tooltip("卡片宽度与最小高度，单位米。高度按文字实高自适应，不足最小高度时补足。")]
+        [SerializeField] Vector2 sizeMeters = new Vector2(1.60f, 1.05f);
 
-        [Tooltip("相对本物体的偏移。0.45 米大约在器物上方一拳处。")]
-        [SerializeField] Vector3 offset = new Vector3(0f, 0.45f, 0f);
+        [Tooltip("卡片到相机的距离（米）。0.95 m 处 1.6 m 宽的卡片约占屏宽 67%。")]
+        [SerializeField] float panelDistance = 0.95f;
+
+        // 旧版把卡片当世界物件挂在器物旁，是相对器物而言的偏移。
+        // 现在卡片跟着视线走，这个偏移不再参与布局；字段留着是为了构建脚本
+        // 里那些 SerializedObject.FindProperty("offset") 不至于拿到 null。
+        [SerializeField, HideInInspector] Vector3 offset = Vector3.zero;
 
         [Header("文字")]
-        [SerializeField] int titleFontSize = 44;
-        [SerializeField] int bodyFontSize = 26;
+        [SerializeField] int titleFontSize = 106;
+        [SerializeField] int bodyFontSize = 54;
+        [Tooltip("正文行距倍数。中文字形挤在一起读不动，1.28 是 44 号下试出来的。")]
+        [SerializeField, Range(1f, 2f)] float lineSpacing = 1.30f;
 
         [Header("配色")]
-        [SerializeField] Color backgroundColor = new Color(0.05f, 0.05f, 0.06f, 0.88f);
-        [SerializeField] Color titleColor = new Color(1f, 0.85f, 0.50f, 1f);
-        [SerializeField] Color bodyColor = new Color(0.90f, 0.90f, 0.88f, 1f);
+        [SerializeField] Color backgroundColor = new Color(0.07f, 0.06f, 0.05f, 0.88f);
+        [SerializeField] Color titleColor = new Color(1f, 0.84f, 0.45f, 1f);
+        [SerializeField] Color bodyColor = new Color(0.93f, 0.92f, 0.89f, 1f);
 
         [Header("动效")]
         [Tooltip("淡入淡出时长。")]
         [SerializeField, Range(0.05f, 1f)] float fadeSeconds = 0.25f;
-
-        [Tooltip("如果文字背对玩家，勾这个翻转 180 度。")]
-        [SerializeField] bool flipFacing = false;
 
         Canvas canvas;
         CanvasGroup group;
@@ -47,22 +55,20 @@ namespace ShanhaiBamin.UI
         Transform cam;
         float alpha;
         float targetAlpha;
-        float nearFade = 1f;
 
         const float UiToMeter = 0.001f;
 
-        // 卡片内边距与标题带（像素）。标题带用固定像素而不用比例锚点：
-        // 比例锚点（原来的 0.62 分界）在加高的卡片上会按比例拉开标题与正文，
-        // 表现是标题贴顶、正文悬在卡片中段、中间一大块空白——12/13 实机即此。
-        const float PadTop = 16f;
-        const float BandGap = 10f;
-        const float PadBottom = 18f;
+        // 内边距与标题带，单位是画布像素（1 px = 1 mm）。
+        // 标题带用固定像素而不用比例锚点：比例分界在加高的卡片上会被拉开，
+        // 表现是标题贴顶、正文悬在卡片中段、中间一大块空白。
+        const float PadX = 140f;
+        const float PadTop = 62f;
+        const float PadBottom = 130f;
+        const float BandGap = 112f;
 
-        // 卡片保持"恒定视角大小"：2.2 m 以外按原尺寸（0.85 m 宽），
-        // 走近了按距离等比缩小。之前固定尺寸在 0.6 m 处会占满大半个视野，
-        // 把展品整个盖住——VR 里最难受的就是这个。
-        const float RefDistance = 2.2f;
-        const float MinScale = 0.30f;
+        // 同时站在两个展位范围内时，两张卡片会完全重叠（都钉在视线前），
+        // 只留离玩家最近的那张。
+        static readonly List<InfoPanel> Shown = new List<InfoPanel>();
 
         void Awake()
         {
@@ -72,57 +78,72 @@ namespace ShanhaiBamin.UI
             ApplyAlpha();
         }
 
+        void OnDisable()
+        {
+            Shown.Remove(this);
+            targetAlpha = 0f;
+            alpha = 0f;
+            ApplyAlpha();
+        }
+
+        void OnDestroy()
+        {
+            Shown.Remove(this);
+            if (canvas != null)
+            {
+                Destroy(canvas.gameObject);
+                canvas = null;
+            }
+        }
+
         void Build()
         {
-            // 画布
             var canvasGo = new GameObject("InfoCanvas", typeof(RectTransform));
-            canvasGo.transform.SetParent(transform, false);
-            canvasGo.transform.localPosition = offset;
+            canvasGo.transform.SetParent(null, false);
 
             canvas = canvasGo.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.WorldSpace;
-            canvas.sortingOrder = 10;
+            canvas.sortingOrder = 20;
 
             group = canvasGo.AddComponent<CanvasGroup>();
             group.interactable = false;
             group.blocksRaycasts = false;
 
             canvasRect = canvasGo.GetComponent<RectTransform>();
-            // 宽度取配置值；高度先占位，Show() 里按标题带 + 正文实高收放，
-            // 内容少的卡片不会在底部留一大块空底。
-            canvasRect.sizeDelta = new Vector2(sizeMeters.x / UiToMeter, 420f);
+            canvasRect.sizeDelta = new Vector2(sizeMeters.x / UiToMeter, sizeMeters.y / UiToMeter);
             canvasRect.localScale = Vector3.one * UiToMeter;
 
-            // 背景
             var bgGo = new GameObject("BG", typeof(RectTransform));
             bgGo.transform.SetParent(canvasGo.transform, false);
             var bg = bgGo.AddComponent<Image>();
             bg.color = backgroundColor;
+            bg.raycastTarget = false;
             Stretch(bgGo.GetComponent<RectTransform>());
 
-            // 标题：贴顶的一条固定像素带（1.5 倍字号，容得下一行）
+            // 标题：贴顶的一条固定像素带
             titleText = MakeText(canvasGo.transform, "Title", titleFontSize, titleColor, TextAnchor.MiddleLeft);
             var titleRect = titleText.rectTransform;
             titleRect.anchorMin = new Vector2(0f, 1f);
             titleRect.anchorMax = new Vector2(1f, 1f);
-            titleRect.offsetMin = new Vector2(20f, -(PadTop + TitleBand()));
-            titleRect.offsetMax = new Vector2(-20f, -PadTop);
+            titleRect.offsetMin = new Vector2(PadX, -(PadTop + TitleBand()));
+            titleRect.offsetMax = new Vector2(-PadX, -PadTop);
 
             // 正文：紧贴标题带下沿，顶对齐；底部随自适应高度自然收口
             bodyText = MakeText(canvasGo.transform, "Body", bodyFontSize, bodyColor, TextAnchor.UpperLeft);
+            bodyText.lineSpacing = lineSpacing;
             var bodyRect = bodyText.rectTransform;
             bodyRect.anchorMin = new Vector2(0f, 0f);
             bodyRect.anchorMax = new Vector2(1f, 1f);
-            bodyRect.offsetMin = new Vector2(20f, PadBottom);
-            bodyRect.offsetMax = new Vector2(-20f, -(PadTop + TitleBand() + BandGap));
+            bodyRect.offsetMin = new Vector2(PadX, PadBottom);
+            bodyRect.offsetMax = new Vector2(-PadX, -(PadTop + TitleBand() + BandGap));
         }
 
         float TitleBand()
         {
-            return titleFontSize * 1.5f;
+            return titleFontSize * 1.28f;
         }
 
-        /// <summary>按当前文字实高收放卡片总高，内容少时不留空底。</summary>
+        /// <summary>按当前文字实高收放卡片总高，不足最小高度时补到最小高度。</summary>
         void FitHeight()
         {
             if (canvasRect == null || titleText == null || bodyText == null)
@@ -130,10 +151,10 @@ namespace ShanhaiBamin.UI
                 return;
             }
 
-            float bandH = Mathf.Max(TitleBand(), titleText.preferredHeight + 8f);
+            float bandH = Mathf.Max(TitleBand(), titleText.preferredHeight + 10f);
             float h = PadTop + bandH + BandGap + bodyText.preferredHeight + PadBottom;
             var size = canvasRect.sizeDelta;
-            size.y = Mathf.Max(h, 240f);
+            size.y = Mathf.Max(h, sizeMeters.y / UiToMeter);
             canvasRect.sizeDelta = size;
         }
 
@@ -148,7 +169,7 @@ namespace ShanhaiBamin.UI
             text.color = color;
             text.alignment = anchor;
             text.horizontalOverflow = HorizontalWrapMode.Wrap;
-            text.verticalOverflow = VerticalWrapMode.Truncate;
+            text.verticalOverflow = VerticalWrapMode.Overflow;
             text.supportRichText = false;
             text.raycastTarget = false;
             return text;
@@ -164,12 +185,17 @@ namespace ShanhaiBamin.UI
 
         public void Show(string title, string body)
         {
+            if (!Shown.Contains(this))
+            {
+                Shown.Add(this);
+            }
             SetContent(title, body);
             targetAlpha = 1f;
         }
 
         public void Hide()
         {
+            Shown.Remove(this);
             targetAlpha = 0f;
         }
 
@@ -188,17 +214,21 @@ namespace ShanhaiBamin.UI
 
         void LateUpdate()
         {
-            // 淡入淡出
-            if (!Mathf.Approximately(alpha, targetAlpha))
-            {
-                alpha = Mathf.MoveTowards(alpha, targetAlpha, Time.deltaTime / Mathf.Max(0.02f, fadeSeconds));
-                ApplyAlpha();
-            }
-
-            // 始终面向玩家
             if (canvas == null)
             {
                 return;
+            }
+
+            float want = targetAlpha;
+            if (want > 0f && !IsNearestShown())
+            {
+                want = 0f;
+            }
+
+            if (!Mathf.Approximately(alpha, want))
+            {
+                alpha = Mathf.MoveTowards(alpha, want, Time.deltaTime / Mathf.Max(0.02f, fadeSeconds));
+                ApplyAlpha();
             }
 
             if (cam == null && Camera.main != null)
@@ -210,41 +240,46 @@ namespace ShanhaiBamin.UI
                 return;
             }
 
-            Vector3 dir = canvas.transform.position - cam.position;
-            if (dir.sqrMagnitude < 0.0001f)
+            // 钉在视线正前方，与相机同姿态。VR 里头部有侧倾时卡片跟着歪一点，
+            // 比固定竖直看着更稳——头一歪卡片还正着，反而像贴在墙上。
+            canvas.transform.position = cam.position + cam.rotation * new Vector3(0f, 0f, panelDistance);
+            canvas.transform.rotation = cam.rotation;
+            canvas.transform.localScale = Vector3.one * UiToMeter;
+        }
+
+        bool IsNearestShown()
+        {
+            if (!Shown.Contains(this))
             {
-                return;
+                return false;
             }
 
-            Quaternion look = Quaternion.LookRotation(dir.normalized, Vector3.up);
-            if (flipFacing)
+            Vector3 eye = cam != null ? cam.position : Vector3.zero;
+            float mine = (transform.position - eye).sqrMagnitude;
+            for (int i = 0; i < Shown.Count; i++)
             {
-                look *= Quaternion.Euler(0f, 180f, 0f);
+                var other = Shown[i];
+                if (other == null || other == this)
+                {
+                    continue;
+                }
+                if ((other.transform.position - eye).sqrMagnitude < mine)
+                {
+                    return false;
+                }
             }
-            canvas.transform.rotation = look;
-
-            // 按距离等比缩放：远近看到的视角尺寸基本一致
-            float dist = dir.magnitude;
-            float scale = Mathf.Clamp(dist / RefDistance, MinScale, 1.15f);
-            canvas.transform.localScale = Vector3.one * (UiToMeter * scale);
-
-            // 贴到器物跟前（<1 m）时卡片让位，让观众看清东西本身。
-            // 卡片挂在器物前方 0.85 m，再走近它就转到身后去了，
-            // 不淡出会突然"翻到背后"，看着像 bug。
-            nearFade = Mathf.InverseLerp(0.55f, 1.05f, dist);
-            ApplyAlpha();
+            return true;
         }
 
         void ApplyAlpha()
         {
-            float a = alpha * nearFade;
             if (group != null)
             {
-                group.alpha = a;
+                group.alpha = alpha;
             }
             if (canvas != null)
             {
-                canvas.enabled = a > 0.005f;
+                canvas.enabled = alpha > 0.005f;
             }
         }
     }
