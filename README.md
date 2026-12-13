@@ -124,12 +124,16 @@ Unity.exe -batchmode -quit -projectPath . -executeMethod ShanhaiBamin.EditorTool
 Unity.exe -batchmode -quit -projectPath . -executeMethod ShanhaiBamin.EditorTools.HallPreview.CaptureBatch
 Unity.exe -batchmode -quit -projectPath . -executeMethod ShanhaiBamin.EditorTools.CardPreview.AllBatch
 Unity.exe -batchmode -quit -projectPath . -executeMethod ShanhaiBamin.EditorTools.XrSetup.ConfigureBatch
+Unity.exe -batchmode -quit -projectPath . -executeMethod ShanhaiBamin.EditorTools.ShopSelfTest.RunBatch
+Unity.exe -batchmode -quit -projectPath . -executeMethod ShanhaiBamin.EditorTools.TideSelfTest.RunBatch
 Unity.exe -batchmode -quit -projectPath . -executeMethod ShanhaiBamin.EditorTools.AndroidBuild.BuildBatch
 ```
 
 `CardPreview.AllBatch` 把构建、自检、巡场截图、卡片预览串成一次跑，日常改场景用这条就够。最后一条会切 Android 平台并出 APK 到 `03_Submission/package/`，首次 IL2CPP 约 3 分钟。
 
-自检覆盖：20 展台、28 块展签文字、20 件悬停描边、接近触发/音频/放置、墙地顶表面 shader、入馆序三件套、六厅单元说明牌、厝厅通柜、12 块墙面图版 + 西墙壁画、尾厅三件套 + 出馆门斗、18 点动线连通。截图输出到仓库外 `03_Submission/screenshots/`。
+自检覆盖：20 展台、28 块展签文字、20 件悬停描边、接近触发/音频/放置、墙地顶表面 shader、入馆序三件套、六厅单元说明牌、厝厅通柜、12 块墙面图版 + 西墙壁画、尾厅三件套 + 出馆门斗、18 点动线连通，以及 12/13 之后加的四条硬判据：XR Origin 与双 rig 切换器、视线交互必须有扳机/停留路径、潮汐五路接全（手轮/海面/材质/浪声）、文创店 5 件商品带原位与价格。截图输出到仓库外 `03_Submission/screenshots/`。
+
+两个逻辑自检不进 Play，直接调方法断言数值（编辑期 `Time.deltaTime` 恒为 0，观测式测试测不出东西）：`ShopSelfTest` 验进篮/合计/防重复/结账/归位五步，`TideSelfTest` 验满潮/半退/退尽三档水面高度与湿度单调。失败会抛异常，批处理退出码非 0。
 
 ---
 
