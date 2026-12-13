@@ -1199,7 +1199,9 @@ namespace ShanhaiBamin.EditorTools
                 }
 
                 bool has = false;
-                Bounds b = default;
+                Vector3 lmin = Vector3.positiveInfinity;
+                Vector3 lmax = Vector3.negativeInfinity;
+
                 foreach (var r in plinth.GetComponentsInChildren<Renderer>())
                 {
                     if (r.transform.IsChildOf(caseRoot))
@@ -1213,15 +1215,31 @@ namespace ShanhaiBamin.EditorTools
                         continue;
                     }
 
-                    if (!has)
+                    // 在展台局部空间里量定向包围盒。
+                    // 之前是先把所有渲染器的世界 AABB 合并、再把它的八个角转回来——
+                    // 展台若转了角度（厝厅的展台是转 220° 贴墙摆的），世界 AABB 本身
+                    // 就被"撑大"成外接方盒，转回来得到 1.83 × 1.70 这种假尺寸，
+                    // 于是 1.4 米的燕尾脊被误判成"过大件"，玻璃罩被删掉。
+                    // 逐个网格取局部包围盒的八个角、变换到展台空间，才是真实尺寸。
+                    var meshFilter = r.GetComponent<MeshFilter>();
+                    var localBounds = meshFilter != null && meshFilter.sharedMesh != null
+                        ? meshFilter.sharedMesh.bounds
+                        : new Bounds(Vector3.zero, Vector3.one * 0.05f);
+
+                    Vector3 c0 = localBounds.center;
+                    Vector3 e0 = localBounds.extents;
+                    for (int k = 0; k < 8; k++)
                     {
-                        b = r.bounds;
-                        has = true;
+                        var corner = new Vector3(
+                            c0.x + (((k & 1) == 0) ? -e0.x : e0.x),
+                            c0.y + (((k & 2) == 0) ? -e0.y : e0.y),
+                            c0.z + (((k & 4) == 0) ? -e0.z : e0.z));
+                        var lp = plinth.InverseTransformPoint(r.transform.TransformPoint(corner));
+                        lmin = Vector3.Min(lmin, lp);
+                        lmax = Vector3.Max(lmax, lp);
                     }
-                    else
-                    {
-                        b.Encapsulate(r.bounds);
-                    }
+
+                    has = true;
                 }
 
                 if (!has)
@@ -1229,20 +1247,9 @@ namespace ShanhaiBamin.EditorTools
                     continue;
                 }
 
-                // 包围盒八角点转到展台局部，取水平半宽与最高点（展台可能已被转向）
-                float hx = 0f, hz = 0f, topY = 0f;
-                Vector3 c = b.center, e = b.extents;
-                for (int i = 0; i < 8; i++)
-                {
-                    var p = new Vector3(
-                        c.x + (((i & 1) == 0) ? -e.x : e.x),
-                        c.y + (((i & 2) == 0) ? -e.y : e.y),
-                        c.z + (((i & 4) == 0) ? -e.z : e.z));
-                    var lp = plinth.InverseTransformPoint(p);
-                    hx = Mathf.Max(hx, Mathf.Abs(lp.x));
-                    hz = Mathf.Max(hz, Mathf.Abs(lp.z));
-                    topY = Mathf.Max(topY, lp.y);
-                }
+                float hx = Mathf.Max(Mathf.Abs(lmin.x), Mathf.Abs(lmax.x));
+                float hz = Mathf.Max(Mathf.Abs(lmin.z), Mathf.Abs(lmax.z));
+                float topY = lmax.y;
 
                 const float top = 1.1f;
                 float halfX = Mathf.Max(0.46f, hx + 0.06f);
@@ -1252,7 +1259,10 @@ namespace ShanhaiBamin.EditorTools
                 // 两米以上的建筑构件（燕尾脊 2.95 m）塞不进柜子：硬套一个三米玻璃盒
                 // 只会变成一个鱼缸。这类改成敞开的低展台——台面按构件放宽，
                 // 不加玻璃罩，本来也是博物馆里大木构件的常规摆法。
-                bool oversized = hx * 2f > 1.6f || hz * 2f > 1.6f;
+                // 分界线从 1.6 提到 2.0：燕尾脊实测 1.70 m，1.6 的线把它判成"过大件"、
+                // 连玻璃罩都删了。2.0 m 以内配大柜仍然合理（1.8 × 0.6 的罩子不算鱼缸），
+                // 福船 3.1 m 这类还是走低地台。
+                bool oversized = hx * 2f > 2.0f || hz * 2f > 2.0f;
 
                 bool defaultSize = halfX <= 0.465f && halfZ <= 0.465f && h <= 0.645f;
                 float cardZ;
@@ -1370,11 +1380,11 @@ namespace ShanhaiBamin.EditorTools
             // 一盏小点光贴在顶盖下方，只照亮柜内，range 刚好不出玻璃。
             var glowGo = new GameObject("CaseLight");
             glowGo.transform.SetParent(caseRoot.transform, false);
-            glowGo.transform.localPosition = new Vector3(0f, height * 0.82f, 0f);
+            glowGo.transform.localPosition = new Vector3(0f, height * 0.55f, 0f);
             var glow = glowGo.AddComponent<Light>();
             glow.type = LightType.Point;
-            glow.range = 1.3f;
-            glow.intensity = 1.3f;
+            glow.range = 0.5f;   // 只照展品，别打到顶玻璃上形成一块白斑
+            glow.intensity = 0.75f;
             glow.color = new Color(1f, 0.92f, 0.80f);
             glow.shadows = LightShadows.None;
 
