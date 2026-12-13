@@ -108,6 +108,15 @@ namespace ShanhaiBamin.EditorTools
             var tag = Object.FindObjectOfType<NameTag>();
             if (tag != null)
             {
+                // 上一张的介绍卡还亮着，会跟名称条叠在一起，先收掉
+                if (panel != null)
+                {
+                    panel.Hide();
+                    SetFloat(panel, "alpha", 0f);
+                    SetFloat(panel, "targetAlpha", 0f);
+                    Invoke(panel, "ApplyAlpha");
+                }
+
                 Invoke(tag, "Awake");
                 tag.Show(SampleName, "清末　·　闽西客家");
                 SetFloat(tag, "alpha", 1f);
@@ -121,7 +130,7 @@ namespace ShanhaiBamin.EditorTools
                 var canvasField = typeof(NameTag).GetField("canvas", BindingFlags.Instance | BindingFlags.NonPublic);
                 var cv = canvasField != null ? canvasField.GetValue(tag) as Canvas : null;
                 var anchor = cv != null ? cv.transform.position : tag.transform.position;
-                var eye = anchor + new Vector3(0f, -0.25f, -1.1f);
+                var eye = anchor + new Vector3(0f, -0.40f, -1.9f);
                 cam.transform.position = eye;
                 cam.transform.rotation = Quaternion.LookRotation((anchor - eye).normalized, Vector3.up);
 

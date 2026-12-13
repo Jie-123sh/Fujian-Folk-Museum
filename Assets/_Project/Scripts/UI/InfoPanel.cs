@@ -26,11 +26,12 @@ namespace ShanhaiBamin.UI
     {
         [Header("尺寸")]
         [Tooltip("卡片宽度与最小高度，单位米。高度按文字实高自适应，不足最小高度时补足。")]
-        [SerializeField] Vector2 sizeMeters = new Vector2(1.40f, 0.95f);
+        [SerializeField] Vector2 sizeMeters = new Vector2(1.80f, 1.25f);
 
         [Header("位置")]
-        [Tooltip("相对展台 root 的挂点（米）：x/z 沿展台自身朝向平移，y 取世界绝对高度。"
-                 + "0.95 的前移量让卡片落在器物前面，而不是压在器物身上。")]
+        [Tooltip("挂点：z 是卡片离展台中心的水平距离（米，取绝对值），y 是卡片中心的世界高度。"
+                 + "方向不取展台自身的朝向——各厅展台有的转 180°，按自身 +Z 推会推到展台背面、"
+                 + "被柱子和柜体挡住。落点按「打开时观众站在哪一侧」算，卡片就落在展品前面。")]
         [SerializeField] Vector3 offset = new Vector3(0f, 1.55f, 0.95f);
 
         [Tooltip("参考观看距离。站在这个距离上卡片保持基准大小。")]
@@ -40,8 +41,8 @@ namespace ShanhaiBamin.UI
         [SerializeField, Range(0.8f, 2f)] float maxScale = 1.15f;
 
         [Header("文字")]
-        [SerializeField] int titleFontSize = 78;
-        [SerializeField] int bodyFontSize = 48;
+        [SerializeField] int titleFontSize = 100;
+        [SerializeField] int bodyFontSize = 62;
         [Tooltip("正文行距倍数。中文字形挤在一起读不动，1.30 是这类字号下试出来的。")]
         [SerializeField, Range(1f, 2f)] float lineSpacing = 1.30f;
 
@@ -63,15 +64,19 @@ namespace ShanhaiBamin.UI
         float alpha;
         float targetAlpha;
 
+        // 卡片一旦落地就不再挪：同一次展示里观众转身、后退，它都留在展台前面。
+        Vector3 anchorPos;
+        bool anchored;
+
         const float UiToMeter = 0.001f;
 
         // 内边距与标题带，单位是画布像素（1 px = 1 mm）。
         // 标题带用固定像素而不用比例锚点：比例分界在加高的卡片上会被拉开，
         // 表现是标题贴顶、正文悬在卡片中段、中间一大块空白。
-        const float PadX = 46f;
-        const float PadTop = 38f;
-        const float PadBottom = 64f;
-        const float BandGap = 34f;
+        const float PadX = 60f;
+        const float PadTop = 48f;
+        const float PadBottom = 80f;
+        const float BandGap = 44f;
 
         // 两个展位范围重叠时两张卡都亮着会挡住走道，只留离玩家最近的那张。
         static readonly List<InfoPanel> Shown = new List<InfoPanel>();
@@ -194,10 +199,36 @@ namespace ShanhaiBamin.UI
 
         public bool IsShowing => targetAlpha > 0.5f;
 
-        /// <summary>卡片在世界里的落点。y 直接取 offset.y（世界绝对高度），不乘展台缩放。</summary>
+        /// <summary>
+        /// 卡片在世界里的落点：从展台中心朝观众那一侧推 offset.z 米，高度取绝对高度。
+        /// 第一次算完就固定，直到下一次 Show——观众转身，卡片不跟着转。
+        /// </summary>
         public Vector3 Anchor()
         {
-            Vector3 p = transform.position + transform.rotation * new Vector3(offset.x, 0f, offset.z);
+            if (!anchored)
+            {
+                anchorPos = ComputeAnchor();
+                anchored = true;
+            }
+            return anchorPos;
+        }
+
+        Vector3 ComputeAnchor()
+        {
+            Vector3 center = transform.position;
+            Vector3 dir = transform.forward;
+
+            if (cam != null)
+            {
+                Vector3 toCam = cam.position - center;
+                toCam.y = 0f;
+                if (toCam.sqrMagnitude > 0.01f)
+                {
+                    dir = toCam.normalized;
+                }
+            }
+
+            Vector3 p = center + dir * Mathf.Abs(offset.z);
             p.y = offset.y;
             return p;
         }
@@ -208,6 +239,9 @@ namespace ShanhaiBamin.UI
             {
                 Shown.Add(this);
             }
+            // 每次重新打开都按当前站位重新落一次点：观众从走道另一头过来，
+            // 卡片也该落在他这一侧。
+            anchored = false;
             CurrentKey = title;
             SetContent(title, body);
             targetAlpha = 1f;
