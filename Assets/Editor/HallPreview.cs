@@ -58,13 +58,13 @@ namespace ShanhaiBamin.EditorTools
             new Shot { name = "z2_wall_close", eye = new Vector3(-1.7f, 1.68f, 29.1f), look = new Vector3(-4.34f, 1.95f, 29.1f), zone = 2 },
 
             // 厝厅：斜切角加中央天井
-            new Shot { name = "hall_z3_house", eye = new Vector3(4.6f, 1.7f, 50.2f), look = new Vector3(-1.5f, 1.9f, 55.5f), zone = 3 },
+            new Shot { name = "hall_z3_house", eye = new Vector3(3.6f, 1.7f, 50.4f), look = new Vector3(-7.6f, 2.4f, 52.8f), zone = 3 },
             new Shot { name = "z3_skywell", eye = new Vector3(2.2f, 1.6f, 50.6f), look = new Vector3(0f, 5.6f, 53f), zone = 3 },
             // 厝厅新展线：站南门内，看两列展台夹着中央通道
             new Shot { name = "z3_layout", eye = new Vector3(0f, 1.68f, 48.0f), look = new Vector3(0f, 1.4f, 56.5f), zone = 3 },
             // 西墙通柜 + 柜后整幅彩绘壁（U 形改造后从东墙挪到西墙）
-            new Shot { name = "z3_vitrine", eye = new Vector3(2.0f, 1.62f, 56.8f), look = new Vector3(-7.7f, 1.9f, 53.2f), zone = 3 },
-            new Shot { name = "z3_vitrine_items", eye = new Vector3(-6.45f, 1.38f, 53.0f), look = new Vector3(-7.66f, 1.10f, 52.6f), zone = 3 },
+            new Shot { name = "z3_vitrine", eye = new Vector3(1.8f, 1.62f, 54.6f), look = new Vector3(-0.4f, 1.5f, 58.5f), zone = 3 },
+            new Shot { name = "z3_vitrine_items", eye = new Vector3(-2.4f, 1.42f, 57.5f), look = new Vector3(1.8f, 1.05f, 58.3f), zone = 3 },
             // 厝厅图版两块在门洞两侧（东墙）
             new Shot { name = "z3_wall", eye = new Vector3(4.4f, 1.68f, 50.55f), look = new Vector3(7.82f, 1.95f, 50.55f), zone = 3 },
             // 厝厅东门：往东看 12 m 东廊，尽头是海厅西门

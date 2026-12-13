@@ -100,16 +100,21 @@ namespace ShanhaiBamin.EditorTools
             // 图案走 ArtPlate 的 Mural（白灰底 + 三层山 + 云气 + 红砖金线边框）。
             BuildHouseMural(museumRoot);
 
-            Debug.Log("[HallWallPanels] 墙面图版 12 块：茶厅工序 6 / 茶路 4 / 厝厅材料 2，另加厝厅北墙壁画 1 幅");
+            Debug.Log("[HallWallPanels] 墙面图版 12 块：茶厅工序 6 / 茶路 4 / 厝厅材料 2，另加厝厅西墙壁画 1 幅");
         }
 
-        /// <summary>厝厅北墙整幅壁画：木框 + ArtPlate Mural + 两盏洗墙灯。</summary>
+        /// <summary>
+        /// 厝厅西墙整幅壁画（12/13 与北墙通柜对调：北墙让给通柜，画来西墙）。
+        /// 西墙两角有 2.6 m 的 45° 切角，净跨只剩 6.8 m，画从 7.2 收到 6.6。
+        /// 木框 + ArtPlate Mural + 两盏洗墙灯。
+        /// </summary>
         static void BuildHouseMural(Transform root)
         {
-            const float w = 7.2f;
+            const float w = 6.6f;
             const float h = 2.6f;
             const float bottom = 1.35f;
-            float z = 59f - 0.15f - 0.0225f;
+            // 西墙内皮 x=-7.85，画心厚 4.5 cm，凸出墙面 2.25 cm
+            float x = -7.85f + 0.15f + 0.0225f;
 
             var shader = Shader.Find("ShanhaiBamin/ArtPlate");
             if (shader == null)
@@ -138,24 +143,26 @@ namespace ShanhaiBamin.EditorTools
 
             var go = new GameObject("HouseMural");
             go.transform.SetParent(root, false);
-            go.transform.position = new Vector3(0f, bottom + h * 0.5f, z);
+            go.transform.position = new Vector3(x, bottom + h * 0.5f, 53f);
             var t = go.transform;
 
-            Box("Panel", Vector3.zero, new Vector3(w, h, 0.045f), mat, t);
+            // 画面立在 x 平面里：厚 4.5 cm 沿 x，宽 6.6 沿 z，可读面朝东（厅内）
+            Box("Panel", Vector3.zero, new Vector3(0.045f, h, w), mat, t);
 
             const float fr = 0.08f;
-            Box("Frame_Top", new Vector3(0f, h * 0.5f + fr * 0.5f, -0.026f), new Vector3(w + fr * 2f, fr, 0.03f), wood, t);
-            Box("Frame_Bottom", new Vector3(0f, -h * 0.5f - fr * 0.5f, -0.026f), new Vector3(w + fr * 2f, fr, 0.03f), wood, t);
-            Box("Frame_W", new Vector3(-w * 0.5f - fr * 0.5f, 0f, -0.026f), new Vector3(fr, h, 0.03f), wood, t);
-            Box("Frame_E", new Vector3(w * 0.5f + fr * 0.5f, 0f, -0.026f), new Vector3(fr, h, 0.03f), wood, t);
+            const float fx = 0.026f;   // 木框压在画芯前 3.5 mm
+            Box("Frame_Top", new Vector3(fx, h * 0.5f + fr * 0.5f, 0f), new Vector3(0.03f, fr, w + fr * 2f), wood, t);
+            Box("Frame_Bottom", new Vector3(fx, -h * 0.5f - fr * 0.5f, 0f), new Vector3(0.03f, fr, w + fr * 2f), wood, t);
+            Box("Frame_S", new Vector3(fx, 0f, -w * 0.5f - fr * 0.5f), new Vector3(0.03f, h, fr), wood, t);
+            Box("Frame_N", new Vector3(fx, 0f, w * 0.5f + fr * 0.5f), new Vector3(0.03f, h, fr), wood, t);
 
             for (int i = 0; i < 2; i++)
             {
-                var pos = new Vector3((i == 0 ? -1f : 1f) * w * 0.26f, bottom + h + 0.6f, z - 0.55f);
+                var pos = new Vector3(x + 0.55f, bottom + h + 0.6f, 53f + (i == 0 ? -1f : 1f) * w * 0.26f);
                 var lamp = new GameObject($"HouseMural_Spot_{i}");
                 lamp.transform.SetParent(root, false);
                 lamp.transform.position = pos;
-                lamp.transform.LookAt(new Vector3(pos.x, bottom + h * 0.55f, z));
+                lamp.transform.LookAt(new Vector3(x, bottom + h * 0.55f, pos.z));
 
                 var li = lamp.AddComponent<Light>();
                 li.type = LightType.Spot;
@@ -166,7 +173,7 @@ namespace ShanhaiBamin.EditorTools
                 li.shadows = LightShadows.None;
 
                 // 灯体挂着一根短杆，不然墙上凭空一片光
-                Box("Lamp", new Vector3(pos.x, pos.y, pos.z), new Vector3(0.14f, 0.14f, 0.22f), wood, root);
+                Box("Lamp", new Vector3(pos.x, pos.y, pos.z), new Vector3(0.22f, 0.14f, 0.14f), wood, root);
             }
         }
 

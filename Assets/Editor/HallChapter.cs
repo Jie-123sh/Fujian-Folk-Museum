@@ -45,13 +45,13 @@ namespace ShanhaiBamin.EditorTools
                 "夯土墙、竹木骨，一座圆楼住下整个宗族。门朝一个方向开，天井在正中——" +
                 "山里人把防御、聚居和祭祖，砌进了同一圈墙里。圆楼一圈都是房，间间朝里，站在天井抬头，看见的是整族人的屋顶。",
                 "土楼剖面 · 夯杵 · 蓝衫 · 族谱",
-                new Vector3(2.15f, 0f, 9.95f));
+                new Vector3(2.60f, 0f, 10.90f));
 
             Build(museumRoot, "Z2", "贰", "一叶山海", "闽南茶事 · 从茶山到码头",
                 "山这头采青、焙火，海那头装船外销。一泡茶从茶山走到码头，中间是炒、揉、焙、拣四道手，" +
                 "和一套只属于闽南的吃茶规矩。工夫茶三只杯摆成品字，冲的人不喝，喝的人不冲。",
                 "焙笼 · 茶盏 · 茶则 · 茶担",
-                new Vector3(2.15f, 0f, 25.95f));
+                new Vector3(2.15f, 0f, 25.95f), 0f, new Vector3(-0.915f, 0f, -0.404f));
 
             Build(museumRoot, "Z3", "叁", "天井里的日子", "红砖古厝 · 聚族而居",
                 "燕尾脊翘起来，红砖墙围起来，天井把光、雨和风收进屋里。一厝之内，正厅待客、" +
@@ -68,7 +68,7 @@ namespace ShanhaiBamin.EditorTools
         }
 
         static void Build(Transform root, string id, string numeral, string title, string subtitle,
-            string lead, string inventory, Vector3 pos, float yaw = 0f)
+            string lead, string inventory, Vector3 pos, float yaw = 0f, Vector3? faceNormal = null)
         {
             var go = new GameObject($"HallChapter_{id}");
             go.transform.SetParent(root, false);
@@ -79,7 +79,7 @@ namespace ShanhaiBamin.EditorTools
             // 海厅从西门进、往里走是往东，整块牌要绕 Y 转 90°，
             // 牌面才落到「朝北」——走过时侧头就是正面。
             // 画布的可读面在局部 -Z 一侧，所以 +Z 要背对法线；再上仰 8°。
-            var normal = Quaternion.Euler(0f, yaw, 0f) * FaceNormal;
+            var normal = faceNormal ?? Quaternion.Euler(0f, yaw, 0f) * FaceNormal;
             go.transform.rotation = Quaternion.LookRotation(-normal, Vector3.up)
                                     * Quaternion.Euler(8f, 0f, 0f);
             var t = go.transform;

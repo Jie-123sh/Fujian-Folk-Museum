@@ -465,7 +465,7 @@ namespace ShanhaiBamin.EditorTools
             if (vitrine == null)
             {
                 bad++;
-                sb.AppendLine("  ✗ 厝厅东墙通柜 VitrineWall_Z3 不存在");
+                sb.AppendLine("  ✗ 厝厅北墙通柜 VitrineWall_Z3 不存在");
             }
             else
             {

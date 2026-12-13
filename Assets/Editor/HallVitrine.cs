@@ -8,7 +8,7 @@ using ShanhaiBamin.UI;
 namespace ShanhaiBamin.EditorTools
 {
     /// <summary>
-    /// 厝厅东墙的沿墙通柜展墙。
+    /// 厝厅北墙的沿墙通柜展墙（12/13 与北墙大壁画对调：柜上北墙，画去西墙）。
     ///
     /// 之前的二十个展台是"一物一台"，占完地面就没了，四壁大片空墙。
     /// 真实博物馆里，靠墙那一圈通常是通柜（沿墙连续展柜）：柜子贴着墙做一长条，
@@ -70,10 +70,11 @@ namespace ShanhaiBamin.EditorTools
 
             var root = new GameObject("VitrineWall_Z3");
             root.transform.SetParent(museumRoot, false);
-            // U 形平面：厝厅东墙要开东门通海厅，通柜让到西墙。
-            // 局部 +x 朝墙（现在是西），+z 沿墙往北，所以整体绕 Y 转 180°。
-            root.transform.position = new Vector3(-(Z3WallX - Z3VitrineDepth * 0.5f), 0f, Z3CenterZ);
-            root.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
+            // 12/13 实机对调：通柜是厝厅的主展线，挪到北墙——观众从南门
+            // 进来第一眼正对的就是它；原先占着的大壁画让到西墙。
+            // 局部 -x 是柜前脸，转 -90° 让前脸朝南（朝进门的人），+z 沿墙向西。
+            root.transform.position = new Vector3(0f, 0f, 59f - 0.15f - Z3VitrineDepth * 0.5f);
+            root.transform.rotation = Quaternion.Euler(0f, -90f, 0f);
 
             float halfD = Z3VitrineDepth * 0.5f;
             float halfL = Z3VitrineLength * 0.5f;
@@ -215,10 +216,10 @@ namespace ShanhaiBamin.EditorTools
 
             var card = cardGo.AddComponent<InfoPanel>();
             var soCard = new SerializedObject(card);
-            soCard.FindProperty("sizeMeters").vector2Value = new Vector2(0.85f, 0.56f);
+            soCard.FindProperty("sizeMeters").vector2Value = new Vector2(1.10f, 0.74f);
             soCard.FindProperty("offset").vector3Value = Vector3.zero;
-            soCard.FindProperty("titleFontSize").intValue = 44;
-            soCard.FindProperty("bodyFontSize").intValue = 26;
+            soCard.FindProperty("titleFontSize").intValue = 58;
+            soCard.FindProperty("bodyFontSize").intValue = 34;
             soCard.ApplyModifiedPropertiesWithoutUndo();
 
             var near = cardGo.AddComponent<ProximityTrigger>();
@@ -232,7 +233,7 @@ namespace ShanhaiBamin.EditorTools
             soPoint.FindProperty("panel").objectReferenceValue = card;
             soPoint.ApplyModifiedPropertiesWithoutUndo();
 
-            Debug.Log("[HallVitrine] 厝厅东墙通柜已建：6.4 m × 0.45 m，台面 1.05 m，柜内 8 件");
+            Debug.Log("[HallVitrine] 厝厅北墙通柜已建：6.4 m × 0.45 m，台面 1.05 m，柜内 8 件");
         }
 
         /// <summary>柜后整幅彩绘壁：6.6 × 3.0 m，贴东墙内皮上方，外加一圈木框。</summary>

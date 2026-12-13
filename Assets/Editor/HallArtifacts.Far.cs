@@ -231,6 +231,25 @@ namespace ShanhaiBamin.EditorTools
             // 厅里不明显。放大后构件长 1.9 m，脊尾上翘到展台上 1.4 m 处。
             root.localScale = new Vector3(1.6f, 1.6f, 1.6f);
 
+            // 台面与玻璃罩沿脊的长轴一起加宽：脊全长约 2.6 m，1 m 的标准台
+            // 罩不住，两端构件悬在台外半空、还顶穿了玻璃罩——12/13 实机
+            // 就是为此把玻璃罩删掉的。台加宽到 2.8，构件全部落回台面里。
+            var homePlinth = root.parent;
+            var wideBody = homePlinth.Find("Body");
+            if (wideBody != null)
+            {
+                var bs = wideBody.localScale;
+                bs.x = 2.8f;
+                wideBody.localScale = bs;
+            }
+            var wideGlass = homePlinth.Find("GlassCase");
+            if (wideGlass != null)
+            {
+                var gs = wideGlass.localScale;
+                gs.x = 2.8f;
+                wideGlass.localScale = gs;
+            }
+
             // 垫一个小台把脊抬高，不然贴地摆像一根横放的棍子
             Part(root, "Stand", PrimitiveType.Cube,
                 new Vector3(0f, 0.05f, 0f), new Vector3(1.1f, 0.1f, 0.3f), matStone, Vector3.zero);
