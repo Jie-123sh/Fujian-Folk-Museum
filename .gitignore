@@ -46,3 +46,13 @@ _private/
 # 我们的运行日志
 _logs/
 Assets/_Project/Art/Models_Generated/
+
+# Sculta 建模的过程图（_chk_* 预览、v1..v7 迭代稿、作废件）
+# 只把交付的 .obj 入库；预览图看 03_Submission/screenshots 里的场景渲染
+Assets/_Project/Art/Models/Sculta/_chk_*.png
+Assets/_Project/Art/Models/Sculta/_chk_*.png.meta
+Assets/_Project/Art/Models/Sculta/net_*.png
+Assets/_Project/Art/Models/Sculta/net_*.png.meta
+Assets/_Project/Art/Models/Sculta/_probe.png*
+Assets/_Project/Art/Models/Sculta/jian_bowl_check.png*
+Assets/_Project/Art/Models/Sculta/_obsolete/

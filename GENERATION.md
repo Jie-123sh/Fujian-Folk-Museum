@@ -1,6 +1,8 @@
 # AI 素材生成清单（待采用）
 
-**通道优先级（2026-12-13 用户定）**：① Blender 素材库（Sketchfab / Poly Pizza，免费，确认 CC0 许可）→ ② WorkBuddy 3D 通道（腾讯混元，直接出 OBJ/FBX 落 `Assets/_Project/Art/Models/Generated/`）→ ③ MCP for Blender Premium（未激活，license key 制）。
+> **12/13 夜更新**：`sculta` 参数化建模通道已接入并验证（建盏样板 386 顶点 / 水密 / 120×70 mm）。几何规整的器物（船、楼、笼、筛、碗、箱、脊、砖）改走 Sculta，本文档只剩**有机曲面**与**贴图 / 画芯 / 远景**需要 AI 生成。分工与做法见 `01_Docs/README_生成任务.md` 第十节。
+
+**通道优先级（2026-12-13 用户定）**：⓪ Sculta 参数化（几何件，水密可控，落 `Assets/_Project/Art/Models/Sculta/`）→ ① Blender 素材库（Sketchfab / Poly Pizza，免费，确认 CC0 许可）→ ② WorkBuddy 3D 通道（腾讯混元，直接出 OBJ/FBX 落 `Assets/_Project/Art/Models/Generated/`）→ ③ MCP for Blender Premium（未激活，license key 制）。
 
 **进度**：渔网已由通道② 生成完毕（2026-12-13，40 credits，形准可用，待减面），见 `Assets/_Project/Art/Models/Generated/`。其余条目按下表逐条生成。
 
