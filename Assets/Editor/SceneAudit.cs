@@ -393,6 +393,59 @@ namespace ShanhaiBamin.EditorTools
             }
             sb.AppendLine($"视线交互 {gazeHosts} 处 / VR 输入 {(gazeWired ? "扳机+停留 已开" : "只有键盘")}");
 
+            // 潮汐：手轮在、海面接上、声源接上，三样缺一样「改变环境」就只剩转轮子空转
+            var tide = Object.FindObjectOfType<ShanhaiBamin.Environment.TideDirector>(true);
+            bool tideWheel = false, tideSea = false, tideAudio = false;
+            if (tide != null)
+            {
+                var soTide = new SerializedObject(tide);
+                var pWheel = soTide.FindProperty("wheel");
+                var pSea = soTide.FindProperty("seaPlane");
+                var pSeaR = soTide.FindProperty("seaRenderer");
+                var pAudio = soTide.FindProperty("seaAudio");
+                tideWheel = pWheel != null && pWheel.objectReferenceValue != null;
+                tideSea = pSea != null && pSea.objectReferenceValue != null
+                          && pSeaR != null && pSeaR.objectReferenceValue != null;
+                tideAudio = pAudio != null && pAudio.objectReferenceValue != null;
+            }
+            sb.AppendLine($"潮汐 {(tide != null ? "有总控" : "缺")} / 手轮 {(tideWheel ? "已接" : "缺")}"
+                          + $" / 海面与材质 {(tideSea ? "已接" : "缺")} / 浪声 {(tideAudio ? "已接" : "缺")}");
+
+            if (tide == null || !tideWheel || !tideSea)
+            {
+                bad++;
+                sb.AppendLine("  ✗ 潮汐链路不全：手轮或海面没接上，转手轮海面不会动，「改变环境」变成空转");
+            }
+            else if (!tideAudio)
+            {
+                sb.AppendLine("  ⚠ 潮汐没接海浪声源：水面、雾、材质会变，声音不跟着变");
+            }
+
+            // 文创店：商品、篮子、结算台三件套。少一样 rubric 的「加入购物篮」就没得演示
+            var shopItems = Object.FindObjectsOfType<ShanhaiBamin.Shop.ShopItem>(true);
+            var basket = Object.FindObjectOfType<ShanhaiBamin.Shop.ShoppingBasket>(true);
+            var counter = Object.FindObjectOfType<ShanhaiBamin.Shop.CheckoutCounter>(true);
+            int homeless = 0, priceless = 0;
+            foreach (var item in shopItems)
+            {
+                if (item.home == null) homeless++;
+                if (item.price <= 0f) priceless++;
+            }
+            sb.AppendLine($"文创店 商品 {shopItems.Length} 件 / 篮子 {(basket != null ? "有" : "缺")}"
+                          + $" / 结算台 {(counter != null ? "有" : "缺")}"
+                          + $" / 无原位 {homeless} 件 / 无价格 {priceless} 件");
+
+            if (shopItems.Length < 5 || basket == null || counter == null)
+            {
+                bad++;
+                sb.AppendLine("  ✗ 文创店不全：商品不足 5 件或篮子/结算台缺失，选择物体这条无法演示");
+            }
+            if (homeless > 0 || priceless > 0)
+            {
+                bad++;
+                sb.AppendLine("  ✗ 有商品缺原位或价格：结算后回不去货架，或总价算成 0");
+            }
+
             if (surfFloor == 0 || surfCeil == 0 || surfWall == 0)
             {
                 bad++;

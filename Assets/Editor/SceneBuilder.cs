@@ -136,6 +136,12 @@ namespace ShanhaiBamin.EditorTools
             // 海厅外面的海面
             BuildSeaView(root);
 
+            // 观海处的潮汐绞盘与潮汐总控（转手轮 → 海面 / 雾 / 浪声 / 器物湿度一起变）
+            TideSetup.Build(root);
+
+            // 尾厅南侧的文创店：货架、篮子、结算台
+            ShopBuilder.Build(root);
+
             // 二十个展位（门厅不放展台，只放地图墙）
             BuildPlinths(root);
 

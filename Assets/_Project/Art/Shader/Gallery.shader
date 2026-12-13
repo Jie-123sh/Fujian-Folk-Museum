@@ -41,6 +41,11 @@ Shader "ShanhaiBamin/Gallery"
         // 全局量：Shader.SetGlobalColor 写入，不声明在 Properties 里
         fixed4 _AmbientTint;
 
+        // 全局量：Shader.SetGlobalFloat 写入，0 = 干，1 = 湿。
+        // 不写进 Properties 的理由同 _AmbientTint：写进去材质会存一份自己的值，
+        // 21 件器物的材质各自盖住全局值，退潮时只有一部分变干，排查极慢。
+        half _GlobalWetness;
+
         // 材质实例量：MaterialPropertyBlock 写入，不声明在 Properties 里
         half _Highlight;
 
@@ -71,9 +76,14 @@ Shader "ShanhaiBamin/Gallery"
             //    这是替代贴图细节最省的一条，也是全馆视觉统一的关键。
             half rim = 1.0 - saturate(dot(normalize(IN.viewDir), normalize(IN.worldNormal)));
 
+            // 4) 潮气：湿的石头与木头颜色更深、反光更强。乘一个全局系数，
+            //    全馆材质一次改完，不需要给每件器物做干湿两套材质。
+            half wet = saturate(_GlobalWetness);
+            albedo *= lerp(1.0, 0.72, wet);
+
             o.Albedo = albedo;
             o.Metallic = _Metallic;
-            o.Smoothness = _Glossiness;
+            o.Smoothness = saturate(_Glossiness + wet * 0.35);
             o.Alpha = _Color.a;
             o.Emission = _HighlightColor.rgb * hl * 0.35
                        + albedo * rim * 0.12
