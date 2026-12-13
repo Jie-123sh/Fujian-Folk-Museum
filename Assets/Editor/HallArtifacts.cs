@@ -413,10 +413,12 @@ namespace ShanhaiBamin.EditorTools
                     go.transform.SetParent(root, false);
                     go.transform.localPosition = new Vector3(Mathf.Cos(a) * surroundR, panelY, Mathf.Sin(a) * surroundR);
 
-                    var card = go.AddComponent<InfoPanel>();
-                    var soCard = new SerializedObject(card);
-                    soCard.FindProperty("offset").vector3Value = Vector3.zero;
-                    soCard.ApplyModifiedPropertiesWithoutUndo();
+                    // 环绕件改为只挂名称条：介绍卡改成「按 F 展开」后，
+                    // 围着土楼的四张卡片没人触发，留着只是四块挡视线的暗板。
+                    var ringTag = go.AddComponent<NameTag>();
+                    var soRingTag = new SerializedObject(ringTag);
+                    soRingTag.FindProperty("localAnchor").vector3Value = Vector3.zero;
+                    soRingTag.ApplyModifiedPropertiesWithoutUndo();
 
                     var near = go.AddComponent<ProximityTrigger>();
                     var soNear = new SerializedObject(near);
@@ -426,7 +428,7 @@ namespace ShanhaiBamin.EditorTools
                     var point = go.AddComponent<ExhibitPoint>();
                     var soPoint = new SerializedObject(point);
                     soPoint.FindProperty("info").objectReferenceValue = info;
-                    soPoint.FindProperty("panel").objectReferenceValue = card;
+                    soPoint.FindProperty("nameTag").objectReferenceValue = ringTag;
                     soPoint.ApplyModifiedPropertiesWithoutUndo();
                 }
 
@@ -439,6 +441,7 @@ namespace ShanhaiBamin.EditorTools
             soTrigger.ApplyModifiedPropertiesWithoutUndo();
 
             var panel = root.gameObject.AddComponent<InfoPanel>();
+            var tag = root.gameObject.AddComponent<NameTag>();
             var soPanel = new SerializedObject(panel);
             // 12/13 实机反馈字太小：卡片 0.45×0.30 里 20px 正文在 2 m 外读不动。
             // 放大到 0.85×0.56，字号 44/26——站在 2 m 外的观展距离刚好舒适可读。
@@ -450,7 +453,7 @@ namespace ShanhaiBamin.EditorTools
             var exhibit = root.gameObject.AddComponent<ExhibitPoint>();
             var so = new SerializedObject(exhibit);
             so.FindProperty("info").objectReferenceValue = info;
-            so.FindProperty("panel").objectReferenceValue = panel;
+            so.FindProperty("nameTag").objectReferenceValue = tag;
             so.ApplyModifiedPropertiesWithoutUndo();
 
             AddPlateLabel(root, info);

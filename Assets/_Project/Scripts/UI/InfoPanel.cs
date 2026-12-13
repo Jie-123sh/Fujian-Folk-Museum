@@ -5,12 +5,13 @@ using UnityEngine.UI;
 namespace ShanhaiBamin.UI
 {
     /// <summary>
-    /// 展品信息卡片。走到展台附近时出现在视线正前方，像一块举在眼前的牌子。
+    /// 展品介绍卡。注视展台铭牌按 F 时展开，再按一次收起——对应教程 A7「点击出介绍」。
     ///
-    /// 12/13 实机改过两次才定下来。第一版把卡片固定挂在器物上方偏一侧，
-    /// 站在台前时它一半跑出画面，走近还得转头去找——用户连着两轮说"位置不对"。
-    /// 现在每帧钉在相机前 panelDistance 米、与相机同姿态：视线落在哪儿，卡片就在哪儿。
+    /// 走近时只浮 NameTag 那条名称，不弹这张卡：大卡把器物挡掉大半，
+    /// 一进范围眼前就糊住，得等它淡出才能看东西。
     ///
+    /// 位置每帧钉在相机前 panelDistance（1.5 m，教程给的 World Space 距离 1.5~2.5 m），
+    /// 与相机同姿态：视线落在哪儿卡片就在哪儿，从任何角度按 F 都不会跑到画面外。
     /// 为什么用世界空间画布而不是 Screen Space Overlay：
     /// 这个项目最后要出 Quest APK，Overlay 画布在头显里根本不参与双眼渲染，
     /// 桌面能看、戴上就没了。世界空间画布挂在相机前，桌面和 VR 用同一套表现。
@@ -22,10 +23,10 @@ namespace ShanhaiBamin.UI
     {
         [Header("尺寸")]
         [Tooltip("卡片宽度与最小高度，单位米。高度按文字实高自适应，不足最小高度时补足。")]
-        [SerializeField] Vector2 sizeMeters = new Vector2(1.60f, 1.05f);
+        [SerializeField] Vector2 sizeMeters = new Vector2(2.40f, 1.68f);
 
-        [Tooltip("卡片到相机的距离（米）。0.95 m 处 1.6 m 宽的卡片约占屏宽 67%。")]
-        [SerializeField] float panelDistance = 0.95f;
+        [Tooltip("卡片到相机的距离（米）。1.5 m 处 2.4 m 宽的卡片约占屏宽 65%。")]
+        [SerializeField] float panelDistance = 1.5f;
 
         // 旧版把卡片当世界物件挂在器物旁，是相对器物而言的偏移。
         // 现在卡片跟着视线走，这个偏移不再参与布局；字段留着是为了构建脚本
@@ -33,8 +34,8 @@ namespace ShanhaiBamin.UI
         [SerializeField, HideInInspector] Vector3 offset = Vector3.zero;
 
         [Header("文字")]
-        [SerializeField] int titleFontSize = 106;
-        [SerializeField] int bodyFontSize = 54;
+        [SerializeField] int titleFontSize = 170;
+        [SerializeField] int bodyFontSize = 82;
         [Tooltip("正文行距倍数。中文字形挤在一起读不动，1.28 是 44 号下试出来的。")]
         [SerializeField, Range(1f, 2f)] float lineSpacing = 1.30f;
 
@@ -61,10 +62,10 @@ namespace ShanhaiBamin.UI
         // 内边距与标题带，单位是画布像素（1 px = 1 mm）。
         // 标题带用固定像素而不用比例锚点：比例分界在加高的卡片上会被拉开，
         // 表现是标题贴顶、正文悬在卡片中段、中间一大块空白。
-        const float PadX = 140f;
-        const float PadTop = 62f;
-        const float PadBottom = 130f;
-        const float BandGap = 112f;
+        const float PadX = 210f;
+        const float PadTop = 94f;
+        const float PadBottom = 195f;
+        const float BandGap = 168f;
 
         // 同时站在两个展位范围内时，两张卡片会完全重叠（都钉在视线前），
         // 只留离玩家最近的那张。
@@ -183,12 +184,18 @@ namespace ShanhaiBamin.UI
             rect.offsetMax = Vector2.zero;
         }
 
+        /// <summary>当前展示的展品名。PlateInspector 用它在"同一件再按一次 F"时收起。</summary>
+        public string CurrentKey { get; private set; }
+
+        public bool IsShowing => targetAlpha > 0.5f;
+
         public void Show(string title, string body)
         {
             if (!Shown.Contains(this))
             {
                 Shown.Add(this);
             }
+            CurrentKey = title;
             SetContent(title, body);
             targetAlpha = 1f;
         }
@@ -196,6 +203,7 @@ namespace ShanhaiBamin.UI
         public void Hide()
         {
             Shown.Remove(this);
+            CurrentKey = null;
             targetAlpha = 0f;
         }
 

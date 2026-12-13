@@ -141,6 +141,11 @@ namespace ShanhaiBamin.EditorTools
                 soTrigger.ApplyModifiedPropertiesWithoutUndo();
 
                 var panel = root.AddComponent<InfoPanel>();
+                // 名称条浮在画框上沿、离墙 0.28 m：贴墙会进到画布里看不见
+                var tag = root.AddComponent<NameTag>();
+                var soTag = new SerializedObject(tag);
+                soTag.FindProperty("localAnchor").vector3Value = new Vector3(0f, 1.75f, 0.28f);
+                soTag.ApplyModifiedPropertiesWithoutUndo();
                 var soPanel = new SerializedObject(panel);
                 // 12/13 实机：卡片挂在 2.2 m，站在画前一抬头才看得到，像挂在梁上。
                 // 压到 1.6 m 平视高度；离墙 0.6 m 又太靠外、走到画前糊一脸，
@@ -151,7 +156,7 @@ namespace ShanhaiBamin.EditorTools
                 var exhibit = root.AddComponent<ExhibitPoint>();
                 var soEx = new SerializedObject(exhibit);
                 soEx.FindProperty("info").objectReferenceValue = AssetDatabase.LoadAssetAtPath<InspectableInfo>($"{InfoDir}/{p.assetName}.asset");
-                soEx.FindProperty("panel").objectReferenceValue = panel;
+                soEx.FindProperty("nameTag").objectReferenceValue = tag;
                 soEx.ApplyModifiedPropertiesWithoutUndo();
 
                 // 每幅一盏小灯：贴着画框上沿往画芯打，别把周围白墙照亮成灯箱

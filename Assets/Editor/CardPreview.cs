@@ -9,12 +9,12 @@ using ShanhaiBamin.UI;
 namespace ShanhaiBamin.EditorTools
 {
     /// <summary>
-    /// 信息卡片预览。菜单：Shanhai Bamin/6. 卡片预览。
+    /// 信息卡与名称条预览。菜单：Shanhai Bamin/6. 卡片预览。
     ///
-    /// 为什么单开一个工具：卡片由 ProximityTrigger 在运行时唤起，
-    /// 批处理截图（HallPreview）永远拍不到它——巡场 33 张图里没有一张有卡片，
-    /// 于是"卡片多大、字挤不挤、有没有挡出屏幕"这类问题只能靠人进 Play 目测。
-    /// 这里手动把卡片顶起来再渲一张，改动卡片版式后先看这张图。
+    /// 为什么单开一个工具：这两样都由 ProximityTrigger / 按 F 在运行时唤起，
+    /// 批处理截图（HallPreview）永远拍不到——巡场 34 张图里一张卡片都没有，
+    /// 于是"卡片多大、字挤不挤、有没有挡出屏幕"只能靠人进 Play 目测。
+    /// 这里手动把卡片顶起来再渲两张，版式改动后先看它们。
     ///
     /// 批处理不跑 Awake，组件级的画布得靠反射手动建一次。
     /// </summary>
@@ -22,6 +22,12 @@ namespace ShanhaiBamin.EditorTools
     {
         const string ScenePath = "Assets/_Project/Scenes/Main.unity";
         const string OutDir = "../../03_Submission/screenshots";
+
+        const string SampleName = "擂茶钵";
+        const string SampleBody =
+            "清末 · 闽西客家\n" +
+            "陶钵·硬木擂棍 · 手工拉坯，内壁刻放射纹\n\n" +
+            "茶叶、花生、芝麻同擂成糊，冲开水即是待客第一碗。进门先上擂茶，再谈事。";
 
         [MenuItem("Shanhai Bamin/6. 卡片预览", false, 60)]
         public static void Run()
@@ -53,44 +59,83 @@ namespace ShanhaiBamin.EditorTools
                 return 0;
             }
 
+            Directory.CreateDirectory(OutDir);
+            int written = 0;
+
+            // ---- 1. 按 F 展开的介绍卡 ----
             var panel = Object.FindObjectOfType<InfoPanel>();
-            if (panel == null)
+            if (panel != null)
+            {
+                // 批处理不跑 Awake：手动建画布
+                Invoke(panel, "Awake");
+                panel.Show(SampleName, SampleBody);
+
+                Canvas.ForceUpdateCanvases();
+                Invoke(panel, "FitHeight");
+                Canvas.ForceUpdateCanvases();
+
+                // 直接把淡入跳到底，免得 Time.deltaTime 在编辑器里不推进、卡片还停在 alpha 0
+                SetFloat(panel, "alpha", 1f);
+                SetFloat(panel, "targetAlpha", 1f);
+                Invoke(panel, "ApplyAlpha");
+
+                // 站到茶厅展台前，视线平视；卡片由 LateUpdate 钉到相机前 1.5 m
+                var eye = new Vector3(0f, 1.65f, 32.2f);
+                var look = new Vector3(0f, 1.40f, 34.4f);
+                cam.transform.position = eye;
+                cam.transform.rotation = Quaternion.LookRotation((look - eye).normalized, Vector3.up);
+
+                Invoke(panel, "LateUpdate");
+                if (Render(cam, "card_preview.png"))
+                {
+                    written++;
+                }
+            }
+            else
             {
                 Debug.LogError("[CardPreview] 场景里没有 InfoPanel");
-                return 0;
             }
 
-            // 批处理不跑 Awake：手动建画布
-            Invoke(panel, "Awake");
+            // ---- 2. 走近时的名称条 ----
+            var tag = Object.FindObjectOfType<NameTag>();
+            if (tag != null)
+            {
+                Invoke(tag, "Awake");
+                tag.Show(SampleName, "清末　·　闽西客家");
+                SetFloat(tag, "alpha", 1f);
+                SetFloat(tag, "targetAlpha", 1f);
+                Invoke(tag, "ApplyAlpha");
 
-            // 用一件真实展品的文案，段落结构与运行时一致：
-            // 年代 · 地域 / 材质 · 工艺 / 空行 / 讲解
-            panel.Show(
-                "擂茶钵",
-                "清末 · 闽西客家\n" +
-                "陶钵·硬木擂棍 · 手工拉坯，内壁刻放射纹\n\n" +
-                "茶叶、花生、芝麻同擂成糊，冲开水即是待客第一碗。进门先上擂茶，再谈事。");
+                // 名称条长在展台上方，相机得对着它站，不能用上面那个固定机位。
+                // 先让 LateUpdate 把画布挪到挂点，再读它的世界坐标摆相机，最后再纠一次朝向。
+                Invoke(tag, "LateUpdate");
 
-            Canvas.ForceUpdateCanvases();
-            Invoke(panel, "FitHeight");
-            Canvas.ForceUpdateCanvases();
+                var canvasField = typeof(NameTag).GetField("canvas", BindingFlags.Instance | BindingFlags.NonPublic);
+                var cv = canvasField != null ? canvasField.GetValue(tag) as Canvas : null;
+                var anchor = cv != null ? cv.transform.position : tag.transform.position;
+                var eye = anchor + new Vector3(0f, -0.25f, -1.1f);
+                cam.transform.position = eye;
+                cam.transform.rotation = Quaternion.LookRotation((anchor - eye).normalized, Vector3.up);
 
-            // 直接把淡入跳到底，免得 Time.deltaTime 在编辑器里不推进、卡片还停在 alpha 0
-            SetFloat(panel, "alpha", 1f);
-            SetFloat(panel, "targetAlpha", 1f);
-            Invoke(panel, "ApplyAlpha");
+                Invoke(tag, "LateUpdate");
 
-            // 站到茶厅展台前，视线平视
-            var eye = new Vector3(0f, 1.65f, 32.2f);
-            var look = new Vector3(0f, 1.40f, 34.4f);
-            cam.transform.position = eye;
-            cam.transform.rotation = Quaternion.LookRotation((look - eye).normalized, Vector3.up);
+                if (Render(cam, "name_tag.png"))
+                {
+                    written++;
+                }
+            }
+            else
+            {
+                Debug.LogWarning("[CardPreview] 场景里没有 NameTag");
+            }
 
-            // 让卡片按 LateUpdate 的逻辑钉到相机前
-            Invoke(panel, "LateUpdate");
+            // 重开场景，把手动建出来的画布丢掉，别留脏标记
+            EditorSceneManager.OpenScene(ScenePath);
+            return written;
+        }
 
-            Directory.CreateDirectory(OutDir);
-
+        static bool Render(Camera cam, string fileName)
+        {
             var rt = new RenderTexture(1280, 720, 24, RenderTextureFormat.ARGB32);
             rt.antiAliasing = 4;
             var prevTarget = cam.targetTexture;
@@ -104,7 +149,7 @@ namespace ShanhaiBamin.EditorTools
             tex.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0);
             tex.Apply();
 
-            string path = Path.Combine(OutDir, "card_preview.png");
+            string path = Path.Combine(OutDir, fileName);
             File.WriteAllBytes(path, tex.EncodeToPNG());
 
             cam.targetTexture = prevTarget;
@@ -115,10 +160,7 @@ namespace ShanhaiBamin.EditorTools
             Object.DestroyImmediate(rt);
 
             Debug.Log($"[CardPreview] 已输出 {Path.GetFullPath(path)}");
-
-            // 重开场景，把手动建出来的画布丢掉，别留脏标记
-            EditorSceneManager.OpenScene(ScenePath);
-            return 1;
+            return true;
         }
 
         static void Invoke(object target, string method)
@@ -143,5 +185,6 @@ namespace ShanhaiBamin.EditorTools
             }
             f.SetValue(target, value);
         }
+
     }
 }

@@ -80,7 +80,7 @@ namespace ShanhaiBamin.EditorTools
                     // 环绕件（土楼）把触发器与卡片挂在子物体上，按整棵子树找
                     if (go.GetComponentInChildren<ProximityTrigger>(true) == null) heroProblems.Add("缺 ProximityTrigger");
                     if (go.GetComponentInChildren<ExhibitPoint>(true) == null) heroProblems.Add("缺 ExhibitPoint");
-                    if (go.GetComponentInChildren<InfoPanel>(true) == null) heroProblems.Add("缺 InfoPanel");
+                    if (go.GetComponentInChildren<NameTag>(true) == null) heroProblems.Add("缺 NameTag");
                     if (go.GetComponent<XRGrabInteractable>() != null) heroProblems.Add("大件不该可抓取");
                     if (Find<Rigidbody>(go) != null) heroProblems.Add("大件不该有 Rigidbody");
 
@@ -117,7 +117,7 @@ namespace ShanhaiBamin.EditorTools
                 if (grab == null) problems.Add("缺 XRGrabInteractable");
                 if (go.GetComponent<ProximityTrigger>() == null) problems.Add("缺 ProximityTrigger");
                 if (go.GetComponent<ExhibitPoint>() == null) problems.Add("缺 ExhibitPoint");
-                if (go.GetComponent<InfoPanel>() == null) problems.Add("缺 InfoPanel");
+                if (go.GetComponent<NameTag>() == null) problems.Add("缺 NameTag");
                 if (inspect == null && handCrank == null) problems.Add("既不可检视也不可摇转");
 
                 if (inspect != null)
@@ -239,10 +239,10 @@ namespace ShanhaiBamin.EditorTools
                         bad++;
                         sb.AppendLine($"  ✗ {Path(go)}：ExhibitPoint.info 未绑定");
                     }
-                    if (so.FindProperty("panel").objectReferenceValue == null)
+                    if (so.FindProperty("nameTag").objectReferenceValue == null)
                     {
                         bad++;
-                        sb.AppendLine($"  ✗ {Path(go)}：ExhibitPoint.panel 未绑定");
+                        sb.AppendLine($"  ✗ {Path(go)}：ExhibitPoint.nameTag 未绑定");
                     }
                 }
 
@@ -401,10 +401,10 @@ namespace ShanhaiBamin.EditorTools
                 {
                     var so = new SerializedObject(ep);
                     if (so.FindProperty("info").objectReferenceValue == null ||
-                        so.FindProperty("panel").objectReferenceValue == null)
+                        so.FindProperty("nameTag").objectReferenceValue == null)
                     {
                         bad++;
-                        sb.AppendLine("  ✗ 导览图墙的 info / panel 没绑全");
+                        sb.AppendLine("  ✗ 导览图墙的 info / nameTag 没绑全");
                     }
                 }
 

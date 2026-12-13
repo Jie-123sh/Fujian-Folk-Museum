@@ -20,8 +20,8 @@ namespace ShanhaiBamin.Exhibits
         [SerializeField] InspectableInfo info;
 
         [Header("接线")]
-        [Tooltip("留空时自动在本物体或子物体里找 InfoPanel。")]
-        [SerializeField] InfoPanel panel;
+        [Tooltip("留空时自动在本物体或子物体里找 NameTag。介绍卡由铭牌按 F 触发，不在这里管。")]
+        [SerializeField] NameTag nameTag;
 
         [Tooltip("留空时自动取本物体上的 AudioSource。")]
         [SerializeField] AudioSource ambientAudio;
@@ -44,9 +44,9 @@ namespace ShanhaiBamin.Exhibits
         {
             trigger = GetComponent<ProximityTrigger>();
 
-            if (panel == null)
+            if (nameTag == null)
             {
-                panel = GetComponentInChildren<InfoPanel>(true);
+                nameTag = GetComponentInChildren<NameTag>(true);
             }
             if (ambientAudio == null)
             {
@@ -80,24 +80,20 @@ namespace ShanhaiBamin.Exhibits
                 Debug.Log($"[Exhibit] {(inside ? "进入" : "离开")} {(info != null ? info.displayName : name)}", this);
             }
 
-            if (panel != null)
+            // 走近只浮一行名称，不弹介绍卡。介绍卡由铭牌「按 F」触发，
+            // 一进范围就弹满屏会把人挡在器物外面（教程 A6 / A7 就是分成两步的）。
+            if (nameTag != null)
             {
                 if (inside && info != null)
                 {
-                    // 卡片四行：名称 / 年代·地域 / 材质·工艺 / 讲解。
-                    // 材质与工艺为空时自动少一行，不会留一个空行把卡片撑高。
-                    var body = info.BuildShortLine();
-                    var craft = info.BuildCraftLine();
-                    if (!string.IsNullOrEmpty(craft))
-                    {
-                        body += "\n" + craft;
-                    }
-                    body += "\n\n" + info.description;
-                    panel.Show(info.displayName, body);
+                    var meta = info.isReplica
+                        ? info.period + "\u3000·\u3000" + info.region + "\u3000·\u3000复制件"
+                        : info.period + "\u3000·\u3000" + info.region;
+                    nameTag.Show(info.displayName, meta);
                 }
                 else
                 {
-                    panel.Hide();
+                    nameTag.Hide();
                 }
             }
 

@@ -215,6 +215,10 @@ namespace ShanhaiBamin.EditorTools
                 "瓷·漆·锡·竹·陶·铜", "沿墙通柜，柜内白托板逐件衬底");
 
             var card = cardGo.AddComponent<InfoPanel>();
+            var tag = cardGo.AddComponent<NameTag>();
+            var soTag = new SerializedObject(tag);
+            soTag.FindProperty("localAnchor").vector3Value = new Vector3(0f, 1.95f, 0f);
+            soTag.ApplyModifiedPropertiesWithoutUndo();
             var soCard = new SerializedObject(card);
             soCard.FindProperty("offset").vector3Value = Vector3.zero;
             soCard.ApplyModifiedPropertiesWithoutUndo();
@@ -227,7 +231,7 @@ namespace ShanhaiBamin.EditorTools
             var point = cardGo.AddComponent<ExhibitPoint>();
             var soPoint = new SerializedObject(point);
             soPoint.FindProperty("info").objectReferenceValue = info;
-            soPoint.FindProperty("panel").objectReferenceValue = card;
+            soPoint.FindProperty("nameTag").objectReferenceValue = tag;
             soPoint.ApplyModifiedPropertiesWithoutUndo();
 
             Debug.Log("[HallVitrine] 厝厅北墙通柜已建：6.4 m × 0.45 m，台面 1.05 m，柜内 8 件");

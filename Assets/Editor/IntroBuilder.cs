@@ -278,6 +278,11 @@ namespace ShanhaiBamin.EditorTools
             soTrigger.ApplyModifiedPropertiesWithoutUndo();
 
             var panel = root.gameObject.AddComponent<InfoPanel>();
+            // 名称条抬到图幅上缘之上：贴在板上会和画面 Z-fighting
+            var tag = root.gameObject.AddComponent<NameTag>();
+            var soTag = new SerializedObject(tag);
+            soTag.FindProperty("localAnchor").vector3Value = new Vector3(0f, 2.35f, 0f);
+            soTag.ApplyModifiedPropertiesWithoutUndo();
             var soPanel = new SerializedObject(panel);
             // 卡片原来浮在图正前方 1.15 m，把整幅导览图挡掉一半。
             // 挪到图幅上缘、离墙 0.95 m——抬头看匾、低头看图的视线上方，不压图。
@@ -287,7 +292,7 @@ namespace ShanhaiBamin.EditorTools
             var exhibit = root.gameObject.AddComponent<ExhibitPoint>();
             var so = new SerializedObject(exhibit);
             so.FindProperty("info").objectReferenceValue = MakeWelcomeInfo();
-            so.FindProperty("panel").objectReferenceValue = panel;
+            so.FindProperty("nameTag").objectReferenceValue = tag;
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 

@@ -1,25 +1,24 @@
 using UnityEngine;
 using ShanhaiBamin.Interaction;
-using ShanhaiBamin.UI;
 
 namespace ShanhaiBamin.UI
 {
     /// <summary>
-    /// 铭牌的"按 F 看详情"。挂在铭牌所在的展台上，由 GazeInteractable 触发。
+    /// 铭牌的「按 F 看介绍」。挂在铭牌所在的展台上，由 GazeInteractable 的 onActivate 触发。
     ///
-    /// 为什么不把 InspectLabelPanel 直接连到铭牌上：
-    /// 面板实例是场景里唯一的一个（InspectLabel），而铭牌有二十块；
-    /// 如果每块都持久化引用同一次序域里的实例，构建脚本里要先建面板再建铭牌，
-    /// 中间任何一步顺序变了就全是空引用。这里运行时找一次，找到就缓存。
+    /// 12/13 第三轮按教程 A7 改成弹这张大卡：之前走近就自动弹、还钉在眼前 0.95 m，
+    /// 玩家一进展位就被糊住半屏，走了还得等它淡出。现在走近只浮 NameTag 那条名称，
+    /// 想看细节再按 F 展开，看完再按一次收起。
     ///
-    /// 再按一次 F 收起：同一个展品再触发就是"开/关"，不要求玩家去找别处关掉。
+    /// 面板取本展台自己那张（构建时每个展台一张），不共用全场唯一实例：
+    /// 共用的话两张卡片的显隐状态会互相打断，二十个展台的距离判定也得挤在一处。
     /// </summary>
     public class PlateInspector : MonoBehaviour
     {
         [Tooltip("这块铭牌对应的展品资料。构建期由 HallArtifacts 填。")]
         public InspectableInfo info;
 
-        static InspectLabelPanel cachedPanel;
+        InfoPanel panel;
 
         public void ShowDetail()
         {
@@ -28,30 +27,41 @@ namespace ShanhaiBamin.UI
                 return;
             }
 
-            var panel = ResolvePanel();
             if (panel == null)
             {
+                panel = GetComponentInParent<InfoPanel>();
+            }
+            if (panel == null)
+            {
+                panel = GetComponentInChildren<InfoPanel>(true);
+            }
+            if (panel == null)
+            {
+                Debug.LogWarning("[PlateInspector] 展台上找不到 InfoPanel：" + info.displayName, this);
                 return;
             }
 
-            if (panel.Current == info)
+            // 同一件再按一次就收起，不要求玩家去找别处关
+            if (panel.CurrentKey == info.displayName && panel.IsShowing)
             {
                 panel.Hide();
                 return;
             }
 
-            panel.Show(info);
+            panel.Show(info.displayName, BuildBody(info));
         }
 
-        static InspectLabelPanel ResolvePanel()
+        /// <summary>卡片正文：年代·地域 / 材质·工艺 / 空行 / 讲解。与图 2 的版式一致。</summary>
+        public static string BuildBody(InspectableInfo info)
         {
-            if (cachedPanel != null)
+            var body = info.BuildShortLine();
+            var craft = info.BuildCraftLine();
+            if (!string.IsNullOrEmpty(craft))
             {
-                return cachedPanel;
+                body += "\n" + craft;
             }
-
-            cachedPanel = Object.FindObjectOfType<InspectLabelPanel>(true);
-            return cachedPanel;
+            body += "\n\n" + info.description;
+            return body;
         }
     }
 }
