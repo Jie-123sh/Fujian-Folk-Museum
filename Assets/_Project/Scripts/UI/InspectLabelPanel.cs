@@ -181,13 +181,22 @@ namespace ShanhaiBamin.UI
             metaText.text = info.isReplica
                 ? $"{info.period}　·　{info.region}　·　复制件"
                 : $"{info.period}　·　{info.region}";
-            bodyText.text = info.description;
+            // 详情面板比检视铭牌多一行材质与工艺
+            var craft = info.BuildCraftLine();
+            bodyText.text = string.IsNullOrEmpty(craft)
+                ? info.description
+                : $"{craft}\n{info.description}";
 
+            Current = info;
             targetAlpha = 1f;
         }
 
+        /// <summary>当前展示的展品。PlateInspector 用它在"同一件再按一次 F"时收起。</summary>
+        public InspectableInfo Current { get; private set; }
+
         public void Hide()
         {
+            Current = null;
             targetAlpha = 0f;
         }
 

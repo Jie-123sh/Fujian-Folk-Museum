@@ -436,6 +436,41 @@ namespace ShanhaiBamin.EditorTools
             // 构建期就把画布生出来。只靠 Awake 的话，批处理截图与编辑器里看场景都是空白黑牌，
             // 因为这两个时候根本没有进入播放模式。
             label.EnsureBuilt();
+
+            // 铭牌本身就是"看这里"的交互点：准星悬停出提示，按 F 出详情。
+            // 挂在铭牌而不是器物上——观众走到台前先看牌，视线落在牌上最自然。
+            WirePlateGaze(plate, info);
+        }
+
+        /// <summary>
+        /// 给铭牌加注视交互：GazeInteractable 负责高亮与提示，
+        /// PlateInspector 负责按下 F 后把资料交给右侧详情面板。
+        /// </summary>
+        static void WirePlateGaze(Transform plate, InspectableInfo info)
+        {
+            var gaze = plate.GetComponent<ShanhaiBamin.Interaction.GazeInteractable>();
+            if (gaze == null)
+            {
+                gaze = plate.gameObject.AddComponent<ShanhaiBamin.Interaction.GazeInteractable>();
+            }
+            gaze.prompt = "按 [F] 查看详细介绍";
+            gaze.promptHeight = 0.22f;
+
+            var inspector = plate.GetComponent<ShanhaiBamin.UI.PlateInspector>();
+            if (inspector == null)
+            {
+                inspector = plate.gameObject.AddComponent<ShanhaiBamin.UI.PlateInspector>();
+            }
+            inspector.info = info;
+
+            var soGaze = new SerializedObject(gaze);
+            soGaze.FindProperty("prompt").stringValue = gaze.prompt;
+            soGaze.FindProperty("promptHeight").floatValue = gaze.promptHeight;
+            soGaze.ApplyModifiedPropertiesWithoutUndo();
+
+            // 用 UnityEventTools 连持久化监听器：手写 m_Mode / m_Arguments 的
+            // SerializedProperty 在 2022 上少一个字段就抛空引用，很难查。
+            UnityEditor.Events.UnityEventTools.AddVoidPersistentListener(gaze.onActivate, inspector.ShowDetail);
         }
 
         static void MakeGrabbable(Transform root, InspectableInfo info, bool inspect, float anchorDistance = 0.35f)
