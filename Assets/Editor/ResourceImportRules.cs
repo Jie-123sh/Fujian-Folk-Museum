@@ -22,7 +22,6 @@ namespace ShanhaiBamin.EditorTools
             {
                 return;
             }
-
             var importer = (AudioImporter)assetImporter;
 
             importer.defaultSampleSettings = new AudioImporterSampleSettings
@@ -38,6 +37,29 @@ namespace ShanhaiBamin.EditorTools
                 // 而且各段采样率不一致，排查时容易误判成素材有问题
                 sampleRateSetting = AudioSampleRateSetting.PreserveSampleRate
             };
+        }
+
+        /// <summary>
+        /// 程序生成的远景图（海天、天井天空）走单独一条规则。
+        ///
+        /// 默认导入会按 2048 上限压成块压缩纹理：天空那种从浅蓝到米白的
+        /// 长渐变最怕这个，压完起一圈一圈的色带，海面的细浪直接糊成一片。
+        /// 这两张各占一屏，用不着 mipmap；边缘留 Clamp，别让地平线外一圈接缝。
+        /// </summary>
+        void OnPreprocessTexture()
+        {
+            if (!assetPath.Contains("/Art/Textures/Generated/"))
+            {
+                return;
+            }
+
+            var importer = (TextureImporter)assetImporter;
+            importer.textureType = TextureImporterType.Default;
+            importer.npotScale = TextureImporterNPOTScale.None;
+            importer.mipmapEnabled = false;
+            importer.wrapMode = TextureWrapMode.Clamp;
+            importer.textureCompression = TextureImporterCompression.Uncompressed;
+            importer.maxTextureSize = 2048;
         }
     }
 }

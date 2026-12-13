@@ -616,6 +616,37 @@ namespace ShanhaiBamin.EditorTools
                 }
             }
 
+            // 远景板：海厅北望与厝厅天井各一块。
+            // 这两处原来抬头/远望都是一块相机背景色，看不出海也看不出天；
+            // 板子或贴图掉了不会有任何报错，只是画面悄悄退回纯色，所以单列一条。
+            foreach (var boardName in new[] { "SeaBackdrop", "SkywellSky" })
+            {
+                GameObject board = null;
+                foreach (var go in all)
+                {
+                    if (go.name == boardName)
+                    {
+                        board = go;
+                        break;
+                    }
+                }
+
+                if (board == null)
+                {
+                    bad++;
+                    sb.AppendLine($"  ✗ 缺远景板 {boardName}（海厅北望 / 厝厅天井会退回相机背景色）");
+                    continue;
+                }
+
+                var bmr = board.GetComponent<MeshRenderer>();
+                var bmat = bmr != null ? bmr.sharedMaterial : null;
+                if (bmat == null || bmat.GetTexture("_MainTex") == null)
+                {
+                    bad++;
+                    sb.AppendLine($"  ✗ 远景板 {boardName} 没有贴图");
+                }
+            }
+
             bad += AuditPath(sb);
 
             return bad;
