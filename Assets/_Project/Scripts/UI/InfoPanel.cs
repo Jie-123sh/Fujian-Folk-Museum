@@ -5,19 +5,23 @@ using UnityEngine.UI;
 namespace ShanhaiBamin.UI
 {
     /// <summary>
-    /// 展品介绍卡。注视展台铭牌按 F 时展开，再按一次收起——对应教程 A7「点击出介绍」。
+    /// 展品介绍卡。走近展台自动展开、走开收回。
+    ///
+    /// 12/13 最后一轮：按 F 的交互在头显和桌面都触发不了（GazeInteractable 那条
+    /// 链路没生效），只留走近触发。走近弹出是用户要的效果——卡片浮在展品前面，
+    /// 不挡视线也不用手柄。
     ///
     /// 位置固定在世界里：挂在展台前方 offset（默认 0.95 m）处，走到台前它就在
     /// 器物/展品前面，后退、转头都留在原处。不要改成每帧钉在相机前——那样走到
-    /// 哪挡到哪，站进展位范围视野正中就糊住一块，12/13 连着两轮实机反馈都是这个。
+    /// 哪挡到哪，站进展位范围视野正中就糊住一块。
     ///
     /// 朝向只取水平：绕 Y 轴对着观众，抬头低头不跟。竖直方向跟着相机翻，在
     /// 头显里会像贴在人脸上。世界画布的可读面在局部 -Z，所以 forward 指向
     /// 背离观众一侧。
     ///
     /// 尺寸按观看距离等比缩放（不是固定屏幕占比）：站在 1.2 m 处是基准大小，
-    /// 退到三米外字样跟着变小，与挂在墙上的实物牌一致；走近封顶 1.15 倍，
-    /// 不会糊到脸上。
+    /// 退到三米外字样跟着变小，与挂在墙上的实物牌一致。贴到 1 m 以内会糊住
+    /// 整个视野，那时收起，让观众直接看器物。
     ///
     /// 画布生成后脱离展台层级：展台有的被拉到 2.8 倍宽（燕尾脊那台），
     /// 留在父级下面 localScale 会被带歪，卡片跟着变形。
@@ -26,7 +30,7 @@ namespace ShanhaiBamin.UI
     {
         [Header("尺寸")]
         [Tooltip("卡片宽度与最小高度，单位米。高度按文字实高自适应，不足最小高度时补足。")]
-        [SerializeField] Vector2 sizeMeters = new Vector2(1.80f, 1.25f);
+        [SerializeField] Vector2 sizeMeters = new Vector2(1.50f, 1.05f);
 
         [Header("位置")]
         [Tooltip("挂点：z 是卡片离展台中心的水平距离（米，取绝对值），y 是卡片中心的世界高度。"
@@ -40,9 +44,13 @@ namespace ShanhaiBamin.UI
         [SerializeField, Range(0.4f, 1.5f)] float minScale = 0.70f;
         [SerializeField, Range(0.8f, 2f)] float maxScale = 1.15f;
 
+        [Tooltip("站到离展台中心这么近（米）就收起。按展台中心算而不是按卡片算——"
+                 + "卡片本身就在台前 0.95 m，按卡片算会把刚进范围那一段也判成太近。")]
+        [SerializeField] float nearHide = 1.05f;
+
         [Header("文字")]
-        [SerializeField] int titleFontSize = 100;
-        [SerializeField] int bodyFontSize = 62;
+        [SerializeField] int titleFontSize = 84;
+        [SerializeField] int bodyFontSize = 52;
         [Tooltip("正文行距倍数。中文字形挤在一起读不动，1.30 是这类字号下试出来的。")]
         [SerializeField, Range(1f, 2f)] float lineSpacing = 1.30f;
 
@@ -73,10 +81,10 @@ namespace ShanhaiBamin.UI
         // 内边距与标题带，单位是画布像素（1 px = 1 mm）。
         // 标题带用固定像素而不用比例锚点：比例分界在加高的卡片上会被拉开，
         // 表现是标题贴顶、正文悬在卡片中段、中间一大块空白。
-        const float PadX = 60f;
-        const float PadTop = 48f;
-        const float PadBottom = 80f;
-        const float BandGap = 44f;
+        const float PadX = 52f;
+        const float PadTop = 40f;
+        const float PadBottom = 68f;
+        const float BandGap = 38f;
 
         // 两个展位范围重叠时两张卡都亮着会挡住走道，只留离玩家最近的那张。
         static readonly List<InfoPanel> Shown = new List<InfoPanel>();
@@ -284,7 +292,7 @@ namespace ShanhaiBamin.UI
             CanvasPose(anchor);
 
             float want = targetAlpha;
-            if (want > 0f && (!IsNearestShown() || !InFront(anchor)))
+            if (want > 0f && (!IsNearestShown() || !InFront(anchor) || TooClose(anchor)))
             {
                 want = 0f;
             }
@@ -319,6 +327,16 @@ namespace ShanhaiBamin.UI
             float dist = Mathf.Max(0.2f, toCam.magnitude);
             float s = Mathf.Clamp(dist / Mathf.Max(0.1f, refDistance), minScale, maxScale);
             canvas.transform.localScale = Vector3.one * (UiToMeter * s);
+        }
+
+        /// <summary>贴到展台边就收起，别把整个视野糊住。</summary>
+        bool TooClose(Vector3 anchor)
+        {
+            if (cam == null)
+            {
+                return false;
+            }
+            return (cam.position - transform.position).sqrMagnitude < nearHide * nearHide;
         }
 
         /// <summary>

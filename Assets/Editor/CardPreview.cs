@@ -5,6 +5,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.UI;
 using ShanhaiBamin.UI;
+using ShanhaiBamin.Exhibits;
 
 namespace ShanhaiBamin.EditorTools
 {
@@ -146,6 +147,24 @@ namespace ShanhaiBamin.EditorTools
                 Debug.LogWarning("[CardPreview] 场景里没有 NameTag");
             }
 
+            // ---- 3. 走近触发链路：直接调一次 OnProximityChanged(true)，
+            //          确认展位的走近事件真的把介绍卡顶起来了（改触发方式后必查） ----
+            var ep = Object.FindObjectOfType<ExhibitPoint>();
+            if (ep != null)
+            {
+                InvokeProximity(ep, true);
+                var own = ep.GetComponentInChildren<InfoPanel>(true);
+                var ownTag = ep.GetComponentInChildren<NameTag>(true);
+                Debug.Log("[CardPreview] 走近触发 " + ep.name
+                          + " → panel=" + (own != null)
+                          + " showing=" + (own != null && own.IsShowing)
+                          + " tag=" + (ownTag != null));
+            }
+            else
+            {
+                Debug.LogWarning("[CardPreview] 场景里没有 ExhibitPoint");
+            }
+
             // 重开场景，把手动建出来的画布丢掉，别留脏标记
             EditorSceneManager.OpenScene(ScenePath);
             return written;
@@ -178,6 +197,18 @@ namespace ShanhaiBamin.EditorTools
 
             Debug.Log($"[CardPreview] 已输出 {Path.GetFullPath(path)}");
             return true;
+        }
+
+        static void InvokeProximity(ExhibitPoint point, bool inside)
+        {
+            var m = typeof(ExhibitPoint).GetMethod("OnProximityChanged",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            if (m == null)
+            {
+                Debug.LogWarning("[CardPreview] 找不到 OnProximityChanged");
+                return;
+            }
+            m.Invoke(point, new object[] { inside });
         }
 
         static void Invoke(object target, string method)

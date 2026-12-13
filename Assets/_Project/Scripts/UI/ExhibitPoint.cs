@@ -20,7 +20,10 @@ namespace ShanhaiBamin.Exhibits
         [SerializeField] InspectableInfo info;
 
         [Header("接线")]
-        [Tooltip("留空时自动在本物体或子物体里找 NameTag。介绍卡由铭牌按 F 触发，不在这里管。")]
+        [Tooltip("留空时自动在本物体或子物体里找 InfoPanel。有它就走近弹介绍卡。")]
+        [SerializeField] InfoPanel panel;
+
+        [Tooltip("没有介绍卡的展位（环绕件）才用名称条，留空时自动在本物体或子物体里找。")]
         [SerializeField] NameTag nameTag;
 
         [Tooltip("留空时自动取本物体上的 AudioSource。")]
@@ -43,11 +46,8 @@ namespace ShanhaiBamin.Exhibits
         void Awake()
         {
             trigger = GetComponent<ProximityTrigger>();
+            ResolveTargets();
 
-            if (nameTag == null)
-            {
-                nameTag = GetComponentInChildren<NameTag>(true);
-            }
             if (ambientAudio == null)
             {
                 ambientAudio = GetComponent<AudioSource>();
@@ -58,6 +58,26 @@ namespace ShanhaiBamin.Exhibits
                 ambientAudio.loop = true;
                 ambientAudio.playOnAwake = false;
                 ambientAudio.volume = 0f;
+            }
+        }
+
+        /// <summary>
+        /// 找本展位的卡片与名称条。除了 Awake 还在这里兜一次：
+        /// 批处理与预览工具不跑 Awake，只靠 Awake 赋值会在那种路径下静默不出卡。
+        /// </summary>
+        void ResolveTargets()
+        {
+            if (nameTag == null)
+            {
+                nameTag = GetComponentInChildren<NameTag>(true);
+            }
+            if (panel == null)
+            {
+                panel = GetComponent<InfoPanel>();
+            }
+            if (panel == null)
+            {
+                panel = GetComponentInChildren<InfoPanel>(true);
             }
         }
 
@@ -74,27 +94,41 @@ namespace ShanhaiBamin.Exhibits
         void OnProximityChanged(bool inside)
         {
             active = inside;
+            ResolveTargets();
 
             if (logProximity)
             {
                 Debug.Log($"[Exhibit] {(inside ? "进入" : "离开")} {(info != null ? info.displayName : name)}", this);
             }
 
-            // 走近只浮一行名称，不弹介绍卡。介绍卡由铭牌「按 F」触发，
-            // 一进范围就弹满屏会把人挡在器物外面（教程 A6 / A7 就是分成两步的）。
-            if (nameTag != null)
+            // 走近直接弹介绍卡（12/13 用户定：按 F 在头显/桌面都触发不了，
+            // 交互只能靠走近）。没有介绍卡的展位（环绕件）退回名称条，
+            // 否则走到土楼中间会什么都没有。
+            if (!inside || info == null)
             {
-                if (inside && info != null)
+                if (panel != null)
                 {
-                    var meta = info.isReplica
-                        ? info.period + "\u3000·\u3000" + info.region + "\u3000·\u3000复制件"
-                        : info.period + "\u3000·\u3000" + info.region;
-                    nameTag.Show(info.displayName, meta);
+                    panel.Hide();
                 }
-                else
+                if (nameTag != null)
                 {
                     nameTag.Hide();
                 }
+            }
+            else if (panel != null)
+            {
+                panel.Show(info.displayName, PlateInspector.BuildBody(info));
+                if (nameTag != null)
+                {
+                    nameTag.Hide();
+                }
+            }
+            else if (nameTag != null)
+            {
+                var meta = info.isReplica
+                    ? info.period + "\u3000·\u3000" + info.region + "\u3000·\u3000复制件"
+                    : info.period + "\u3000·\u3000" + info.region;
+                nameTag.Show(info.displayName, meta);
             }
 
             if (inside && ambientAudio != null && !ambientAudio.isPlaying)
