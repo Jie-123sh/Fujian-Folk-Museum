@@ -23,6 +23,12 @@ namespace ShanhaiBamin.Interaction
         [Tooltip("讲解，控制在一到两句。这一句是要被念出来的，写长了没人看。")]
         [TextArea(2, 4)] public string description = "说明待补。";
 
+        [Tooltip("材质，如「杉木 / 生土 / 竹篾」。铭牌与信息卡片都会显示。")]
+        public string material = "";
+
+        [Tooltip("工艺，如「整木削制」「手工拉坯」。没有就留空，界面自动少一行。")]
+        public string craft = "";
+
         [Tooltip("复制品标记。勾上后铭牌会加一行提示。")]
         public bool isReplica;
 
@@ -30,11 +36,24 @@ namespace ShanhaiBamin.Interaction
         public string BuildLabel()
         {
             var head = $"{displayName}\n{period}　|　{region}";
+            if (!string.IsNullOrEmpty(material))
+            {
+                head += $"　|　{material}";
+            }
             if (isReplica)
             {
                 head += "\n复制件";
             }
             return $"{head}\n\n{description}";
+        }
+
+        /// <summary>材质与工艺的一行摘要，空字段自动跳过。</summary>
+        public string BuildCraftLine()
+        {
+            var parts = new System.Collections.Generic.List<string>();
+            if (!string.IsNullOrEmpty(material)) parts.Add(material);
+            if (!string.IsNullOrEmpty(craft)) parts.Add(craft);
+            return string.Join("　·　", parts);
         }
 
         /// <summary>只取一行，给空间有限的信息卡片用。</summary>

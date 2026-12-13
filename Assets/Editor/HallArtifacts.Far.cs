@@ -93,7 +93,8 @@ namespace ShanhaiBamin.EditorTools
 
             FitCollider(root);
             var info = MakeInfo("Z2_06_TeaRoaster", "焙茶笼", "清末", "闽北武夷",
-                "岩茶炭焙，笼置焙坑上，翻焙三次，火候差一分味道就变。");
+                "岩茶炭焙，笼置焙坑上，翻焙三次，火候差一分味道就变。",
+                "毛竹", "竹篾编制，笼底留炭火孔");
             WireExhibit(root, info, 2.0f, 0.85f);
             MakeCrank(root, Vector3.up, 540f, springBack: false);
         }
@@ -116,7 +117,8 @@ namespace ShanhaiBamin.EditorTools
 
             FitCollider(root);
             var info = MakeInfo("Z2_07_TeaSieve", "茶筛", "民国", "闽北武夷",
-                "筛分茶末，粗的留，细的走，一筛分出三个等级。");
+                "筛分茶末，粗的留，细的走，一筛分出三个等级。",
+                "竹篾·细绢", "双层篾圈绷绢，按筛目分级");
             WireExhibit(root, info, 2.0f, 0.5f);
             MakeCrank(root, Vector3.up, 360f, springBack: true);
         }
@@ -139,7 +141,8 @@ namespace ShanhaiBamin.EditorTools
 
             FitCollider(root);
             var info = MakeInfo("Z2_08_JianBowl", "建盏", "宋代", "闽北建阳",
-                "宋代斗茶首选，兔毫、油滴都是窑变，一窑难得几只好盏。");
+                "宋代斗茶首选，兔毫、油滴都是窑变，一窑难得几只好盏。",
+                "铁胎黑釉", "龙窑柴烧，窑变出兔毫油滴");
             WireExhibit(root, info, 1.6f, 0.35f);
             MakeGrabbable(root, info, inspect: true, anchorDistance: 0.28f);
         }
@@ -164,7 +167,8 @@ namespace ShanhaiBamin.EditorTools
 
             FitCollider(root);
             var info = MakeInfo("Z2_09_TeaFryingPan", "炒茶锅", "清末", "闽北武夷",
-                "岩茶看青做青、双炒双揉，高温锁香全在这一口锅，火候差一分味道就变。");
+                "岩茶看青做青、双炒双揉，高温锁香全在这一口锅，火候差一分味道就变。",
+                "生铁", "翻砂浇铸，锅底厚、锅沿薄");
             WireExhibit(root, info, 1.8f, 0.42f);
             MakeGrabbable(root, info, inspect: true, anchorDistance: 0.35f);
         }
@@ -190,7 +194,8 @@ namespace ShanhaiBamin.EditorTools
 
             FitCollider(root);
             var info = MakeInfo("Z2_10_TeaBasket", "竹焙篓", "民国", "闽北武夷",
-                "装茶运输，竹壁透气防潮，一篓装到山下不返青。");
+                "装茶运输，竹壁透气防潮，一篓装到山下不返青。",
+                "毛竹", "六角眼编法，篓口加盖");
             WireExhibit(root, info, 2.0f, 1.0f);
             MakeGrabbable(root, info, inspect: true, anchorDistance: 0.55f);
         }
@@ -246,7 +251,8 @@ namespace ShanhaiBamin.EditorTools
 
             FitCollider(root);
             var info = MakeInfo("Z3_11_SwallowRidge", "燕尾脊构件", "清代", "闽南",
-                "屋脊两端上翘分叉，像燕子尾，脊越高中举人越多。");
+                "屋脊两端上翘分叉，像燕子尾，脊越高中举人越多。",
+                "陶土·琉璃", "分段模制，接缝灰浆勾填");
             WireExhibit(root, info, 2.2f, 0.7f);
             MakeGrabbable(root, info, inspect: true, anchorDistance: 0.55f);
         }
@@ -277,7 +283,8 @@ namespace ShanhaiBamin.EditorTools
 
             FitCollider(root);
             var info = MakeInfo("Z3_12_RedBrick", "烟炙红砖", "清末", "闽南",
-                "烟炙砖，砖面烧出斜纹，砌法叫「出砖入石」，红白相间。");
+                "烟炙砖，砖面烧出斜纹，砌法叫「出砖入石」，红白相间。",
+                "闽南红壤黏土", "砖窑闷水成红色，砖面留斜纹");
             WireExhibit(root, info, 1.8f, 0.4f);
             MakeGrabbable(root, info, inspect: true, anchorDistance: 0.3f);
         }
@@ -308,7 +315,8 @@ namespace ShanhaiBamin.EditorTools
 
             FitCollider(root);
             var info = MakeInfo("Z3_13_StoneLion", "石狮", "清代", "闽南",
-                "守门镇宅，公狮踩球、母狮护幼，闽南石雕一刀下去不返工。");
+                "守门镇宅，公狮踩球、母狮护幼，闽南石雕一刀下去不返工。",
+                "花岗岩", "整石圆雕，鬃毛与绣球分层打凿");
             WireExhibit(root, info, 2.0f, 0.85f);
             MakeGrabbable(root, info, inspect: true, anchorDistance: 0.5f);
         }
@@ -336,7 +344,8 @@ namespace ShanhaiBamin.EditorTools
 
             FitCollider(root);
             var info = MakeInfo("Z3_14_DoorGod", "木雕门神", "清末", "闽南",
-                "门板彩绘，秦琼尉迟恭分立左右，年年重描。");
+                "门板彩绘，秦琼尉迟恭分立左右，年年重描。",
+                "樟木", "浮雕加彩绘，贴金描线");
             WireExhibit(root, info, 2.0f, 1.25f);
             MakeGrabbable(root, info, inspect: true, anchorDistance: 0.7f);
         }
@@ -358,7 +367,8 @@ namespace ShanhaiBamin.EditorTools
 
             FitCollider(root);
             var info = MakeInfo("Z3_15_CourtyardStone", "天井石", "清代", "闽南",
-                "天井四面坡向中央，雨水「四水归堂」，肥水不外流。");
+                "天井四面坡向中央，雨水「四水归堂」，肥水不外流。",
+                "花岗岩", "条石铺砌，中间留排水孔");
             WireExhibit(root, info, 2.0f, 0.55f);
             MakeGrabbable(root, info, inspect: true, anchorDistance: 0.5f);
         }
@@ -489,7 +499,8 @@ namespace ShanhaiBamin.EditorTools
 
             FitCollider(root);
             var info = MakeInfo("Z4_16_Fuchuan", "福船（1:2 复原）", "明代形制", "闽南沿海",
-                "尖底、水密隔舱，一舱破进水其余舱仍密闭，远洋不沉。船头朝海，出门就是它要去的方向。");
+                "尖底、水密隔舱，一舱破进水其余舱仍密闭，远洋不沉。船头朝海，出门就是它要去的方向。",
+                "杉木·桐油灰", "水密隔舱，榫接钉合后捻缝");
             // 12/13 实机反馈：卡片悬在船中心上方 2.9 m 读不清 → 降到 1.15 后又
             // 嵌进艉楼体积（艉楼占 z -0.65..-1.25，顶到 1.74 m），正文被船体挡死。
             // 最终位：挪到船轮廓以外（艉楼再往南 0.5 m）、1.8 m 视线高度，
@@ -522,7 +533,8 @@ namespace ShanhaiBamin.EditorTools
 
             FitCollider(root);
             var info = MakeInfo("Z4_17_FishingNet", "渔网", "民国", "闽南沿海",
-                "近海张网，网眼大小定鱼获，网眼太小连鱼苗一起捞。");
+                "近海张网，网眼大小定鱼获，网眼太小连鱼苗一起捞。",
+                "麻线·木浮子", "手工打结，网目按鱼种分号");
             WireExhibit(root, info, 2.2f, 1.05f);
             MakeGrabbable(root, info, inspect: true, anchorDistance: 0.75f);
         }
@@ -557,7 +569,8 @@ namespace ShanhaiBamin.EditorTools
 
             FitCollider(root);
             var info = MakeInfo("Z4_18_MazuStatue", "妈祖像", "清代", "湄洲",
-                "湄洲妈祖，出海前先拜，船上供一尊小像随行。");
+                "湄洲妈祖，出海前先拜，船上供一尊小像随行。",
+                "樟木", "整木雕成，彩绘贴金");
             WireExhibit(root, info, 1.8f, 0.7f);
             MakeGrabbable(root, info, inspect: true, anchorDistance: 0.35f);
         }
@@ -595,7 +608,8 @@ namespace ShanhaiBamin.EditorTools
 
             FitCollider(root);
             var info = MakeInfo("Z4_19_XunpuHeaddress", "蟳埔女头饰", "当代", "泉州蟳埔",
-                "簪花围，鲜花串成环，一年四季换着戴，出海人家的女人。");
+                "簪花围，鲜花串成环，一年四季换着戴，出海人家的女人。",
+                "鲜花·银簪", "鲜花串簪，顺时针盘髻");
             WireExhibit(root, info, 1.8f, 0.6f);
             MakeGrabbable(root, info, inspect: true, anchorDistance: 0.32f);
         }
@@ -638,7 +652,8 @@ namespace ShanhaiBamin.EditorTools
 
             FitCollider(root);
             var info = MakeInfo("Z4_20_Wangchuan", "送王船模型", "清代至今", "闽南沿海",
-                "王爷船载着米油蔬菜送到滩涂，点火升烟，火光映海，替全村捎去平安。");
+                "王爷船载着米油蔬菜送到滩涂，点火升烟，火光映海，替全村捎去平安。",
+                "杉木·彩纸", "船身分舱制作，纸扎人物另装");
             WireExhibit(root, info, 1.8f, 0.5f);
             MakeGrabbable(root, info, inspect: true, anchorDistance: 0.32f);
         }

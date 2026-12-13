@@ -70,7 +70,8 @@ namespace ShanhaiBamin.EditorTools
 
             FitCollider(root);
             var info = MakeInfo("Z1_01_Rammer", "夯杵", "清末至民国", "闽西客家",
-                "土楼生土夯筑，一杵一杵打实，一天只起一层。秋后土半干最黏，全村轮工。");
+                "土楼生土夯筑，一杵一杵打实，一天只起一层。秋后土半干最黏，全村轮工。",
+                "硬木杵头·石质杵身", "整木削制，杵头包铁箍");
             WireExhibit(root, info, 2.0f, 0.55f);
             MakeGrabbable(root, info, inspect: true, anchorDistance: 0.55f);
             AddProximityAudio(root, "z1_rammer", 0.5f);
@@ -144,7 +145,8 @@ namespace ShanhaiBamin.EditorTools
             soHover.ApplyModifiedPropertiesWithoutUndo();
 
             var info = MakeInfo("Z1_02_TeaMortar", "擂茶钵", "清末", "闽西客家",
-                "茶叶、花生、芝麻同擂成糊，冲开水即是待客第一碗。进门先上擂茶，再谈事。");
+                "茶叶、花生、芝麻同擂成糊，冲开水即是待客第一碗。进门先上擂茶，再谈事。",
+                "陶钵·硬木擂棍", "手工拉坯，内壁刻放射纹");
             WireExhibit(root, info, 2.0f, 0.6f);
             AddProximityAudio(root, "z1_grind", 0.45f);
         }
@@ -171,7 +173,8 @@ namespace ShanhaiBamin.EditorTools
 
             FitCollider(root);
             var info = MakeInfo("Z1_03_IndigoShirt", "客家蓝衫", "民国", "闽西客家",
-                "靛蓝染，耐脏耐磨，下田上山都穿这一件。染料取山间蓝草，旧了再染一遍。");
+                "靛蓝染，耐脏耐磨，下田上山都穿这一件。染料取山间蓝草，旧了再染一遍。",
+                "手织土布", "蓝草靛染，七染七晒");
             WireExhibit(root, info, 2.0f, 1.05f);
 
             // 衣服连衣架一起拿起来，能看到肩线与背面；杆长 0.8 米，
@@ -196,7 +199,8 @@ namespace ShanhaiBamin.EditorTools
 
             FitCollider(root);
             var info = MakeInfo("Z1_04_GenealogyBox", "族谱箱", "清代", "闽西客家",
-                "谱在人在，迁徙时先抬谱箱，再抬祖宗牌。厚木箱体，为的是躲闽西的潮气。");
+                "谱在人在，迁徙时先抬谱箱，再抬祖宗牌。厚木箱体，为的是躲闽西的潮气。",
+                "樟木", "榫卯拼板，内置防潮夹层");
             WireExhibit(root, info, 2.0f, 0.55f);
             MakeGrabbable(root, info, inspect: true);
             AddProximityAudio(root, "z1_box", 0.45f);
@@ -218,7 +222,8 @@ namespace ShanhaiBamin.EditorTools
 
             FitCollider(root);
             var info = MakeInfo("Z1_05_GrainBasket", "竹编谷箩", "民国", "闽西客家",
-                "秋收装谷，一箩约三十斤，两人抬一担。篾条泡软才编得紧，缝大了就漏谷。");
+                "秋收装谷，一箩约三十斤，两人抬一担。篾条泡软才编得紧，缝大了就漏谷。",
+                "毛竹篾条", "十字编底，口沿加双层篾");
             WireExhibit(root, info, 2.0f, 0.6f);
             MakeGrabbable(root, info, inspect: true);
             AddProximityAudio(root, "z1_bamboo", 0.42f);
@@ -294,7 +299,8 @@ namespace ShanhaiBamin.EditorTools
 
             FitCollider(root);
             var info = MakeInfo("Z1_06_Tulou", "土楼剖面模型", "清代形制", "闽西客家",
-                "圆楼三四层，一圈夯土墙里几十间房，中央祖堂祭祖议事——你脚下的这座圆厅，就是照它做的。");
+                "圆楼三四层，一圈夯土墙里几十间房，中央祖堂祭祖议事——你脚下的这座圆厅，就是照它做的。",
+                "生土·杉木·青瓦", "夯土版筑，三四层环楼");
             // 12/13 实机反馈：卡片悬在圆心上方 2.5 m，被瓦顶圆盘挡住半张。
             // 压到夯土环墙外侧朝南（观众进厅方向）、1.6 m 视线高度，
             // 绕楼走到南面抬头即读；z=-1.55 在环墙半径 1.35 之外，不会被墙体穿模。
@@ -543,7 +549,8 @@ namespace ShanhaiBamin.EditorTools
             return mat;
         }
 
-        static InspectableInfo MakeInfo(string assetName, string display, string period, string region, string description)
+        static InspectableInfo MakeInfo(string assetName, string display, string period, string region, string description,
+            string material = "", string craft = "")
         {
             string path = $"{InfoDir}/{assetName}.asset";
             var info = AssetDatabase.LoadAssetAtPath<InspectableInfo>(path);
@@ -557,6 +564,8 @@ namespace ShanhaiBamin.EditorTools
             info.period = period;
             info.region = region;
             info.description = description;
+            info.material = material;
+            info.craft = craft;
             info.isReplica = false;
             EditorUtility.SetDirty(info);
             return info;
