@@ -63,35 +63,59 @@ namespace ShanhaiBamin.EditorTools
             Directory.CreateDirectory(OutDir);
             int written = 0;
 
-            // ---- 1. 按 F 展开的介绍卡 ----
-            var panel = Object.FindObjectOfType<InfoPanel>();
+            // ---- 1. 走近展台自动展开的介绍卡 ----
+            // 站到茶厅展台前 2.2 m —— 玩家从走道走近时大概就是这个位置。
+            // 取最近的展台，不能用 FindObjectOfType：那拿的是场景里第一个 InfoPanel，
+            // 可能在五十米外的海厅，卡片落点跟着算到那边去，判定也就白测了。
+            var approach = new Vector3(0f, 1.65f, 32.2f);
+            var look = new Vector3(0f, 1.55f, 34.4f);
+            var panel = NearestPanel(look);
             if (panel != null)
             {
                 // 批处理不跑 Awake：手动建画布
                 Invoke(panel, "Awake");
-                panel.Show(SampleName, SampleBody);
 
+                // 先摆相机再 Show：卡片落点取"打开时观众站在哪一侧"
+                cam.transform.position = approach;
+                cam.transform.rotation = Quaternion.LookRotation(look - approach, Vector3.up);
+
+                panel.Show(SampleName, SampleBody);
                 Canvas.ForceUpdateCanvases();
                 Invoke(panel, "FitHeight");
                 Canvas.ForceUpdateCanvases();
 
-                // 直接把淡入跳到底，免得 Time.deltaTime 在编辑器里不推进、卡片还停在 alpha 0
+                // 查一遍卡片是不是真的会亮：编辑期 Time.deltaTime 是 0，淡入推不动，
+                // 所以直接给满 alpha，再跑 LateUpdate 让 nearFade 与画布姿态就位，
+                // 最后读 CanvasGroup 的实际透明度。为 0 就是被 nearFade 判成贴脸了。
+                Invoke(panel, "LateUpdate");
                 SetFloat(panel, "alpha", 1f);
-                SetFloat(panel, "targetAlpha", 1f);
                 Invoke(panel, "ApplyAlpha");
-
-                // 卡片固定挂在展台前方，先让 LateUpdate 把它摆好，再站到卡片正面 1.2 m
-                // 处看它——这个距离正好是 refDistance，拍出来的屏占比就是玩家在台前的观感。
-                var eye0 = new Vector3(0f, 1.65f, 32.2f);
-                cam.transform.position = eye0;
-                cam.transform.rotation = Quaternion.LookRotation(new Vector3(0f, 1.55f, 33.6f) - eye0, Vector3.up);
                 Invoke(panel, "LateUpdate");
 
+                var groupField = typeof(InfoPanel).GetField("group", BindingFlags.Instance | BindingFlags.NonPublic);
+                var grp = groupField != null ? groupField.GetValue(panel) as CanvasGroup : null;
+                float lit = grp != null ? grp.alpha : -1f;
+                if (lit < 0.5f)
+                {
+                    Debug.LogError("[CardPreview] 卡片没亮起来，alpha=" + lit
+                                   + " —— 多半是 nearFade 判定贴脸，或者画布没建出来");
+                }
+                else
+                {
+                    Debug.Log("[CardPreview] 卡片亮起来了，alpha=" + lit + " anchor=" + panel.Anchor());
+                }
+
+                // 站到卡片正前方 1.9 m、眼睛高度 1.65 m —— 玩家从走道走到台前就是这个机位。
+                // 相机高度写死而不用卡片高度：展台 root 有的被放大 1.6 倍，卡片挂点跟着抬高，
+                // 让相机跟着卡片走会把画面拉歪。
                 var anchor = panel.Anchor();
                 var cv = (Canvas)typeof(InfoPanel)
                     .GetField("canvas", BindingFlags.Instance | BindingFlags.NonPublic)
                     .GetValue(panel);
-                var eye = anchor - cv.transform.forward * 1.2f + new Vector3(0f, 0.10f, 0f);
+                Vector3 back = cv.transform.forward;
+                back.y = 0f;
+                back = back.sqrMagnitude > 0.0001f ? back.normalized : Vector3.back;
+                var eye = new Vector3(anchor.x, 1.65f, anchor.z) + back * 1.9f;
                 cam.transform.position = eye;
                 cam.transform.rotation = Quaternion.LookRotation((anchor - eye).normalized, Vector3.up);
                 Invoke(panel, "LateUpdate");
@@ -209,6 +233,25 @@ namespace ShanhaiBamin.EditorTools
                 return;
             }
             m.Invoke(point, new object[] { inside });
+        }
+
+        /// <summary>取离给定位置最近的展台卡片。场景里二十来张，逐个比一遍足够快。</summary>
+        static InfoPanel NearestPanel(Vector3 probe)
+        {
+            InfoPanel best = null;
+            float bestSqr = float.MaxValue;
+            foreach (var p in Object.FindObjectsOfType<InfoPanel>())
+            {
+                Vector3 d = p.transform.position - probe;
+                d.y = 0f;
+                float sqr = d.sqrMagnitude;
+                if (sqr < bestSqr)
+                {
+                    bestSqr = sqr;
+                    best = p;
+                }
+            }
+            return best;
         }
 
         static void Invoke(object target, string method)

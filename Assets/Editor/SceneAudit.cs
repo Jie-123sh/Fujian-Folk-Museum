@@ -154,6 +154,25 @@ namespace ShanhaiBamin.EditorTools
                 sb.AppendLine($"新增项问题 {extra} 处");
             }
 
+            // 走近自动弹卡：触发半径太小，玩家走到卡片贴脸的位置才触发，
+            // 一进范围就被 TooClose 收起，观感等于"走近不出卡"。
+            // 卡片立在展台前 0.95 m，半径 2.4 以上才留得出一段能读字的位置。
+            int narrowCards = 0;
+            foreach (var go in all)
+            {
+                var trig = go.GetComponent<ProximityTrigger>();
+                if (trig == null || go.GetComponent<InfoPanel>() == null)
+                {
+                    continue;
+                }
+                if (trig.Radius < 2.4f)
+                {
+                    narrowCards++;
+                    sb.AppendLine($"  ✗ {go.name} 触发半径 {trig.Radius:0.0} m，走近弹卡至少要 2.4 m");
+                }
+            }
+            missing += narrowCards;
+
             if (plinths != 20)
             {
                 sb.AppendLine($"  ✗ 展台数应为 20，实际 {plinths}");

@@ -137,7 +137,7 @@ namespace ShanhaiBamin.EditorTools
                 // 位置也统一成"挂在展品前方"，走廊里抬头就是，不用凑近
                 var trigger = root.AddComponent<ProximityTrigger>();
                 var soTrigger = new SerializedObject(trigger);
-                soTrigger.FindProperty("radius").floatValue = 2.2f;
+                soTrigger.FindProperty("radius").floatValue = 2.6f;
                 soTrigger.ApplyModifiedPropertiesWithoutUndo();
 
                 var panel = root.AddComponent<InfoPanel>();
@@ -150,7 +150,6 @@ namespace ShanhaiBamin.EditorTools
                 // 12/13 实机：卡片挂在 2.2 m，站在画前一抬头才看得到，像挂在梁上。
                 // 压到 1.6 m 平视高度；离墙 0.6 m 又太靠外、走到画前糊一脸，
                 // 收回 0.3 m——刚好浮在画框前一掌，走廊里侧身也过得去。
-                soPanel.FindProperty("offset").vector3Value = new Vector3(0f, 1.55f, 0.95f);
                 soPanel.ApplyModifiedPropertiesWithoutUndo();
 
                 var exhibit = root.AddComponent<ExhibitPoint>();

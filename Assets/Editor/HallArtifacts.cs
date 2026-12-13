@@ -437,7 +437,9 @@ namespace ShanhaiBamin.EditorTools
 
             var trigger = root.gameObject.AddComponent<ProximityTrigger>();
             var soTrigger = new SerializedObject(trigger);
-            soTrigger.FindProperty("radius").floatValue = radius;
+            // 卡片立在展台前 0.95 m，玩家离展台 2.2 m 时才刚好整张入画。
+            // 半径 1.8~2.0 的老值会在卡片贴脸的位置才触发，一进范围就被 TooClose 收起。
+            soTrigger.FindProperty("radius").floatValue = Mathf.Max(radius, 2.6f);
             soTrigger.ApplyModifiedPropertiesWithoutUndo();
 
             var panel = root.gameObject.AddComponent<InfoPanel>();
@@ -447,7 +449,6 @@ namespace ShanhaiBamin.EditorTools
             // 放大到 0.85×0.56，字号 44/26——站在 2 m 外的观展距离刚好舒适可读。
             // panelZ：大件（福船）卡片不能悬在器物中心正上方——玩家站在台边，
             // 水平隔着一个船身读不清；把卡片挪到朝观众一侧的台沿。
-            soPanel.FindProperty("offset").vector3Value = new Vector3(0f, 1.55f, 0.95f);
             soPanel.ApplyModifiedPropertiesWithoutUndo();
 
             var exhibit = root.gameObject.AddComponent<ExhibitPoint>();

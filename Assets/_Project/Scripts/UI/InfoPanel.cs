@@ -1,30 +1,22 @@
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace ShanhaiBamin.UI
 {
     /// <summary>
-    /// 展品介绍卡。走近展台自动展开、走开收回。
+    /// 展品介绍卡。走近展台自动浮在展台前方，走开收回。
     ///
-    /// 12/13 最后一轮：按 F 的交互在头显和桌面都触发不了（GazeInteractable 那条
-    /// 链路没生效），只留走近触发。走近弹出是用户要的效果——卡片浮在展品前面，
-    /// 不挡视线也不用手柄。
+    /// 定位沿用 U 形改造之前那版：画布是展台 root 的子物体，localPosition 取
+    /// offset，跟着展台一起走。每帧只做三件事——水平转向相机、按距离缩放、
+    /// 淡入淡出。不自己推算落点，也不做多条件联合判定。
     ///
-    /// 位置固定在世界里：挂在展台前方 offset（默认 0.95 m）处，走到台前它就在
-    /// 器物/展品前面，后退、转头都留在原处。不要改成每帧钉在相机前——那样走到
-    /// 哪挡到哪，站进展位范围视野正中就糊住一块。
+    /// 12/13 中途改成"按相机站位算落点 + InFront/TooClose 判定"，其中
+    /// InFront 的点乘符号写反，每帧都判定人在卡片背面，卡片刚 Show 就被压回 0，
+    /// 表现是走近彻底不出卡。教训：显隐本来就由 ExhibitPoint 的走近/离开事件
+    /// 驱动，卡片自己只负责开关，不要再叠加"最近的一张""在不在正面"这类否决条件。
     ///
-    /// 朝向只取水平：绕 Y 轴对着观众，抬头低头不跟。竖直方向跟着相机翻，在
-    /// 头显里会像贴在人脸上。世界画布的可读面在局部 -Z，所以 forward 指向
-    /// 背离观众一侧。
-    ///
-    /// 尺寸按观看距离等比缩放（不是固定屏幕占比）：站在 1.2 m 处是基准大小，
-    /// 退到三米外字样跟着变小，与挂在墙上的实物牌一致。贴到 1 m 以内会糊住
-    /// 整个视野，那时收起，让观众直接看器物。
-    ///
-    /// 画布生成后脱离展台层级：展台有的被拉到 2.8 倍宽（燕尾脊那台），
-    /// 留在父级下面 localScale 会被带歪，卡片跟着变形。
+    /// 画布挂在展台 root 下，root 若被整体放大（燕尾脊那台 x 2.8、几台大件 1.6），
+    /// offset 的 y/z 会跟着放大，这是有意的——大件展位本来就高一个规格。
     /// </summary>
     public class InfoPanel : MonoBehaviour
     {
@@ -33,20 +25,21 @@ namespace ShanhaiBamin.UI
         [SerializeField] Vector2 sizeMeters = new Vector2(1.50f, 1.05f);
 
         [Header("位置")]
-        [Tooltip("挂点：z 是卡片离展台中心的水平距离（米，取绝对值），y 是卡片中心的世界高度。"
-                 + "方向不取展台自身的朝向——各厅展台有的转 180°，按自身 +Z 推会推到展台背面、"
-                 + "被柱子和柜体挡住。落点按「打开时观众站在哪一侧」算，卡片就落在展品前面。")]
-        [SerializeField] Vector3 offset = new Vector3(0f, 1.55f, 0.95f);
+        [Tooltip("z 是卡片从展台中心朝观众一侧探出的距离（米）。方向每帧按「观众站在哪一侧」算，"
+                 + "不取展台自身朝向——各厅展台 yaw 不同，按局部 -Z 推有几个台会推到背面。"
+                 + "y 是卡片中心的世界绝对高度，不乘展台缩放。")]
+        [SerializeField] Vector3 offset = new Vector3(0f, 1.45f, 0.70f);
 
-        [Tooltip("参考观看距离。站在这个距离上卡片保持基准大小。")]
+        [Tooltip("参考观看距离。站在这个距离上卡片保持基准大小，退远按比例缩小。")]
         [SerializeField] float refDistance = 1.20f;
 
-        [SerializeField, Range(0.4f, 1.5f)] float minScale = 0.70f;
+        [SerializeField, Range(0.4f, 1.5f)] float minScale = 0.55f;
         [SerializeField, Range(0.8f, 2f)] float maxScale = 1.15f;
 
-        [Tooltip("站到离展台中心这么近（米）就收起。按展台中心算而不是按卡片算——"
-                 + "卡片本身就在台前 0.95 m，按卡片算会把刚进范围那一段也判成太近。")]
-        [SerializeField] float nearHide = 1.05f;
+        [Tooltip("贴到卡片近前就淡出，别把整个视野糊住（卡片到人的距离，米）。")]
+        [SerializeField] float nearFadeStart = 0.30f;
+
+        [SerializeField] float nearFadeEnd = 0.65f;
 
         [Header("文字")]
         [SerializeField] int titleFontSize = 84;
@@ -71,10 +64,7 @@ namespace ShanhaiBamin.UI
         Transform cam;
         float alpha;
         float targetAlpha;
-
-        // 卡片一旦落地就不再挪：同一次展示里观众转身、后退，它都留在展台前面。
-        Vector3 anchorPos;
-        bool anchored;
+        float nearFade = 1f;
 
         const float UiToMeter = 0.001f;
 
@@ -86,9 +76,6 @@ namespace ShanhaiBamin.UI
         const float PadBottom = 68f;
         const float BandGap = 38f;
 
-        // 两个展位范围重叠时两张卡都亮着会挡住走道，只留离玩家最近的那张。
-        static readonly List<InfoPanel> Shown = new List<InfoPanel>();
-
         void Awake()
         {
             Build();
@@ -97,17 +84,8 @@ namespace ShanhaiBamin.UI
             ApplyAlpha();
         }
 
-        void OnDisable()
-        {
-            Shown.Remove(this);
-            targetAlpha = 0f;
-            alpha = 0f;
-            ApplyAlpha();
-        }
-
         void OnDestroy()
         {
-            Shown.Remove(this);
             if (canvas != null)
             {
                 Destroy(canvas.gameObject);
@@ -117,12 +95,14 @@ namespace ShanhaiBamin.UI
 
         void Build()
         {
+            // 画布脱离展台层级：燕尾脊那台 root 被拉到 1.6~2.8 倍，留在父级下面
+            // localScale 会被带歪，卡片跟着变形；位置每帧自己按展台中心算。
             var canvasGo = new GameObject("InfoCanvas", typeof(RectTransform));
             canvasGo.transform.SetParent(null, false);
 
             canvas = canvasGo.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.WorldSpace;
-            canvas.sortingOrder = 20;
+            canvas.sortingOrder = 10;
 
             group = canvasGo.AddComponent<CanvasGroup>();
             group.interactable = false;
@@ -202,54 +182,23 @@ namespace ShanhaiBamin.UI
             rect.offsetMax = Vector2.zero;
         }
 
-        /// <summary>当前展示的展品名。PlateInspector 用它在"同一件再按一次 F"时收起。</summary>
+        /// <summary>当前展示的展品名。PlateInspector 用它在"同一件再触发"时收起。</summary>
         public string CurrentKey { get; private set; }
 
         public bool IsShowing => targetAlpha > 0.5f;
 
-        /// <summary>
-        /// 卡片在世界里的落点：从展台中心朝观众那一侧推 offset.z 米，高度取绝对高度。
-        /// 第一次算完就固定，直到下一次 Show——观众转身，卡片不跟着转。
-        /// </summary>
+        /// <summary>卡片在世界里的落点。预览工具用它摆机位。</summary>
         public Vector3 Anchor()
         {
-            if (!anchored)
+            if (canvas == null)
             {
-                anchorPos = ComputeAnchor();
-                anchored = true;
+                return transform.position;
             }
-            return anchorPos;
-        }
-
-        Vector3 ComputeAnchor()
-        {
-            Vector3 center = transform.position;
-            Vector3 dir = transform.forward;
-
-            if (cam != null)
-            {
-                Vector3 toCam = cam.position - center;
-                toCam.y = 0f;
-                if (toCam.sqrMagnitude > 0.01f)
-                {
-                    dir = toCam.normalized;
-                }
-            }
-
-            Vector3 p = center + dir * Mathf.Abs(offset.z);
-            p.y = offset.y;
-            return p;
+            return canvas.transform.position;
         }
 
         public void Show(string title, string body)
         {
-            if (!Shown.Contains(this))
-            {
-                Shown.Add(this);
-            }
-            // 每次重新打开都按当前站位重新落一次点：观众从走道另一头过来，
-            // 卡片也该落在他这一侧。
-            anchored = false;
             CurrentKey = title;
             SetContent(title, body);
             targetAlpha = 1f;
@@ -257,7 +206,6 @@ namespace ShanhaiBamin.UI
 
         public void Hide()
         {
-            Shown.Remove(this);
             CurrentKey = null;
             targetAlpha = 0f;
         }
@@ -286,110 +234,59 @@ namespace ShanhaiBamin.UI
             {
                 cam = Camera.main.transform;
             }
-            // 批处理里 Camera.main 可能为空（预览工具手动调 LateUpdate），
-            // 位置先按挂点摆好，别让画布留在原点。
-            Vector3 anchor = Anchor();
-            CanvasPose(anchor);
 
-            float want = targetAlpha;
-            if (want > 0f && (!IsNearestShown() || !InFront(anchor) || TooClose(anchor)))
+            Vector3 center = transform.position;
+            Vector3 pos;
+            if (cam != null)
             {
-                want = 0f;
+                Vector3 toCam = cam.position - center;
+                toCam.y = 0f;
+                Vector3 side = toCam.sqrMagnitude > 0.01f ? toCam.normalized : transform.forward;
+                pos = center + side * Mathf.Abs(offset.z);
             }
-
-            if (!Mathf.Approximately(alpha, want))
+            else
             {
-                alpha = Mathf.MoveTowards(alpha, want, Time.deltaTime / Mathf.Max(0.02f, fadeSeconds));
-                ApplyAlpha();
+                pos = center + transform.forward * Mathf.Abs(offset.z);
             }
-        }
+            pos.y = offset.y;          // 世界绝对高度
+            canvas.transform.position = pos;
 
-        /// <summary>摆到挂点、按距离缩放、水平朝向观众。</summary>
-        void CanvasPose(Vector3 anchor)
-        {
-            canvas.transform.position = anchor;
-
-            if (cam == null)
+            if (cam != null)
             {
-                canvas.transform.rotation = transform.rotation * Quaternion.Euler(0f, 180f, 0f);
-                canvas.transform.localScale = Vector3.one * UiToMeter;
-                return;
-            }
-
-            Vector3 toCam = cam.position - anchor;
-            Vector3 flat = new Vector3(toCam.x, 0f, toCam.z);
-
-            // 可读面在局部 -Z：forward 指向背离观众的一侧
-            canvas.transform.rotation = flat.sqrMagnitude > 0.0001f
-                ? Quaternion.LookRotation(-flat.normalized, Vector3.up)
-                : transform.rotation * Quaternion.Euler(0f, 180f, 0f);
-
-            float dist = Mathf.Max(0.2f, toCam.magnitude);
-            float s = Mathf.Clamp(dist / Mathf.Max(0.1f, refDistance), minScale, maxScale);
-            canvas.transform.localScale = Vector3.one * (UiToMeter * s);
-        }
-
-        /// <summary>贴到展台边就收起，别把整个视野糊住。</summary>
-        bool TooClose(Vector3 anchor)
-        {
-            if (cam == null)
-            {
-                return false;
-            }
-            return (cam.position - transform.position).sqrMagnitude < nearHide * nearHide;
-        }
-
-        /// <summary>
-        /// 人是不是还在卡片正面。绕过卡片贴到展台边时人站到了卡片背后，
-        /// 正对着的是背面的镜像字，还离脸二三十厘米，这种时候收起。
-        /// </summary>
-        bool InFront(Vector3 anchor)
-        {
-            if (cam == null)
-            {
-                return true;
-            }
-            Vector3 toCam = cam.position - anchor;
-            if (toCam.sqrMagnitude < 0.0001f)
-            {
-                return true;
-            }
-            return Vector3.Dot(canvas.transform.forward, toCam.normalized) > 0.15f;
-        }
-
-        bool IsNearestShown()
-        {
-            if (!Shown.Contains(this))
-            {
-                return false;
-            }
-
-            Vector3 eye = cam != null ? cam.position : Vector3.zero;
-            float mine = (Anchor() - eye).sqrMagnitude;
-            for (int i = 0; i < Shown.Count; i++)
-            {
-                var other = Shown[i];
-                if (other == null || other == this)
+                Vector3 dir = canvas.transform.position - cam.position;
+                if (dir.sqrMagnitude > 0.0001f)
                 {
-                    continue;
-                }
-                if ((other.Anchor() - eye).sqrMagnitude < mine)
-                {
-                    return false;
+                    // 可读面在画布局部 -Z，forward 指向背离相机的一侧
+                    canvas.transform.rotation = Quaternion.LookRotation(dir.normalized, Vector3.up);
+
+                    // 按距离等比缩放：远近看到的视角尺寸基本一致
+                    float dist = dir.magnitude;
+                    float scale = Mathf.Clamp(dist / Mathf.Max(0.1f, refDistance), minScale, maxScale);
+                    canvas.transform.localScale = Vector3.one * (UiToMeter * scale);
+
+                    // 贴到卡片近前就淡出，让位给器物本身
+                    nearFade = Mathf.InverseLerp(nearFadeStart, nearFadeEnd, dist);
                 }
             }
-            return true;
+
+            if (!Mathf.Approximately(alpha, targetAlpha))
+            {
+                alpha = Mathf.MoveTowards(alpha, targetAlpha, Time.deltaTime / Mathf.Max(0.02f, fadeSeconds));
+            }
+
+            ApplyAlpha();
         }
 
         void ApplyAlpha()
         {
+            float a = alpha * nearFade;
             if (group != null)
             {
-                group.alpha = alpha;
+                group.alpha = a;
             }
             if (canvas != null)
             {
-                canvas.enabled = alpha > 0.005f;
+                canvas.enabled = a > 0.005f;
             }
         }
     }

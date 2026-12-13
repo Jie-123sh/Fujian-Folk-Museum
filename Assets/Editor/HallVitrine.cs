@@ -220,7 +220,6 @@ namespace ShanhaiBamin.EditorTools
             soTag.FindProperty("localAnchor").vector3Value = new Vector3(0f, 1.95f, 0f);
             soTag.ApplyModifiedPropertiesWithoutUndo();
             var soCard = new SerializedObject(card);
-            soCard.FindProperty("offset").vector3Value = new Vector3(0f, 1.55f, 0.95f);
             soCard.ApplyModifiedPropertiesWithoutUndo();
 
             var near = cardGo.AddComponent<ProximityTrigger>();

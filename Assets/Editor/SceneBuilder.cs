@@ -1320,7 +1320,6 @@ namespace ShanhaiBamin.EditorTools
                 if (panel != null)
                 {
                     var soP = new SerializedObject(panel);
-                    soP.FindProperty("offset").vector3Value = new Vector3(0f, 1.55f, 0.95f);
                     soP.ApplyModifiedPropertiesWithoutUndo();
                 }
             }
