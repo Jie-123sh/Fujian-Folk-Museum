@@ -356,9 +356,23 @@ namespace ShanhaiBamin.EditorTools
                 }
             }
 
+            // 两套 rig 必须由 PlayerRigSwitcher 二选一：同时启用会出现两个 MainCamera
+            // 抢 Camera.main、两个 AudioListener 叠加，而且相机来源不确定。
+            bool rigWired = false;
+            var switcher = Object.FindObjectOfType<ShanhaiBamin.Player.PlayerRigSwitcher>(true);
+            if (switcher != null)
+            {
+                var soSwitcher = new SerializedObject(switcher);
+                var soDesktop = soSwitcher.FindProperty("desktopRig");
+                var soXr = soSwitcher.FindProperty("xrRig");
+                rigWired = soDesktop != null && soXr != null
+                           && soDesktop.objectReferenceValue != null
+                           && soXr.objectReferenceValue != null;
+            }
+
             sb.AppendLine($"展签 {plateOk} 块正常 / 器物带音效 {withAudio} 件 / 悬停描边 {hovered} 件 / 茶糊 {pasteOk} 个");
             sb.AppendLine($"新表面：墙 {surfWall} / 地 {surfFloor} / 顶 {surfCeil}");
-            sb.AppendLine($"XR Origin {xrOrigins} 个");
+            sb.AppendLine($"XR Origin {xrOrigins} 个 / 玩家切换器 {(rigWired ? "已接线" : "缺")}");
 
             if (surfFloor == 0 || surfCeil == 0 || surfWall == 0)
             {
@@ -369,6 +383,12 @@ namespace ShanhaiBamin.EditorTools
             {
                 // 这条不计进 bad：它不是接线错误，是整条头显链路还没开始
                 sb.AppendLine("  ⚠ 场景里没有 XR Origin，20 个接近触发器找不到玩家，走近不会弹卡片也不会响");
+            }
+            else if (!rigWired)
+            {
+                bad++;
+                sb.AppendLine("  ✗ 有 XR Origin 但没有 PlayerRigs 切换器（或缺 desktopRig / xrRig 引用），"
+                              + "桌面与头显两套相机会同时抢 MainCamera");
             }
 
             // 入馆序：馆名匾、导览图墙、开馆磬。三样少一样，门厅就没有"介绍环节"。

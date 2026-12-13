@@ -193,6 +193,10 @@ namespace ShanhaiBamin.EditorTools
             // 桌面预览用玩家（带 CharacterController，Play 后可 WASD 走动）
             BuildPlayerRig(root);
 
+            // 头显玩家：XR Origin + 摇杆移动 + 桌面/VR 二选一切换器。
+            // 生成后默认关着，进 Play 由 PlayerRigSwitcher 按设备决定开哪一套。
+            XrRigBuilder.Build(GameObject.Find("PlayerPreview"));
+
             // 检视铭牌：拿起器物时在视野右侧浮出名称与讲解
             BuildInspectLabel(root);
 
