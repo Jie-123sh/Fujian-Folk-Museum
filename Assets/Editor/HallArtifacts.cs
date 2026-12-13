@@ -301,10 +301,10 @@ namespace ShanhaiBamin.EditorTools
             var info = MakeInfo("Z1_06_Tulou", "土楼剖面模型", "清代形制", "闽西客家",
                 "圆楼三四层，一圈夯土墙里几十间房，中央祖堂祭祖议事——你脚下的这座圆厅，就是照它做的。",
                 "生土·杉木·青瓦", "夯土版筑，三四层环楼");
-            // 12/13 实机反馈：卡片悬在圆心上方 2.5 m，被瓦顶圆盘挡住半张。
-            // 压到夯土环墙外侧朝南（观众进厅方向）、1.6 m 视线高度，
-            // 绕楼走到南面抬头即读；z=-1.55 在环墙半径 1.35 之外，不会被墙体穿模。
-            WireExhibit(root, info, 3.4f, 1.6f, -1.55f);
+            // 12/13 实机反馈：土楼可以绕着走，单张卡片走到背面就没了。
+            // 改环绕陈列：环墙外 4 张卡片（半径 2.05，避开正东剖面缺口），
+            // 1.45 m 视线高度，走到哪一面哪一面亮。
+            WireExhibit(root, info, 3.4f, 1.45f, -1.55f, 4, 2.05f);
         }
 
         static Transform MakeArtifact(Transform plinthRoot, int index, string name)
@@ -380,8 +380,45 @@ namespace ShanhaiBamin.EditorTools
         /// 负 z 偏移跟着转向走，二十个台子自然都朝着中间通道。
         /// </summary>
         static void WireExhibit(Transform root, InspectableInfo info, float radius,
-            float panelY = 0.72f, float panelZ = -0.85f)
+            float panelY = 0.72f, float panelZ = -0.85f, int surround = 0, float surroundR = 2.05f)
         {
+            // 环绕陈列：土楼这类能绕着走一圈的大件，四面各挂一张卡片。
+            // 每张卡片自带一个小半径触发器——走到哪一面，只有那一面亮，
+            // 不会出现四张叠在一起的情况。共用同一份 info，改文字只改一处。
+            if (surround > 0)
+            {
+                for (int i = 0; i < surround; i++)
+                {
+                    // 从 45° 起排：土楼剖面缺口朝正东（0°），卡片别挡在缺口上
+                    float a = Mathf.PI * 2f * i / surround + Mathf.PI / surround;
+
+                    var go = new GameObject($"InfoPanel_{i}");
+                    go.transform.SetParent(root, false);
+                    go.transform.localPosition = new Vector3(Mathf.Cos(a) * surroundR, panelY, Mathf.Sin(a) * surroundR);
+
+                    var card = go.AddComponent<InfoPanel>();
+                    var soCard = new SerializedObject(card);
+                    soCard.FindProperty("sizeMeters").vector2Value = new Vector2(0.85f, 0.56f);
+                    soCard.FindProperty("offset").vector3Value = Vector3.zero;
+                    soCard.FindProperty("titleFontSize").intValue = 44;
+                    soCard.FindProperty("bodyFontSize").intValue = 26;
+                    soCard.ApplyModifiedPropertiesWithoutUndo();
+
+                    var near = go.AddComponent<ProximityTrigger>();
+                    var soNear = new SerializedObject(near);
+                    soNear.FindProperty("radius").floatValue = 1.7f;
+                    soNear.ApplyModifiedPropertiesWithoutUndo();
+
+                    var point = go.AddComponent<ExhibitPoint>();
+                    var soPoint = new SerializedObject(point);
+                    soPoint.FindProperty("info").objectReferenceValue = info;
+                    soPoint.FindProperty("panel").objectReferenceValue = card;
+                    soPoint.ApplyModifiedPropertiesWithoutUndo();
+                }
+
+                return; // 环绕件不挂铭牌、不再生成单张卡片
+            }
+
             var trigger = root.gameObject.AddComponent<ProximityTrigger>();
             var soTrigger = new SerializedObject(trigger);
             soTrigger.FindProperty("radius").floatValue = radius;

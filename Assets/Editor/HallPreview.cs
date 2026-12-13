@@ -52,6 +52,8 @@ namespace ShanhaiBamin.EditorTools
             new Shot { name = "z1_indigo_shirt", eye = new Vector3(-2.3f, 1.6f, 16.0f), look = new Vector3(-3.37f, 1.5f, 17.83f), zone = 1 },
             // 土楼剖面特写：站在东南 45°，正对剖开的缺口
             new Shot { name = "z1_tulou", eye = new Vector3(2.7f, 1.55f, 12.6f), look = new Vector3(0.2f, 1.05f, 15f), zone = 1 },
+            // 土楼西北侧：验环绕卡片在背面也亮（原来走到背后就没了）
+            new Shot { name = "z1_tulou_back", eye = new Vector3(-2.4f, 1.5f, 17.3f), look = new Vector3(-0.2f, 1.15f, 15f), zone = 1 },
 
             // 茶厅拉成 9×18 长条，站在南端往北纵深看
             new Shot { name = "hall_z2_tea", eye = new Vector3(0f, 1.7f, 26.2f), look = new Vector3(0f, 1.5f, 39f), zone = 2 },

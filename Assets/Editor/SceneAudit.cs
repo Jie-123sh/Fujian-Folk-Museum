@@ -77,9 +77,10 @@ namespace ShanhaiBamin.EditorTools
                     heroes++;
                     var heroProblems = new List<string>();
                     if (go.GetComponent<Collider>() == null) heroProblems.Add("缺 Collider");
-                    if (go.GetComponent<ProximityTrigger>() == null) heroProblems.Add("缺 ProximityTrigger");
-                    if (go.GetComponent<ExhibitPoint>() == null) heroProblems.Add("缺 ExhibitPoint");
-                    if (go.GetComponent<InfoPanel>() == null) heroProblems.Add("缺 InfoPanel");
+                    // 环绕件（土楼）把触发器与卡片挂在子物体上，按整棵子树找
+                    if (go.GetComponentInChildren<ProximityTrigger>(true) == null) heroProblems.Add("缺 ProximityTrigger");
+                    if (go.GetComponentInChildren<ExhibitPoint>(true) == null) heroProblems.Add("缺 ExhibitPoint");
+                    if (go.GetComponentInChildren<InfoPanel>(true) == null) heroProblems.Add("缺 InfoPanel");
                     if (go.GetComponent<XRGrabInteractable>() != null) heroProblems.Add("大件不该可抓取");
                     if (Find<Rigidbody>(go) != null) heroProblems.Add("大件不该有 Rigidbody");
 

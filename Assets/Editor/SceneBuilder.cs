@@ -45,6 +45,7 @@ namespace ShanhaiBamin.EditorTools
             public bool openNorth;   // 北墙整面不做（海厅）
             public bool round;       // 整厅圆形（山厅，土楼意象）
             public bool skywell;     // 中央开天井（厝厅）
+            public float cornerCut;  // 四角切斜墙的直角边长（0 = 不切）
         }
 
         // 坐标：以门厅入口地面中心为原点，+Z 为前进方向。
@@ -57,8 +58,8 @@ namespace ShanhaiBamin.EditorTools
             new RoomDef { index = 0, label = "门厅", centerZ = 0f,  width = 12f, depth = 10f, height = 4.5f, southDoor = false, northDoor = true },
             new RoomDef { index = 1, label = "山厅", centerZ = 15f, width = 12f, depth = 12f, height = 6.5f, southDoor = true,  northDoor = true, round = true },
             new RoomDef { index = 2, label = "茶厅", centerZ = 34f, width = 9f,  depth = 18f, height = 5.5f, southDoor = true,  northDoor = true },
-            new RoomDef { index = 3, label = "厝厅", centerZ = 53f, width = 16f, depth = 12f, height = 6.5f, southDoor = true,  northDoor = true, skywell = true },
-            new RoomDef { index = 4, label = "海厅", centerZ = 71f, width = 20f, depth = 16f, height = 7.5f, southDoor = true,  northDoor = false, openNorth = true },
+            new RoomDef { index = 3, label = "厝厅", centerZ = 53f, width = 16f, depth = 12f, height = 6.5f, southDoor = true,  northDoor = true, skywell = true, cornerCut = 2.6f },
+            new RoomDef { index = 4, label = "海厅", centerZ = 71f, width = 20f, depth = 16f, height = 7.5f, southDoor = true,  northDoor = false, openNorth = true, cornerCut = 4.2f },
         };
 
         // 走廊：起点 z、终点 z（两端都贴着厅墙）
@@ -361,9 +362,13 @@ namespace ShanhaiBamin.EditorTools
                     Cube("Wall_North", new Vector3(0f, r.height * 0.5f, northZ), new Vector3(r.width + WallThickness, r.height, WallThickness), matWall, roomRoot);
                 }
 
-                if (r.skywell)
+                if (r.cornerCut > 0f)
                 {
                     BuildCornerCuts(roomRoot, r);
+                }
+
+                if (r.skywell)
+                {
                     BuildSkywell(roomRoot, r);
                 }
             }
@@ -577,7 +582,7 @@ namespace ShanhaiBamin.EditorTools
 
             float halfW = r.width * 0.5f;
             float halfD = r.depth * 0.5f;
-            float cut = 2.6f;                      // 切角直角边长
+            float cut = r.cornerCut;               // 切角直角边长（厝厅 2.6，海厅 4.2）
             float chord = cut * Mathf.Sqrt(2f) + 0.1f; // 斜墙长度，多 4% 防拼缝
 
             // 四个角：(+x,+z) (+x,-z) (-x,+z) (-x,-z)
@@ -783,14 +788,15 @@ namespace ShanhaiBamin.EditorTools
             // 碰撞体——玩家从敞开处走出去会掉穿海面落进虚空，再也回不来。
             // 北缘立一道 0.1 m 高的石缘线（不是矮墙——0.44 m 会切掉海平线一大截）：
             // 只交代"地板到此为止"，视线基本不受影响；真正的拦截交给隐形挡墙。
+            // 海厅改八角形后北口只剩 11.6 m（20 − 2×4.2），石缘线跟着收
             Cube("SeaEdgeCurb", new Vector3(0f, 0.05f, 78.9f),
-                new Vector3(20.6f, 0.1f, 0.35f), matFloor, seaRoot);
+                new Vector3(11.8f, 0.1f, 0.35f), matFloor, seaRoot);
 
             var blocker = new GameObject("SeaEdgeBlocker");
             blocker.transform.SetParent(seaRoot, false);
             blocker.transform.position = new Vector3(0f, 3f, 79.1f);
             var blockerBox = blocker.AddComponent<BoxCollider>();
-            blockerBox.size = new Vector3(21f, 6f, 0.4f);
+            blockerBox.size = new Vector3(12.2f, 6f, 0.4f);
         }
 
         // ---------- 展位 ----------
@@ -897,6 +903,12 @@ namespace ShanhaiBamin.EditorTools
                 // 原来所有铭牌都朝正南，站在厅中间走的时候，东西两侧与圆厅北半
                 // 的牌子全是背对观众——只能看到一块空黑板。
                 // 朝厅心等于"朝中间那条路"，四角台是斜向内，茶厅两列是正对通道。
+                // 长厅（茶厅 9×18）不能按“朝厅心”转：厅心在九米外的正前方，
+                // 每座台子都被转成朝长廊轴线，铭牌侧对通道——从南门走进来只看到牌的边。
+                // 长厅改成“朝中间通道、同时朝南门（进厅方向）各偏 45°”：
+                // 进门一路都是正面，站到台边侧头也读得到。
+                bool longHall = r.depth > r.width * 1.4f;
+
                 foreach (var p in roomPlinths)
                 {
                     if (p == null)
@@ -904,13 +916,24 @@ namespace ShanhaiBamin.EditorTools
                         continue;
                     }
 
-                    var d = new Vector3(p.position.x, 0f, p.position.z - r.centerZ);
-                    if (d.sqrMagnitude < 0.01f)
+                    Vector3 face;
+                    if (longHall)
                     {
-                        continue;
+                        float lateral = -Mathf.Sign(p.position.x);           // 指向中间通道
+                        face = new Vector3(lateral * 0.7071f, 0f, -0.7071f); // -Z 为南（门口）
                     }
-                    // LookRotation 让 +Z 背向厅心，-Z 正对厅心
-                    p.rotation = Quaternion.LookRotation(d.normalized, Vector3.up);
+                    else
+                    {
+                        var d = new Vector3(p.position.x, 0f, p.position.z - r.centerZ);
+                        if (d.sqrMagnitude < 0.01f)
+                        {
+                            continue;
+                        }
+                        face = -d.normalized;   // 铭牌法线指向厅心
+                    }
+
+                    // 铭牌长在局部 -Z 面上：把 +Z 转到 -face，-Z 就正对 face
+                    p.rotation = Quaternion.LookRotation(-face, Vector3.up);
                 }
             }
 
