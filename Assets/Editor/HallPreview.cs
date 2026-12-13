@@ -109,6 +109,25 @@ namespace ShanhaiBamin.EditorTools
             new Shot { name = "corr_art2", eye = new Vector3(-0.9f, 1.62f, 46.6f), look = new Vector3(1.35f, 1.55f, 44.4f), zone = 3 },
             // 东廊南北墙：海丝航线图与侨批（U 形横梁那 12 m）
             new Shot { name = "corr_east", eye = new Vector3(11.2f, 1.62f, 51.7f), look = new Vector3(14.0f, 1.55f, 54.3f), zone = 3 },
+
+            // ---- 12/13 深夜反馈的九个点，各补一个机位，改完直接比对 ----
+            // 山厅单元牌（12/14 合并后山厅只剩这一块，立在门洞右垛）：
+            // 站在厅内西北侧回望，看它是不是正对进门的人、合并后的长导言有没有溢出
+            new Shot { name = "z1_chapter", eye = new Vector3(1.10f, 1.55f, 11.10f), look = new Vector3(2.60f, 1.50f, 10.90f), zone = 1 },
+            // 土楼环墙近看：段数加密后斜缝还在不在
+            new Shot { name = "z1_tulou_wall", eye = new Vector3(0.35f, 1.50f, 12.90f), look = new Vector3(0.35f, 1.15f, 13.90f), zone = 1 },
+            // 茶厅单元牌往西挪 0.43 之后，站在厅内往南门口看
+            new Shot { name = "z2_chapter", eye = new Vector3(0.95f, 1.55f, 28.40f), look = new Vector3(1.72f, 1.50f, 25.95f), zone = 2 },
+            // 海厅单元牌改朝西门：站在西门内看它是不是正面
+            new Shot { name = "z4_chapter", eye = new Vector3(20.60f, 1.55f, 52.70f), look = new Vector3(20.95f, 1.50f, 50.90f), zone = 4 },
+            // 福船说明牌：从西门进来的方向看
+            new Shot { name = "z4_fuchuan_sign", eye = new Vector3(21.30f, 1.55f, 54.20f), look = new Vector3(23.20f, 1.55f, 56.60f), zone = 4 },
+            // 厝厅北墙那幅壁画换成贴图后，看是不是整幅画
+            new Shot { name = "z3_mural", eye = new Vector3(0f, 1.72f, 52.20f), look = new Vector3(0f, 3.90f, 58.60f), zone = 3 },
+            // 文创店重排后：货架、柜台、长凳三件在不在各自该在的位置
+            new Shot { name = "z5_shop2", eye = new Vector3(29.50f, 1.60f, 29.80f), look = new Vector3(36.00f, 1.30f, 33.60f), zone = 5 },
+            // 侨批相框从墙板上挪出来之后，和结语墙还连不连在一起
+            new Shot { name = "z5_qiaopi", eye = new Vector3(24.80f, 1.60f, 30.10f), look = new Vector3(23.20f, 1.62f, 30.10f), zone = 5 },
         };
 
         [MenuItem("Shanhai Bamin/5. 巡场截图", false, 50)]

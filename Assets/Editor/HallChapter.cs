@@ -41,9 +41,15 @@ namespace ShanhaiBamin.EditorTools
         {
             EnsureMaterials();
 
-            Build(museumRoot, "Z1", "壹", "山中的家", "闽西客家 · 土楼",
-                "夯土墙、竹木骨，一座圆楼住下整个宗族。门朝一个方向开，天井在正中——" +
-                "山里人把防御、聚居和祭祖，砌进了同一圈墙里。圆楼一圈都是房，间间朝里，站在天井抬头，看见的是整族人的屋顶。",
+            // 12/14 凌晨：山厅原来立两块牌——门口这块「壹 山中的家」，加圆厅西侧
+            // 一块「壹 土楼」。两块都标「壹」，讲的又是同一座圆楼，观众进厅读完门口
+            // 那块，走到模型跟前又被同一件事讲一遍，反而不知道哪块才是这一厅的说明。
+            // 合并成一块：留在门口，把土楼那块独有的夯土版筑、墙厚、守御写进导言，
+            // 西侧那块撤掉（模型本身另有四张环绕卡片）。
+            Build(museumRoot, "Z1", "壹", "山中的家", "闽西客家 · 土楼 · 夯土版筑",
+                "夯土墙、竹木骨，一座圆楼住下整个宗族。墙厚近一米，门只开一处，遇匪能守；" +
+                "落雨四水归堂，天井把光、雨、风收进楼心。一圈都是房，间间朝里，三四层叠上去——" +
+                "客家人迁到闽西，先筑楼再修谱，人、粮、谱都在同一圈墙里。",
                 "土楼剖面 · 夯杵 · 蓝衫 · 族谱",
                 new Vector3(2.60f, 0f, 10.90f));
 
@@ -51,7 +57,9 @@ namespace ShanhaiBamin.EditorTools
                 "山这头采青、焙火，海那头装船外销。一泡茶从茶山走到码头，中间是炒、揉、焙、拣四道手，" +
                 "和一套只属于闽南的吃茶规矩。工夫茶三只杯摆成品字，冲的人不喝，喝的人不冲。",
                 "焙笼 · 茶盏 · 茶则 · 茶担",
-                new Vector3(2.15f, 0f, 25.95f), 0f, new Vector3(-0.915f, 0f, -0.404f));
+                // 12/13 深夜：牌原先贴在门垛正前 (x=2.15)，观众从走廊过来时
+                // 牌面压住门洞右沿，进门要先偏一下头。往西挪 0.43，退到门垛侧面。
+                new Vector3(1.72f, 0f, 25.95f), 0f, new Vector3(-0.915f, 0f, -0.404f));
 
             Build(museumRoot, "Z3", "叁", "天井里的日子", "红砖古厝 · 聚族而居",
                 "燕尾脊翘起来，红砖墙围起来，天井把光、雨和风收进屋里。一厝之内，正厅待客、" +
@@ -63,8 +71,25 @@ namespace ShanhaiBamin.EditorTools
                 "船造得比浪高，舱隔得比命密。从月港解缆，一船瓷器、茶叶和一封侨批，" +
                 "把闽南人的生计铺到了南洋。海不是边界，是路。船回来时，带的是银元和一句平安。",
                 "福船 · 送王船 · 妈祖 · 侨批",
-                // U 形平面：海厅入口从南门换成西门，牌跟着贴到西门内侧南墙边
-                new Vector3(21.4f, 0f, 50.2f), 90f);
+                // U 形平面：海厅入口从南门换成西门，牌跟着贴到西门内侧南墙边。
+                // 12/13 深夜：原来朝北（yaw 90），站在走廊里看到的是牌子的背面；
+                // 改成正对西门——法线朝西偏北，进门第一眼就是正面。
+                new Vector3(20.95f, 0f, 50.9f), 0f, new Vector3(-0.90f, 0f, 0.44f));
+        }
+
+        /// <summary>别的模块要立一块同款说明牌时走这里（土楼、福船各一块）。</summary>
+        public static void BuildStandingBoard(Transform root, string id, string numeral, string title,
+            string subtitle, string lead, string inventory, Vector3 pos,
+            float yaw = 0f, Vector3? faceNormal = null)
+        {
+            // 材质必须在这里再建一次：本方法会被 HallArtifacts 先调，
+            // 那时 BuildAll 还没跑，matBoard 仍是 null，牌面会掉成默认白材质，
+            // 浅色字压在白色板上等于没字。
+            if (matBoard == null || matPost == null)
+            {
+                EnsureMaterials();
+            }
+            Build(root, id, numeral, title, subtitle, lead, inventory, pos, yaw, faceNormal);
         }
 
         static void Build(Transform root, string id, string numeral, string title, string subtitle,

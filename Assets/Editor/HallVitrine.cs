@@ -245,19 +245,46 @@ namespace ShanhaiBamin.EditorTools
             // 墙内皮在 root 局部 x = +halfD（0.225），壁板厚 0.04 往厅内凸 4.5 cm
             float x = Z3VitrineDepth * 0.5f - 0.0225f;
 
-            var shader = Shader.Find("ShanhaiBamin/ArtPlate");
+            // 12/13 深夜：原来用 ArtPlate 的 pattern 7 程序化画山海，贴在
+            // 6.6×3.0 的墙上落成几条横向渐变带，远看像一块褪色的遮阳布。
+            // 换成一张整幅长卷（1536×698，正好 2.2:1）：闽南红砖厝连片、
+            // 燕尾脊起伏、远山与海雾。贴图在 Art/Textures/Generated/Mural_Z3.png，
+            // 由 ImageGen 生成；找不到就退回原来的程序化版本。
+            const string texPath = "Assets/_Project/Art/Textures/Generated/Mural_Z3.png";
+            var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(texPath);
+            if (tex != null)
+            {
+                AssetDatabase.ImportAsset(texPath);
+                tex = AssetDatabase.LoadAssetAtPath<Texture2D>(texPath);
+            }
+
+            Shader shader = tex != null ? Shader.Find("Standard") : Shader.Find("ShanhaiBamin/ArtPlate");
             if (shader == null)
             {
-                Debug.LogError("[HallVitrine] 找不到 ArtPlate shader，背景壁未生成");
+                Debug.LogError("[HallVitrine] 壁画的着色器都找不到，背景壁未生成");
                 return;
             }
 
             var mat = new Material(shader) { name = "M_Mural_Z3" };
-            mat.SetFloat("_Pattern", 7f);
-            mat.SetFloat("_Glossiness", 0.04f);
+            if (tex != null)
+            {
+                mat.SetTexture("_MainTex", tex);
+                mat.SetFloat("_Glossiness", 0.02f);
+                mat.SetFloat("_Metallic", 0f);
+                // 缩放不要写 -1：UV 乘成负值后越界采样会被 clamp 到左边一列，
+                // 6.6 m 的墙就只剩一条竖带。风景画左右不翻也看不出来。
+                mat.mainTextureScale = Vector2.one;
+                mat.mainTextureOffset = Vector2.zero;
+            }
+            else
+            {
+                mat.SetFloat("_Pattern", 7f);
+                mat.SetFloat("_Glossiness", 0.04f);
+            }
             const string path = "Assets/_Project/Materials/M_Mural_Z3.mat";
             AssetDatabase.DeleteAsset(path);
             AssetDatabase.CreateAsset(mat, path);
+            Debug.Log($"[HallVitrine] 壁画材质：{(tex != null ? "贴图 Mural_Z3.png" : "程序化 pattern 7")}");
 
             var wood = LoadOrCreate("M_MuralFrame", Palette.Hex("#4A3826"));
 

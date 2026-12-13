@@ -253,8 +253,11 @@ namespace ShanhaiBamin.EditorTools
 
             // 夯土环墙：20 段拼 270°，缺口朝正东（0°），从那里能看进楼内
             const float ringR = 1.35f;
-            const int segments = 20;
-            float segLen = 2f * ringR * Mathf.Sin((270f / (segments - 1f)) * 0.5f * Mathf.Deg2Rad) * 1.06f;
+            // 12/13 深夜实拍：20 段时每段弦长 0.65 m，段与段之间的夹角在
+            // 内表面留下一条条斜向暗缝，凑近看像贴图被撕成条。加到 48 段，
+            // 弦长降到 0.27 m，缝隙细到看不出，环墙读起来才是一整面夯土。
+            const int segments = 48;
+            float segLen = 2f * ringR * Mathf.Sin((270f / (segments - 1f)) * 0.5f * Mathf.Deg2Rad) * 1.10f;
 
             for (int i = 0; i < segments; i++)
             {
@@ -263,7 +266,7 @@ namespace ShanhaiBamin.EditorTools
 
                 var seg = Part(root, $"Wall_{i:00}", PrimitiveType.Cube,
                     new Vector3(ringR * Mathf.Cos(a), 0.95f, ringR * Mathf.Sin(a)),
-                    new Vector3(segLen, 1.7f, 0.06f), matEarth, Vector3.zero);
+                    new Vector3(segLen, 1.7f, 0.08f), matEarth, Vector3.zero);
                 seg.transform.localRotation = Quaternion.LookRotation(new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)));
             }
 
@@ -307,6 +310,10 @@ namespace ShanhaiBamin.EditorTools
             // 改环绕陈列：环墙外 4 张卡片（半径 2.05，避开正东剖面缺口），
             // 1.45 m 视线高度，走到哪一面哪一面亮。
             WireExhibit(root, info, 3.4f, 1.45f, -1.55f, 4, 2.05f);
+
+            // 12/14 凌晨：这里原有一块「壹 土楼」立牌（Z1T），与门口 HallChapter 的
+            // 单元牌「壹 山中的家」重复讲同一座圆楼，已合并进那一块（见 HallChapter.BuildAll）。
+            // 土楼本身靠四张环绕卡片讲，不再单独立牌。
         }
 
         static Transform MakeArtifact(Transform plinthRoot, int index, string name)

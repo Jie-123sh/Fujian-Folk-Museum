@@ -28,7 +28,11 @@ namespace ShanhaiBamin.UI
         [Tooltip("z 是卡片从展台中心朝观众一侧探出的距离（米）。方向每帧按「观众站在哪一侧」算，"
                  + "不取展台自身朝向——各厅展台 yaw 不同，按局部 -Z 推有几个台会推到背面。"
                  + "y 是卡片中心的世界绝对高度，不乘展台缩放。")]
-        [SerializeField] Vector3 offset = new Vector3(0f, 1.45f, 0.70f);
+        // 12/13 深夜实测：0.70 时卡片正好落在玻璃罩前沿外侧 10 cm，
+        // 1.5 m 宽的卡面比 0.92 的罩子宽，左右两侧仍然压在玻璃与台体上，
+        // 燕尾脊、天井石、送王船三处读字都被柜框切。抬到 0.95，
+        // 卡片离开罩面约 35 cm，卡与柜之间留出空气，字不再被切。
+        [SerializeField] Vector3 offset = new Vector3(0f, 1.45f, 0.95f);
 
         [Tooltip("参考观看距离。站在这个距离上卡片保持基准大小，退远按比例缩小。")]
         [SerializeField] float refDistance = 1.20f;
