@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 851a4177c2324fb43a47d31f68c8240d, type: 3}
+  m_Name: Z3_16_Vitrine
+  m_EditorClassIdentifier: 
+  displayName: "\u6CBF\u5899\u901A\u67DC\xB7\u95FD\u5357\u65E5\u7528\u5668"
+  period: "\u6E05\u2014\u6C11\u56FD"
+  region: "\u95FD\u5357"
+  description: "\u67DC\u91CC\u516B\u4EF6\u90FD\u662F\u95FD\u5357\u4EBA\u5BB6\u7684\u65E5\u5E38\u5668\u7528\uFF1A\u9752\u82B1\u76D8\u3001\u5986\u5941\u3001\u9521\u7F50\u3001\u7CBF\u5370\u3001\u7AF9\u7BEE\u3001\u7D2B\u7802\u58F6\u3001\u767D\u74F7\u676F\u3001\u94DC\u9501\u3002\u6CBF\u5899\u4E00\u957F\u6761\u644A\u5F00\u770B\uFF0C\u6BD4\u4E00\u4EF6\u4E00\u4E2A\u53F0\u5B50\u66F4\u63A5\u8FD1\u5B83\u4EEC\u539F\u672C\u5728\u7076\u95F4\u3001\u5385\u5802\u91CC\u7684\u6446\u6CD5\u3002"
+  material: "\u74F7\xB7\u6F06\xB7\u9521\xB7\u7AF9\xB7\u9676\xB7\u94DC"
+  craft: "\u6CBF\u5899\u901A\u67DC\uFF0C\u67DC\u5185\u767D\u6258\u677F\u9010\u4EF6\u886C\u5E95"
+  isReplica: 0

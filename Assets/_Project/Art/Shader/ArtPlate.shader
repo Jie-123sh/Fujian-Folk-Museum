@@ -225,6 +225,73 @@ Shader "ShanhaiBamin/ArtPlate"
             return c;
         }
 
+        // 彩绘墙：整面墙的白灰底、三层远山、云气、红砖边框、朱印。
+        // 用在沿墙通柜背后的背景壁——博物馆里柜后挂一整幅画，
+        // 柜里摆小件、画上讲来历，观众先看画再看物。
+        // 画幅横向 2.2:1，UV 直接铺会被拉平，所以 x 方向频率乘 2.2 补偿。
+        fixed3 Mural(float2 uv)
+        {
+            float k = 2.2;
+            float2 u = float2(uv.x * k, uv.y);
+
+            fixed3 chalk = fixed3(0.87, 0.85, 0.79) * (0.93 + fbm(uv * 6.0) * 0.11);
+            fixed3 skyGlow = fixed3(0.93, 0.90, 0.82);
+            fixed3 farM = fixed3(0.58, 0.66, 0.63);
+            fixed3 ochre = fixed3(0.55, 0.44, 0.34);
+            fixed3 nearM = fixed3(0.20, 0.31, 0.29);
+            fixed3 brick = fixed3(0.60, 0.23, 0.17);
+            fixed3 gold = fixed3(0.80, 0.63, 0.30);
+            fixed3 seal = fixed3(0.68, 0.15, 0.12);
+            fixed3 ink = fixed3(0.26, 0.28, 0.25);
+
+            // 天：往上越来越亮，像纸本上刷过一层淡赭
+            fixed3 c = lerp(chalk, skyGlow, smoothstep(0.55, 1.0, uv.y));
+
+            // 三层山：远山青、中山赭、近山墨绿
+            float h1 = 0.72 + (fbm(u * 3.1) - 0.5) * 0.20;
+            float h2 = 0.55 + (fbm(u * 4.4 + 5.0) - 0.5) * 0.17;
+            float h3 = 0.38 + (fbm(u * 6.2 + 11.0) - 0.5) * 0.14;
+
+            c = lerp(c, farM, step(uv.y, h1) * 0.62);
+            c = lerp(c, ochre, step(uv.y, h2) * 0.55);
+            c = lerp(c, nearM, step(uv.y, h3) * 0.80);
+
+            // 山脊线：山体上缘压一道墨，起伏才读得出来
+            float r1 = 1.0 - smoothstep(0.002, 0.009, abs(uv.y - h1));
+            float r2 = 1.0 - smoothstep(0.002, 0.009, abs(uv.y - h2));
+            float r3 = 1.0 - smoothstep(0.002, 0.009, abs(uv.y - h3));
+            c = lerp(c, ink, saturate(r1 * 0.45 + r2 * 0.55 + r3 * 0.65));
+
+            // 山脚雾：近山底部往上淡出一层白，把山和水面分开
+            c = lerp(c, chalk, smoothstep(0.16, 0.04, uv.y) * 0.55);
+
+            // 水面：两条极淡的横纹
+            for (int i = 0; i < 2; i++)
+            {
+                float wy = 0.075 + i * 0.035;
+                float water = 1.0 - smoothstep(0.001, 0.004, abs(uv.y - wy - 0.004 * sin(uv.x * 40.0)));
+                c = lerp(c, chalk * 1.02, water * 0.30);
+            }
+
+            // 云气：两条横向长毫，断成几节
+            float cl1 = 1.0 - smoothstep(0.005, 0.016, abs(uv.y - (0.86 + 0.020 * sin(uv.x * 6.0))));
+            float cl2 = 1.0 - smoothstep(0.004, 0.013, abs(uv.y - (0.70 + 0.016 * sin(uv.x * 10.0 + 2.0))));
+            float cloud = saturate(cl1 * step(0.06, uv.x) * step(uv.x, 0.88)
+                                 + cl2 * step(0.16, uv.x) * step(uv.x, 0.72));
+            c = lerp(c, chalk * 1.08, cloud * 0.80);
+
+            // 边框：外圈红砖，内侧一道金线
+            float edge = min(min(uv.x, 1.0 - uv.x), min(uv.y, 1.0 - uv.y));
+            c = lerp(c, brick, step(edge, 0.018));
+            c = lerp(c, gold, step(edge, 0.024) * step(0.021, edge));
+
+            // 右下朱印
+            float sd = max(abs(uv.x - 0.948), abs(uv.y - 0.062));
+            c = lerp(c, seal, step(sd, 0.018) * 0.85);
+
+            return c;
+        }
+
         void surf(Input IN, inout SurfaceOutputStandard o)
         {
             float2 uv = IN.uv_MainTex;
@@ -236,6 +303,7 @@ Shader "ShanhaiBamin/ArtPlate"
             else if (_Pattern < 3.5) c = Document(uv);
             else if (_Pattern < 4.5) c = RouteMap(uv);
             else if (_Pattern < 5.5) c = GenealogyTree(uv);
+            else if (_Pattern < 7.5) c = Mural(uv);
             else
             {
                 // 调试图案 6：把 UV 网格和取值范围直接画出来

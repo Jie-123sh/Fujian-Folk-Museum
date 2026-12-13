@@ -64,6 +64,10 @@ namespace ShanhaiBamin.EditorTools
             new Shot { name = "hall_z3_house", eye = new Vector3(4.6f, 1.7f, 50.2f), look = new Vector3(-1.5f, 1.9f, 55.5f), zone = 3 },
             // 厝厅天井仰拍：光从 4×4 洞口直灌下来
             new Shot { name = "z3_skywell", eye = new Vector3(2.2f, 1.6f, 50.6f), look = new Vector3(0f, 5.6f, 53f), zone = 3 },
+            // 厝厅东墙通柜：斜看整面展墙（柜 + 背景彩绘）
+            new Shot { name = "z3_vitrine", eye = new Vector3(3.4f, 1.62f, 49.3f), look = new Vector3(7.7f, 1.9f, 53.4f), zone = 3 },
+            // 柜内陈列近景：验托板、器物、纸签和玻璃有没有穿模
+            new Shot { name = "z3_vitrine_items", eye = new Vector3(6.55f, 1.38f, 52.15f), look = new Vector3(7.74f, 1.10f, 53.4f), zone = 3 },
             // 海厅北移到 z 63..79：福船大件在北段船台上，船头朝海
             new Shot { name = "hall_z4_sea", eye = new Vector3(0f, 1.7f, 64.4f), look = new Vector3(0f, 1.6f, 76f), zone = 4 },
             // 福船大件近景：从西南舷侧、略高处看整船，避开船台的正面大平面

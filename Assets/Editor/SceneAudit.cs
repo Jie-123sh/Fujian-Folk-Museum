@@ -451,6 +451,38 @@ namespace ShanhaiBamin.EditorTools
                 sb.AppendLine("  ✗ 海厅北缘隐形挡墙 SeaEdgeBlocker 缺失、没有 BoxCollider 或不该带渲染器");
             }
 
+            // 厝厅东墙通柜：柜体 + 五片玻璃 + 六块托板 + 柜后背景壁。
+            // 少一样说明构建中断，展厅东墙会退回成一面空墙。
+            GameObject vitrine = null;
+            foreach (var go in all)
+            {
+                if (go.name == "VitrineWall_Z3")
+                {
+                    vitrine = go;
+                    break;
+                }
+            }
+            if (vitrine == null)
+            {
+                bad++;
+                sb.AppendLine("  ✗ 厝厅东墙通柜 VitrineWall_Z3 不存在");
+            }
+            else
+            {
+                int glass = 0, pads = 0, mural = 0;
+                foreach (var t in vitrine.GetComponentsInChildren<Transform>(true))
+                {
+                    if (t.name.StartsWith("Glass_")) glass++;
+                    else if (t.name.StartsWith("Pad_")) pads++;
+                    else if (t.name == "Mural_Panel") mural++;
+                }
+                if (glass < 5 || pads < 8 || mural < 1)
+                {
+                    bad++;
+                    sb.AppendLine($"  ✗ 通柜缺件：玻璃 {glass}/5、托板 {pads}/8、背景壁 {mural}/1");
+                }
+            }
+
             return bad;
         }
 

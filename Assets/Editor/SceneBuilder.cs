@@ -129,6 +129,9 @@ namespace ShanhaiBamin.EditorTools
             // 四条走廊的挂展（年画/剪纸/图谱/漆线雕/航线图/侨批）
             HallArtifacts.BuildCorridorArt(root);
 
+            // 厝厅东墙的沿墙通柜：一面墙摊开六件小件 + 柜后整幅彩绘壁
+            HallArtifacts.BuildZ3VitrineWall(root);
+
             // 器物都建完了才量得出尺寸：展柜按实物重做，别让桅杆从玻璃顶上扎出来
             FitGlassCases(root.Find("Plinths"));
 
