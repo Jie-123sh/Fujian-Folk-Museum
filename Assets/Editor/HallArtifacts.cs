@@ -72,7 +72,7 @@ namespace ShanhaiBamin.EditorTools
             var info = MakeInfo("Z1_01_Rammer", "夯杵", "清末至民国", "闽西客家",
                 "土楼生土夯筑，一杵一杵打实，一天只起一层。秋后土半干最黏，全村轮工。",
                 "硬木杵头·石质杵身", "整木削制，杵头包铁箍");
-            WireExhibit(root, info, 2.0f, 0.55f);
+            WireExhibit(root, info, 2.0f);
             MakeGrabbable(root, info, inspect: true, anchorDistance: 0.55f);
             AddProximityAudio(root, "z1_rammer", 0.5f);
         }
@@ -147,7 +147,7 @@ namespace ShanhaiBamin.EditorTools
             var info = MakeInfo("Z1_02_TeaMortar", "擂茶钵", "清末", "闽西客家",
                 "茶叶、花生、芝麻同擂成糊，冲开水即是待客第一碗。进门先上擂茶，再谈事。",
                 "陶钵·硬木擂棍", "手工拉坯，内壁刻放射纹");
-            WireExhibit(root, info, 2.0f, 0.6f);
+            WireExhibit(root, info, 2.0f);
             AddProximityAudio(root, "z1_grind", 0.45f);
         }
 
@@ -175,7 +175,7 @@ namespace ShanhaiBamin.EditorTools
             var info = MakeInfo("Z1_03_IndigoShirt", "客家蓝衫", "民国", "闽西客家",
                 "靛蓝染，耐脏耐磨，下田上山都穿这一件。染料取山间蓝草，旧了再染一遍。",
                 "手织土布", "蓝草靛染，七染七晒");
-            WireExhibit(root, info, 2.0f, 1.05f);
+            WireExhibit(root, info, 2.0f);
 
             // 衣服连衣架一起拿起来，能看到肩线与背面；杆长 0.8 米，
             // 锚点必须比小件远一点，否则拿到眼前只剩一块布，看不出是哪件
@@ -201,7 +201,7 @@ namespace ShanhaiBamin.EditorTools
             var info = MakeInfo("Z1_04_GenealogyBox", "族谱箱", "清代", "闽西客家",
                 "谱在人在，迁徙时先抬谱箱，再抬祖宗牌。厚木箱体，为的是躲闽西的潮气。",
                 "樟木", "榫卯拼板，内置防潮夹层");
-            WireExhibit(root, info, 2.0f, 0.55f);
+            WireExhibit(root, info, 2.0f);
             MakeGrabbable(root, info, inspect: true);
             AddProximityAudio(root, "z1_box", 0.45f);
         }
@@ -224,7 +224,7 @@ namespace ShanhaiBamin.EditorTools
             var info = MakeInfo("Z1_05_GrainBasket", "竹编谷箩", "民国", "闽西客家",
                 "秋收装谷，一箩约三十斤，两人抬一担。篾条泡软才编得紧，缝大了就漏谷。",
                 "毛竹篾条", "十字编底，口沿加双层篾");
-            WireExhibit(root, info, 2.0f, 0.6f);
+            WireExhibit(root, info, 2.0f);
             MakeGrabbable(root, info, inspect: true);
             AddProximityAudio(root, "z1_bamboo", 0.42f);
         }
@@ -301,10 +301,10 @@ namespace ShanhaiBamin.EditorTools
             var info = MakeInfo("Z1_06_Tulou", "土楼剖面模型", "清代形制", "闽西客家",
                 "圆楼三四层，一圈夯土墙里几十间房，中央祖堂祭祖议事——你脚下的这座圆厅，就是照它做的。",
                 "生土·杉木·青瓦", "夯土版筑，三四层环楼");
-            // 12/13 实机反馈：卡片悬在圆心上方 2.5 m，被瓦顶圆盘挡住半张。
-            // 压到夯土环墙外侧朝南（观众进厅方向）、1.6 m 视线高度，
-            // 绕楼走到南面抬头即读；z=-1.55 在环墙半径 1.35 之外，不会被墙体穿模。
-            WireExhibit(root, info, 3.4f, 1.6f, -1.55f);
+            // 12/13 实机反馈：土楼可以绕着走，单张卡片走到背面就没了。
+            // 改环绕陈列：环墙外 4 张卡片（半径 2.05，避开正东剖面缺口），
+            // 1.45 m 视线高度，走到哪一面哪一面亮。
+            WireExhibit(root, info, 3.4f, 1.45f, -1.55f, 4, 2.05f);
         }
 
         static Transform MakeArtifact(Transform plinthRoot, int index, string name)
@@ -353,6 +353,9 @@ namespace ShanhaiBamin.EditorTools
         }
 
         /// <summary>按所有部件的包围盒，在根节点放一个碰撞体。</summary>
+        /// 包围盒必须换算进根节点的局部空间再赋给 BoxCollider：
+        /// 直接把世界轴对齐包围盒的尺寸塞给一个转过 90° 的根（厝厅通柜横贴北墙），
+        /// 局部长宽会跟世界长宽对调，碰撞体变成一根从墙里捅出来几米长的空气墙。
         static void FitCollider(Transform root)
         {
             var renderers = root.GetComponentsInChildren<Renderer>();
@@ -361,41 +364,97 @@ namespace ShanhaiBamin.EditorTools
                 return;
             }
 
-            var bounds = renderers[0].bounds;
+            // 世界包围盒的八个角逐个转到根的局部空间，在局部空间里重新取包围盒
+            var worldBounds = renderers[0].bounds;
             for (int i = 1; i < renderers.Length; i++)
             {
-                bounds.Encapsulate(renderers[i].bounds);
+                worldBounds.Encapsulate(renderers[i].bounds);
+            }
+
+            var min = Vector3.positiveInfinity;
+            var max = Vector3.negativeInfinity;
+            for (int i = 0; i < 8; i++)
+            {
+                var corner = new Vector3(
+                    (i & 1) == 0 ? worldBounds.min.x : worldBounds.max.x,
+                    (i & 2) == 0 ? worldBounds.min.y : worldBounds.max.y,
+                    (i & 4) == 0 ? worldBounds.min.z : worldBounds.max.z);
+                var local = root.InverseTransformPoint(corner);
+                min = Vector3.Min(min, local);
+                max = Vector3.Max(max, local);
             }
 
             var box = root.gameObject.AddComponent<BoxCollider>();
-            box.center = root.InverseTransformPoint(bounds.center);
-            box.size = bounds.size;
+            box.center = (min + max) * 0.5f;
+            box.size = max - min;
         }
 
-        static void WireExhibit(Transform root, InspectableInfo info, float radius, float panelY,
-            float panelZ = 0f)
+        /// <summary>
+        /// 展点接线：接近触发 + 信息卡片 + 铭牌。
+        /// 卡片默认摆在器物**前方** 0.9 m、台面上方 0.45 m 处——原来一律悬在
+        /// 器物正上方，卡片下半截被玻璃罩和柜体挡住，只露出标题一行。
+        /// 展台本身已整体转向厅心，局部 -Z 就是观众走来的方向，所以这里的
+        /// 负 z 偏移跟着转向走，二十个台子自然都朝着中间通道。
+        /// </summary>
+        static void WireExhibit(Transform root, InspectableInfo info, float radius,
+            float panelY = 0.72f, float panelZ = -0.85f, int surround = 0, float surroundR = 2.05f)
         {
+            // 环绕陈列：土楼这类能绕着走一圈的大件，四面各挂一张卡片。
+            // 每张卡片自带一个小半径触发器——走到哪一面，只有那一面亮，
+            // 不会出现四张叠在一起的情况。共用同一份 info，改文字只改一处。
+            if (surround > 0)
+            {
+                for (int i = 0; i < surround; i++)
+                {
+                    // 从 45° 起排：土楼剖面缺口朝正东（0°），卡片别挡在缺口上
+                    float a = Mathf.PI * 2f * i / surround + Mathf.PI / surround;
+
+                    var go = new GameObject($"InfoPanel_{i}");
+                    go.transform.SetParent(root, false);
+                    go.transform.localPosition = new Vector3(Mathf.Cos(a) * surroundR, panelY, Mathf.Sin(a) * surroundR);
+
+                    // 环绕件改为只挂名称条：介绍卡改成「按 F 展开」后，
+                    // 围着土楼的四张卡片没人触发，留着只是四块挡视线的暗板。
+                    var ringTag = go.AddComponent<NameTag>();
+                    var soRingTag = new SerializedObject(ringTag);
+                    soRingTag.FindProperty("localAnchor").vector3Value = Vector3.zero;
+                    soRingTag.ApplyModifiedPropertiesWithoutUndo();
+
+                    var near = go.AddComponent<ProximityTrigger>();
+                    var soNear = new SerializedObject(near);
+                    soNear.FindProperty("radius").floatValue = 1.7f;
+                    soNear.ApplyModifiedPropertiesWithoutUndo();
+
+                    var point = go.AddComponent<ExhibitPoint>();
+                    var soPoint = new SerializedObject(point);
+                    soPoint.FindProperty("info").objectReferenceValue = info;
+                    soPoint.FindProperty("nameTag").objectReferenceValue = ringTag;
+                    soPoint.ApplyModifiedPropertiesWithoutUndo();
+                }
+
+                return; // 环绕件不挂铭牌、不再生成单张卡片
+            }
+
             var trigger = root.gameObject.AddComponent<ProximityTrigger>();
             var soTrigger = new SerializedObject(trigger);
-            soTrigger.FindProperty("radius").floatValue = radius;
+            // 卡片立在展台前 0.95 m，玩家离展台 2.2 m 时才刚好整张入画。
+            // 半径 1.8~2.0 的老值会在卡片贴脸的位置才触发，一进范围就被 TooClose 收起。
+            soTrigger.FindProperty("radius").floatValue = Mathf.Max(radius, 2.6f);
             soTrigger.ApplyModifiedPropertiesWithoutUndo();
 
             var panel = root.gameObject.AddComponent<InfoPanel>();
+            var tag = root.gameObject.AddComponent<NameTag>();
             var soPanel = new SerializedObject(panel);
             // 12/13 实机反馈字太小：卡片 0.45×0.30 里 20px 正文在 2 m 外读不动。
             // 放大到 0.85×0.56，字号 44/26——站在 2 m 外的观展距离刚好舒适可读。
             // panelZ：大件（福船）卡片不能悬在器物中心正上方——玩家站在台边，
             // 水平隔着一个船身读不清；把卡片挪到朝观众一侧的台沿。
-            soPanel.FindProperty("sizeMeters").vector2Value = new Vector2(0.85f, 0.56f);
-            soPanel.FindProperty("offset").vector3Value = new Vector3(0f, panelY, panelZ);
-            soPanel.FindProperty("titleFontSize").intValue = 44;
-            soPanel.FindProperty("bodyFontSize").intValue = 26;
             soPanel.ApplyModifiedPropertiesWithoutUndo();
 
             var exhibit = root.gameObject.AddComponent<ExhibitPoint>();
             var so = new SerializedObject(exhibit);
             so.FindProperty("info").objectReferenceValue = info;
-            so.FindProperty("panel").objectReferenceValue = panel;
+            so.FindProperty("nameTag").objectReferenceValue = tag;
             so.ApplyModifiedPropertiesWithoutUndo();
 
             AddPlateLabel(root, info);

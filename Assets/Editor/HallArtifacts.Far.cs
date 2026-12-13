@@ -95,7 +95,7 @@ namespace ShanhaiBamin.EditorTools
             var info = MakeInfo("Z2_06_TeaRoaster", "焙茶笼", "清末", "闽北武夷",
                 "岩茶炭焙，笼置焙坑上，翻焙三次，火候差一分味道就变。",
                 "毛竹", "竹篾编制，笼底留炭火孔");
-            WireExhibit(root, info, 2.0f, 0.85f);
+            WireExhibit(root, info, 2.0f);
             MakeCrank(root, Vector3.up, 540f, springBack: false);
         }
 
@@ -119,7 +119,7 @@ namespace ShanhaiBamin.EditorTools
             var info = MakeInfo("Z2_07_TeaSieve", "茶筛", "民国", "闽北武夷",
                 "筛分茶末，粗的留，细的走，一筛分出三个等级。",
                 "竹篾·细绢", "双层篾圈绷绢，按筛目分级");
-            WireExhibit(root, info, 2.0f, 0.5f);
+            WireExhibit(root, info, 2.0f);
             MakeCrank(root, Vector3.up, 360f, springBack: true);
         }
 
@@ -143,7 +143,7 @@ namespace ShanhaiBamin.EditorTools
             var info = MakeInfo("Z2_08_JianBowl", "建盏", "宋代", "闽北建阳",
                 "宋代斗茶首选，兔毫、油滴都是窑变，一窑难得几只好盏。",
                 "铁胎黑釉", "龙窑柴烧，窑变出兔毫油滴");
-            WireExhibit(root, info, 1.6f, 0.35f);
+            WireExhibit(root, info, 1.6f);
             MakeGrabbable(root, info, inspect: true, anchorDistance: 0.28f);
         }
 
@@ -169,7 +169,7 @@ namespace ShanhaiBamin.EditorTools
             var info = MakeInfo("Z2_09_TeaFryingPan", "炒茶锅", "清末", "闽北武夷",
                 "岩茶看青做青、双炒双揉，高温锁香全在这一口锅，火候差一分味道就变。",
                 "生铁", "翻砂浇铸，锅底厚、锅沿薄");
-            WireExhibit(root, info, 1.8f, 0.42f);
+            WireExhibit(root, info, 1.8f);
             MakeGrabbable(root, info, inspect: true, anchorDistance: 0.35f);
         }
 
@@ -196,7 +196,7 @@ namespace ShanhaiBamin.EditorTools
             var info = MakeInfo("Z2_10_TeaBasket", "竹焙篓", "民国", "闽北武夷",
                 "装茶运输，竹壁透气防潮，一篓装到山下不返青。",
                 "毛竹", "六角眼编法，篓口加盖");
-            WireExhibit(root, info, 2.0f, 1.0f);
+            WireExhibit(root, info, 2.0f);
             MakeGrabbable(root, info, inspect: true, anchorDistance: 0.55f);
         }
 
@@ -231,6 +231,25 @@ namespace ShanhaiBamin.EditorTools
             // 厅里不明显。放大后构件长 1.9 m，脊尾上翘到展台上 1.4 m 处。
             root.localScale = new Vector3(1.6f, 1.6f, 1.6f);
 
+            // 台面与玻璃罩沿脊的长轴一起加宽：脊全长约 2.6 m，1 m 的标准台
+            // 罩不住，两端构件悬在台外半空、还顶穿了玻璃罩——12/13 实机
+            // 就是为此把玻璃罩删掉的。台加宽到 2.8，构件全部落回台面里。
+            var homePlinth = root.parent;
+            var wideBody = homePlinth.Find("Body");
+            if (wideBody != null)
+            {
+                var bs = wideBody.localScale;
+                bs.x = 2.8f;
+                wideBody.localScale = bs;
+            }
+            var wideGlass = homePlinth.Find("GlassCase");
+            if (wideGlass != null)
+            {
+                var gs = wideGlass.localScale;
+                gs.x = 2.8f;
+                wideGlass.localScale = gs;
+            }
+
             // 垫一个小台把脊抬高，不然贴地摆像一根横放的棍子
             Part(root, "Stand", PrimitiveType.Cube,
                 new Vector3(0f, 0.05f, 0f), new Vector3(1.1f, 0.1f, 0.3f), matStone, Vector3.zero);
@@ -253,7 +272,7 @@ namespace ShanhaiBamin.EditorTools
             var info = MakeInfo("Z3_11_SwallowRidge", "燕尾脊构件", "清代", "闽南",
                 "屋脊两端上翘分叉，像燕子尾，脊越高中举人越多。",
                 "陶土·琉璃", "分段模制，接缝灰浆勾填");
-            WireExhibit(root, info, 2.2f, 0.7f);
+            WireExhibit(root, info, 2.2f);
             MakeGrabbable(root, info, inspect: true, anchorDistance: 0.55f);
         }
 
@@ -285,7 +304,7 @@ namespace ShanhaiBamin.EditorTools
             var info = MakeInfo("Z3_12_RedBrick", "烟炙红砖", "清末", "闽南",
                 "烟炙砖，砖面烧出斜纹，砌法叫「出砖入石」，红白相间。",
                 "闽南红壤黏土", "砖窑闷水成红色，砖面留斜纹");
-            WireExhibit(root, info, 1.8f, 0.4f);
+            WireExhibit(root, info, 1.8f);
             MakeGrabbable(root, info, inspect: true, anchorDistance: 0.3f);
         }
 
@@ -317,7 +336,7 @@ namespace ShanhaiBamin.EditorTools
             var info = MakeInfo("Z3_13_StoneLion", "石狮", "清代", "闽南",
                 "守门镇宅，公狮踩球、母狮护幼，闽南石雕一刀下去不返工。",
                 "花岗岩", "整石圆雕，鬃毛与绣球分层打凿");
-            WireExhibit(root, info, 2.0f, 0.85f);
+            WireExhibit(root, info, 2.0f);
             MakeGrabbable(root, info, inspect: true, anchorDistance: 0.5f);
         }
 
@@ -346,7 +365,7 @@ namespace ShanhaiBamin.EditorTools
             var info = MakeInfo("Z3_14_DoorGod", "木雕门神", "清末", "闽南",
                 "门板彩绘，秦琼尉迟恭分立左右，年年重描。",
                 "樟木", "浮雕加彩绘，贴金描线");
-            WireExhibit(root, info, 2.0f, 1.25f);
+            WireExhibit(root, info, 2.0f);
             MakeGrabbable(root, info, inspect: true, anchorDistance: 0.7f);
         }
 
@@ -369,7 +388,7 @@ namespace ShanhaiBamin.EditorTools
             var info = MakeInfo("Z3_15_CourtyardStone", "天井石", "清代", "闽南",
                 "天井四面坡向中央，雨水「四水归堂」，肥水不外流。",
                 "花岗岩", "条石铺砌，中间留排水孔");
-            WireExhibit(root, info, 2.0f, 0.55f);
+            WireExhibit(root, info, 2.0f);
             MakeGrabbable(root, info, inspect: true, anchorDistance: 0.5f);
         }
 
@@ -406,7 +425,8 @@ namespace ShanhaiBamin.EditorTools
             // 船台：替代原来的 1×1 展台，是一块 2.8 × 1.5 的木台
             var platform = new GameObject("Plinth_15_Z4");
             platform.transform.SetParent(plinthRoot, false);
-            platform.transform.position = new Vector3(0f, 0f, 75.3f);
+            // U 形平面：海厅整体挪到东臂 (30,53)，船台跟着走
+            platform.transform.position = new Vector3(30f, 0f, 57.3f);
 
             var deck = Part(platform.transform, "Deck", PrimitiveType.Cube,
                 new Vector3(0f, 0.25f, 0f), new Vector3(2.8f, 0.5f, 1.5f), matWood, Vector3.zero);
@@ -475,7 +495,7 @@ namespace ShanhaiBamin.EditorTools
             spotGo.transform.localPosition = new Vector3(0f, 5.6f, 0f);
             // 往南倾 45°：垂直朝下只能照亮甲板，朝观众的南立面照样是黑的；
             // 压平之后南壳与甲板同时吃光，船的轮廓才立得起来
-            spotGo.transform.LookAt(new Vector3(0f, 0.4f, platform.transform.position.z - 4.2f));
+            spotGo.transform.LookAt(new Vector3(platform.transform.position.x, 0.4f, platform.transform.position.z - 4.2f));
 
             var spot = spotGo.AddComponent<Light>();
             spot.type = LightType.Spot;
@@ -535,7 +555,7 @@ namespace ShanhaiBamin.EditorTools
             var info = MakeInfo("Z4_17_FishingNet", "渔网", "民国", "闽南沿海",
                 "近海张网，网眼大小定鱼获，网眼太小连鱼苗一起捞。",
                 "麻线·木浮子", "手工打结，网目按鱼种分号");
-            WireExhibit(root, info, 2.2f, 1.05f);
+            WireExhibit(root, info, 2.2f);
             MakeGrabbable(root, info, inspect: true, anchorDistance: 0.75f);
         }
 
@@ -571,7 +591,7 @@ namespace ShanhaiBamin.EditorTools
             var info = MakeInfo("Z4_18_MazuStatue", "妈祖像", "清代", "湄洲",
                 "湄洲妈祖，出海前先拜，船上供一尊小像随行。",
                 "樟木", "整木雕成，彩绘贴金");
-            WireExhibit(root, info, 1.8f, 0.7f);
+            WireExhibit(root, info, 1.8f);
             MakeGrabbable(root, info, inspect: true, anchorDistance: 0.35f);
         }
 
@@ -610,7 +630,7 @@ namespace ShanhaiBamin.EditorTools
             var info = MakeInfo("Z4_19_XunpuHeaddress", "蟳埔女头饰", "当代", "泉州蟳埔",
                 "簪花围，鲜花串成环，一年四季换着戴，出海人家的女人。",
                 "鲜花·银簪", "鲜花串簪，顺时针盘髻");
-            WireExhibit(root, info, 1.8f, 0.6f);
+            WireExhibit(root, info, 1.8f);
             MakeGrabbable(root, info, inspect: true, anchorDistance: 0.32f);
         }
 
@@ -654,7 +674,7 @@ namespace ShanhaiBamin.EditorTools
             var info = MakeInfo("Z4_20_Wangchuan", "送王船模型", "清代至今", "闽南沿海",
                 "王爷船载着米油蔬菜送到滩涂，点火升烟，火光映海，替全村捎去平安。",
                 "杉木·彩纸", "船身分舱制作，纸扎人物另装");
-            WireExhibit(root, info, 1.8f, 0.5f);
+            WireExhibit(root, info, 1.8f);
             MakeGrabbable(root, info, inspect: true, anchorDistance: 0.32f);
         }
 

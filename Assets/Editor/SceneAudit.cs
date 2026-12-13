@@ -77,9 +77,10 @@ namespace ShanhaiBamin.EditorTools
                     heroes++;
                     var heroProblems = new List<string>();
                     if (go.GetComponent<Collider>() == null) heroProblems.Add("缺 Collider");
-                    if (go.GetComponent<ProximityTrigger>() == null) heroProblems.Add("缺 ProximityTrigger");
-                    if (go.GetComponent<ExhibitPoint>() == null) heroProblems.Add("缺 ExhibitPoint");
-                    if (go.GetComponent<InfoPanel>() == null) heroProblems.Add("缺 InfoPanel");
+                    // 环绕件（土楼）把触发器与卡片挂在子物体上，按整棵子树找
+                    if (go.GetComponentInChildren<ProximityTrigger>(true) == null) heroProblems.Add("缺 ProximityTrigger");
+                    if (go.GetComponentInChildren<ExhibitPoint>(true) == null) heroProblems.Add("缺 ExhibitPoint");
+                    if (go.GetComponentInChildren<NameTag>(true) == null) heroProblems.Add("缺 NameTag");
                     if (go.GetComponent<XRGrabInteractable>() != null) heroProblems.Add("大件不该可抓取");
                     if (Find<Rigidbody>(go) != null) heroProblems.Add("大件不该有 Rigidbody");
 
@@ -116,7 +117,7 @@ namespace ShanhaiBamin.EditorTools
                 if (grab == null) problems.Add("缺 XRGrabInteractable");
                 if (go.GetComponent<ProximityTrigger>() == null) problems.Add("缺 ProximityTrigger");
                 if (go.GetComponent<ExhibitPoint>() == null) problems.Add("缺 ExhibitPoint");
-                if (go.GetComponent<InfoPanel>() == null) problems.Add("缺 InfoPanel");
+                if (go.GetComponent<NameTag>() == null) problems.Add("缺 NameTag");
                 if (inspect == null && handCrank == null) problems.Add("既不可检视也不可摇转");
 
                 if (inspect != null)
@@ -152,6 +153,25 @@ namespace ShanhaiBamin.EditorTools
             {
                 sb.AppendLine($"新增项问题 {extra} 处");
             }
+
+            // 走近自动弹卡：触发半径太小，玩家走到卡片贴脸的位置才触发，
+            // 一进范围就被 TooClose 收起，观感等于"走近不出卡"。
+            // 卡片立在展台前 0.95 m，半径 2.4 以上才留得出一段能读字的位置。
+            int narrowCards = 0;
+            foreach (var go in all)
+            {
+                var trig = go.GetComponent<ProximityTrigger>();
+                if (trig == null || go.GetComponent<InfoPanel>() == null)
+                {
+                    continue;
+                }
+                if (trig.Radius < 2.4f)
+                {
+                    narrowCards++;
+                    sb.AppendLine($"  ✗ {go.name} 触发半径 {trig.Radius:0.0} m，走近弹卡至少要 2.4 m");
+                }
+            }
+            missing += narrowCards;
 
             if (plinths != 20)
             {
@@ -238,10 +258,10 @@ namespace ShanhaiBamin.EditorTools
                         bad++;
                         sb.AppendLine($"  ✗ {Path(go)}：ExhibitPoint.info 未绑定");
                     }
-                    if (so.FindProperty("panel").objectReferenceValue == null)
+                    if (so.FindProperty("nameTag").objectReferenceValue == null)
                     {
                         bad++;
-                        sb.AppendLine($"  ✗ {Path(go)}：ExhibitPoint.panel 未绑定");
+                        sb.AppendLine($"  ✗ {Path(go)}：ExhibitPoint.nameTag 未绑定");
                     }
                 }
 
@@ -400,10 +420,10 @@ namespace ShanhaiBamin.EditorTools
                 {
                     var so = new SerializedObject(ep);
                     if (so.FindProperty("info").objectReferenceValue == null ||
-                        so.FindProperty("panel").objectReferenceValue == null)
+                        so.FindProperty("nameTag").objectReferenceValue == null)
                     {
                         bad++;
-                        sb.AppendLine("  ✗ 导览图墙的 info / panel 没绑全");
+                        sb.AppendLine("  ✗ 导览图墙的 info / nameTag 没绑全");
                     }
                 }
 
@@ -416,10 +436,10 @@ namespace ShanhaiBamin.EditorTools
                         planBlocks++;
                     }
                 }
-                if (planBlocks < 10)
+                if (planBlocks < 15)
                 {
                     bad++;
-                    sb.AppendLine($"  ✗ 导览图平面块只有 {planBlocks} 个，应为 11（五厅加四走廊加海面加红点）");
+                    sb.AppendLine($"  ✗ 导览图平面块只有 {planBlocks} 个，应为 15（六厅加出馆门斗、六条走廊、海面、红点）");
                 }
             }
 
@@ -448,6 +468,221 @@ namespace ShanhaiBamin.EditorTools
             {
                 bad++;
                 sb.AppendLine("  ✗ 海厅北缘隐形挡墙 SeaEdgeBlocker 缺失、没有 BoxCollider 或不该带渲染器");
+            }
+
+            // 厝厅东墙通柜：柜体 + 五片玻璃 + 六块托板 + 柜后背景壁。
+            // 少一样说明构建中断，展厅东墙会退回成一面空墙。
+            GameObject vitrine = null;
+            foreach (var go in all)
+            {
+                if (go.name == "VitrineWall_Z3")
+                {
+                    vitrine = go;
+                    break;
+                }
+            }
+            if (vitrine == null)
+            {
+                bad++;
+                sb.AppendLine("  ✗ 厝厅北墙通柜 VitrineWall_Z3 不存在");
+            }
+            else
+            {
+                int glass = 0, pads = 0, mural = 0;
+                foreach (var t in vitrine.GetComponentsInChildren<Transform>(true))
+                {
+                    if (t.name.StartsWith("Glass_")) glass++;
+                    else if (t.name.StartsWith("Pad_")) pads++;
+                    else if (t.name == "Mural_Panel") mural++;
+                }
+                if (glass < 5 || pads < 8 || mural < 1)
+                {
+                    bad++;
+                    sb.AppendLine($"  ✗ 通柜缺件：玻璃 {glass}/5、托板 {pads}/8、背景壁 {mural}/1");
+                }
+
+                // 碰撞体方向哨：整柜沿局部 Z 建长（6.4 m），局部 X 是进深。
+                // 判据取两个水平轴的较小值当进深（<1.5 m）。一旦有人把世界包围盒
+                // 尺寸不换算直接塞给转过 90° 的根，长宽会对调，进深变成 6 m——
+                // 柜前一条空气墙（12/13 实机就是这么中招的）。
+                var vcol = vitrine.GetComponent<BoxCollider>();
+                if (vcol == null)
+                {
+                    bad++;
+                    sb.AppendLine("  ✗ 通柜缺碰撞体，玩家会走进柜子");
+                }
+                else
+                {
+                    float depth = Mathf.Min(vcol.size.x, vcol.size.z);
+                    float length = Mathf.Max(vcol.size.x, vcol.size.z);
+                    if (depth > 1.5f || depth < 0.2f || length < 4f)
+                    {
+                        bad++;
+                        sb.AppendLine($"  ✗ 通柜碰撞体尺寸异常（进深 {depth:F2} / 长 {length:F2} m），柜前会有空气墙");
+                    }
+                }
+            }
+
+            // 四厅入口的单元说明牌：展览的第一叙事层级，缺一块观众就不知道这一厅在讲什么
+            var missingChapters = new List<string>();
+            foreach (var id in new[] { "Z1", "Z2", "Z3", "Z4" })
+            {
+                var chapter = GameObject.Find($"HallChapter_{id}");
+                if (chapter == null || chapter.transform.Find("ChapterCanvas") == null)
+                {
+                    missingChapters.Add(id);
+                }
+            }
+            if (missingChapters.Count > 0)
+            {
+                bad++;
+                sb.AppendLine($"  ✗ 单元说明牌缺失：{string.Join("、", missingChapters)}");
+            }
+
+            // 墙面图版 12 块：茶厅工序 6 / 茶路 4 / 厝厅材料 2。
+            // 少一块就是一面墙退回空白——12/13 之前正是"地面满、墙上空"。
+            // 厝厅从 3 块减到 2 块：东墙开了通海厅的门洞，西墙让给沿墙通柜，
+            // 只剩门洞两侧各 1.9 m。
+            int wallPanels = 0;
+            foreach (var go in all)
+            {
+                if (go.name.StartsWith("TeaCraft_") || go.name.StartsWith("TeaRoad_") ||
+                    go.name.StartsWith("HouseCraft_"))
+                {
+                    if (go.transform.Find("Canvas") != null)
+                    {
+                        wallPanels++;
+                    }
+                }
+            }
+            if (wallPanels < 12)
+            {
+                bad++;
+                sb.AppendLine($"  ✗ 墙面图版 {wallPanels}/12（茶厅工序 6 + 茶路 4 + 厝厅材料 2）");
+            }
+
+            // 尾厅：结语墙 + 四厅回顾 + 留言台 + 长凳 + 出馆门斗。
+            // U 形动线靠这一段收住——缺了出馆门斗，观众走到尾厅南门就是一面墙，
+            // 又变成"看完不知道往哪走"。
+            var finale = GameObject.Find("FinalePanel");
+            if (finale == null || finale.transform.Find("FinaleCanvas") == null)
+            {
+                bad++;
+                sb.AppendLine("  ✗ 尾厅结语墙 FinalePanel / FinaleCanvas 缺失");
+            }
+            else
+            {
+                bool desk = GameObject.Find("FinaleDesk") != null;
+                bool bench = GameObject.Find("FinaleBench") != null;
+                if (!desk || !bench)
+                {
+                    bad++;
+                    sb.AppendLine($"  ✗ 尾厅缺件：留言台 {(desk ? "有" : "缺")}、长凳 {(bench ? "有" : "缺")}");
+                }
+
+                int recap = 0;
+                for (int i = 0; i < 4; i++)
+                {
+                    var r = GameObject.Find($"Recap_{i}");
+                    if (r != null && r.transform.Find("Canvas") != null)
+                    {
+                        recap++;
+                    }
+                }
+                if (recap < 4)
+                {
+                    bad++;
+                    sb.AppendLine($"  ✗ 尾厅四厅回顾 {recap}/4");
+                }
+            }
+
+            // 出馆门斗：北墙接尾厅南门那 3 m 廊，南墙一道关着的木门。
+            var lobby = GameObject.Find("ExitLobby");
+            if (lobby == null || lobby.transform.Find("ExitSign") == null)
+            {
+                bad++;
+                sb.AppendLine("  ✗ 出馆门斗 ExitLobby / ExitSign 缺失，动线在尾厅断头");
+            }
+
+            // 传送钮：南门是装饰，死路的解法全靠它。牌和组件缺一个就等于没做
+            if (lobby != null)
+            {
+                var post = lobby.transform.Find("TeleportPost");
+                var comp = post != null ? post.GetComponent<ShanhaiBamin.Interaction.TeleportHome>() : null;
+                if (comp == null)
+                {
+                    bad++;
+                    sb.AppendLine("  ✗ 门斗传送钮 TeleportPost 缺失或没挂 TeleportHome，出馆仍是死路");
+                }
+            }
+
+            bad += AuditPath(sb);
+
+            return bad;
+        }
+
+        /// <summary>
+        /// 动线连通性：沿参观路径取点，逐点验"脚下有地板、身位里没墙"。
+        ///
+        /// 为什么要这条：U 形平面的门洞是按厅的相对位置算的，只要有一处门洞
+        /// 和走廊对不上（比如尾厅中心 27、海厅南门 30），走廊就直接怼在实墙上，
+        /// 而截图从厅里看完全正常——只有走进那条廊才发现过不去。
+        /// 采样点按参观顺序排，一处断掉后面的都会报，方便定位。
+        /// </summary>
+        static int AuditPath(StringBuilder sb)
+        {
+            var pts = new (string name, Vector3 p)[]
+            {
+                ("门厅", new Vector3(0f, 0f, 0f)),
+                ("门厅—山厅走廊", new Vector3(0f, 0f, 7f)),
+                ("山厅", new Vector3(0f, 0f, 15f)),
+                ("山厅—茶厅走廊", new Vector3(0f, 0f, 23f)),
+                ("茶厅", new Vector3(0f, 0f, 34f)),
+                ("茶厅—厝厅走廊", new Vector3(0f, 0f, 45f)),
+                ("厝厅", new Vector3(0f, 0f, 53f)),
+                ("厝厅东门", new Vector3(8f, 0f, 53f)),
+                ("东廊中段", new Vector3(14f, 0f, 53f)),
+                ("海厅西门", new Vector3(20f, 0f, 53f)),
+                ("海厅", new Vector3(30f, 0f, 52f)),
+                ("海厅南门", new Vector3(30f, 0f, 45f)),
+                ("海厅—尾厅走廊", new Vector3(30f, 0f, 43f)),
+                ("尾厅北门", new Vector3(30f, 0f, 41f)),
+                ("尾厅", new Vector3(30f, 0f, 35f)),
+                ("尾厅南门", new Vector3(30f, 0f, 29f)),
+                ("尾厅—门斗走廊", new Vector3(30f, 0f, 27.5f)),
+                ("出馆门斗", new Vector3(30f, 0f, 24f)),
+            };
+
+            int bad = 0;
+            foreach (var t in pts)
+            {
+                var eye = new Vector3(t.p.x, 1.0f, t.p.z);
+
+                // 脚下要有地板：从 1 m 高向下打，命中面得是地面高度
+                if (!Physics.Raycast(eye, Vector3.down, out var hit, 1.6f) || hit.point.y > 0.3f)
+                {
+                    bad++;
+                    sb.AppendLine($"  ✗ 动线断在「{t.name}」：脚下没有地板");
+                    continue;
+                }
+
+                // 身位里不能有墙：0.7 × 1.0 × 0.7 的盒子，够一个人过就行
+                var hits = Physics.OverlapBox(new Vector3(t.p.x, 1.2f, t.p.z),
+                    new Vector3(0.35f, 0.5f, 0.35f), Quaternion.identity);
+                foreach (var c in hits)
+                {
+                    if (c.name.StartsWith("Wall") || c.name.StartsWith("Cut_"))
+                    {
+                        bad++;
+                        sb.AppendLine($"  ✗ 动线被墙挡住：「{t.name}」处的 {c.name}");
+                        break;
+                    }
+                }
+            }
+
+            if (bad == 0)
+            {
+                sb.AppendLine($"  ✓ 动线连通：{pts.Length} 个采样点全部有地板、无遮挡");
             }
 
             return bad;

@@ -36,38 +36,54 @@ namespace ShanhaiBamin.EditorTools
         {
             public int index;
             public string label;
+            public float centerX;    // 厅心横向坐标（U 形平面要靠它把厅挪到东西两臂）
             public float centerZ;
             public float width;
             public float depth;
             public float height;
-            public bool southDoor;   // 南墙（入口侧）是否开门
-            public bool northDoor;   // 北墙（出口侧）是否开门
-            public bool openNorth;   // 北墙整面不做（海厅）
+            public bool southDoor;   // 南墙是否开门
+            public bool northDoor;   // 北墙是否开门
+            public bool eastDoor;    // 东墙是否开门（厝厅通海厅、门厅接出口）
+            public bool westDoor;    // 西墙是否开门（海厅西侧进厅）
+            public bool openNorth;   // 北墙整面不做（海厅，朝海敞开）
             public bool round;       // 整厅圆形（山厅，土楼意象）
             public bool skywell;     // 中央开天井（厝厅）
+            public float cornerCut;  // 四角切斜墙的直角边长（0 = 不切）
         }
 
-        // 坐标：以门厅入口地面中心为原点，+Z 为前进方向。
-        // centerZ 是厅中心，走廊统一 4 m 长、3 m 宽，接在两厅墙面之间。
-        // 12/12 晚改成异形平面：山厅整圆（直径 12，圆心 (0,15)）、
-        // 茶厅拉成 9×18 长条、厝厅四角切斜墙加中央天井。
-        // 茶厅加深 6 m 之后，厝厅、海厅、后两条走廊、海面整体北移。
+        // 坐标：门厅入口地面为原点，+Z 向北、+X 向东。
+        //
+        // 12/13 第三版：平面从「84 m 一条直线」改成 U 形单向环。
+        // 原来四个厅一线排到底，海厅北面朝海没有门，观众必须原路折返 84 m
+        // 才出得去——走到最后一段，前面看过的东西全部再看一遍，是白走。
+        //
+        // 现在：门厅→山厅→茶厅→厝厅一路向北（西臂），厝厅东门横穿 12 m 进海厅，
+        // 海厅南门进尾厅，尾厅出南门直对出馆门斗。四厅一廊一线串到底，
+        // 不重复任何一段路，海厅也从「路的尽头」变成「回身的地方」。
+        //
+        // 海厅整体横移到东臂（x=30）：福建面朝台湾海峡，海在东边，
+        // 厅名「向海而生」的厅朝东北敞开看海，方向也才对。
         static readonly RoomDef[] Rooms =
         {
-            new RoomDef { index = 0, label = "门厅", centerZ = 0f,  width = 12f, depth = 10f, height = 4.5f, southDoor = false, northDoor = true },
-            new RoomDef { index = 1, label = "山厅", centerZ = 15f, width = 12f, depth = 12f, height = 6.5f, southDoor = true,  northDoor = true, round = true },
-            new RoomDef { index = 2, label = "茶厅", centerZ = 34f, width = 9f,  depth = 18f, height = 5.5f, southDoor = true,  northDoor = true },
-            new RoomDef { index = 3, label = "厝厅", centerZ = 53f, width = 16f, depth = 12f, height = 6.5f, southDoor = true,  northDoor = true, skywell = true },
-            new RoomDef { index = 4, label = "海厅", centerZ = 71f, width = 20f, depth = 16f, height = 7.5f, southDoor = true,  northDoor = false, openNorth = true },
+            new RoomDef { index = 0, label = "门厅", centerX = 0f,  centerZ = 0f,  width = 12f, depth = 10f, height = 4.5f, southDoor = false, northDoor = true },
+            new RoomDef { index = 1, label = "山厅", centerX = 0f,  centerZ = 15f, width = 12f, depth = 12f, height = 6.5f, southDoor = true,  northDoor = true, round = true },
+            new RoomDef { index = 2, label = "茶厅", centerX = 0f,  centerZ = 34f, width = 9f,  depth = 18f, height = 5.5f, southDoor = true,  northDoor = true },
+            new RoomDef { index = 3, label = "厝厅", centerX = 0f,  centerZ = 53f, width = 16f, depth = 12f, height = 6.5f, southDoor = true,  northDoor = false, eastDoor = true, skywell = true, cornerCut = 2.6f },
+            new RoomDef { index = 4, label = "海厅", centerX = 30f, centerZ = 53f, width = 20f, depth = 16f, height = 7.5f, westDoor = true,  southDoor = true, openNorth = true, cornerCut = 4.2f },
+            // 尾厅：四厅走完的收束处，单开一间，不再借海厅的斜角墙
+            new RoomDef { index = 5, label = "尾厅", centerX = 30f, centerZ = 35f, width = 14f, depth = 12f, height = 5f,   southDoor = true,  northDoor = true },
         };
 
-        // 走廊：起点 z、终点 z（两端都贴着厅墙）
-        static readonly Vector2[] Corridors =
+        // 走廊：起点 → 终点（两端都贴着厅墙）。支持任意方向，
+        // 东廊是东西向的，其余仍是南北向。
+        static readonly Vector4[] Corridors =
         {
-            new Vector2(5f, 9f),
-            new Vector2(21f, 25f),
-            new Vector2(43f, 47f),
-            new Vector2(59f, 63f),
+            new Vector4(0f, 5f, 0f, 9f),      // 门厅 → 山厅
+            new Vector4(0f, 21f, 0f, 25f),    // 山厅 → 茶厅
+            new Vector4(0f, 43f, 0f, 47f),    // 茶厅 → 厝厅
+            new Vector4(8f, 53f, 20f, 53f),   // 厝厅东门 → 海厅西门（U 形的横梁）
+            new Vector4(30f, 45f, 30f, 41f),  // 海厅南门 → 尾厅北门
+            new Vector4(30f, 29f, 30f, 26f),  // 尾厅南门 → 出馆门斗
         };
 
         static Material matWall;
@@ -107,11 +123,15 @@ namespace ShanhaiBamin.EditorTools
                 BuildRoom(Rooms[i], root, zones);
             }
 
-            // 四条走廊
+            // 走廊（Vector4 存的是 起点x,起点z, 终点x,终点z）
             for (int i = 0; i < Corridors.Length; i++)
             {
-                BuildCorridor(Corridors[i].x, Corridors[i].y, root);
+                var c = Corridors[i];
+                BuildCorridor(new Vector3(c.x, 0f, c.y), new Vector3(c.z, 0f, c.w), root);
             }
+
+            // 出馆门斗：尾厅南门外一间 4×4 的小室，南墙一道关着的木门
+            HallFinale.BuildExitLobby(root);
 
             // 海厅外面的海面
             BuildSeaView(root);
@@ -128,8 +148,23 @@ namespace ShanhaiBamin.EditorTools
             // 四条走廊的挂展（年画/剪纸/图谱/漆线雕/航线图/侨批）
             HallArtifacts.BuildCorridorArt(root);
 
+            // 厝厅东墙的沿墙通柜：一面墙摊开六件小件 + 柜后整幅彩绘壁
+            HallArtifacts.BuildZ3VitrineWall(root);
+
+            // 器物都建完了才量得出尺寸：展柜按实物重做，别让桅杆从玻璃顶上扎出来
+            FitGlassCases(root.Find("Plinths"));
+
             // 门厅入馆序：馆名匾、导览图墙、开馆磬
             IntroBuilder.BuildAll(root);
+
+            // 四厅入口的单元说明牌：展览的第一个叙事层级
+            HallChapter.BuildAll(root);
+
+            // 展厅墙面图版：茶厅制茶工序/茶路、厝厅材料讲究
+            HallWallPanels.BuildAll(root);
+
+            // 尾厅：海厅西北斜角墙的结语墙 + 留言台 + 望海凳
+            HallFinale.BuildAll(root);
 
             // 灯光
             var sun = BuildMainLight(root);
@@ -198,7 +233,7 @@ namespace ShanhaiBamin.EditorTools
 
             // 展柜玻璃 + 黄铜边框。玻璃必须在 SceneBuilder 里建：
             // 它的尺寸由台面决定，等 HallArtifacts 摆完器物再包围就晚了。
-            matGlass = LoadOrCreateGlass("M_GlassCase", new Color(0.70f, 0.80f, 0.85f, 0.05f), 0.95f);
+            matGlass = LoadOrCreateGlass("M_GlassCase", new Color(0.72f, 0.80f, 0.84f, 0.05f), 0.45f);
             matFrame = LoadOrCreate("M_FrameBrass", Palette.Hex("#B08A4A"), 0.65f);
             if (matFrame.HasProperty("_Metallic"))
             {
@@ -315,6 +350,7 @@ namespace ShanhaiBamin.EditorTools
             var roomRoot = new GameObject($"Zone_{r.index}_{r.label}").transform;
             roomRoot.SetParent(parent, false);
 
+            float cx = r.centerX;
             float halfD = r.depth * 0.5f;
             float southZ = r.centerZ - halfD;
             float northZ = r.centerZ + halfD;
@@ -331,21 +367,21 @@ namespace ShanhaiBamin.EditorTools
             }
             else
             {
-                Cube("Floor", new Vector3(0f, -0.05f, r.centerZ), new Vector3(r.width, 0.1f, r.depth), matFloor, roomRoot);
-                Cube("Ceiling", new Vector3(0f, r.height + 0.05f, r.centerZ), new Vector3(r.width, 0.1f, r.depth), matCeiling, roomRoot);
+                Cube("Floor", new Vector3(cx, -0.05f, r.centerZ), new Vector3(r.width, 0.1f, r.depth), matFloor, roomRoot);
+                Cube("Ceiling", new Vector3(cx, r.height + 0.05f, r.centerZ), new Vector3(r.width, 0.1f, r.depth), matCeiling, roomRoot);
 
-                // 东西两侧墙
-                BuildSideWall("Wall_West", -halfW, r.centerZ, r.depth, r.height, roomRoot);
-                BuildSideWall("Wall_East", halfW, r.centerZ, r.depth, r.height, roomRoot);
+                // 东西两侧墙（厝厅东墙通海厅、海厅西墙进厅、门厅东墙接出口）
+                BuildSideWall("Wall_West", cx - halfW, r.centerZ, r.depth, r.height, r.westDoor, roomRoot);
+                BuildSideWall("Wall_East", cx + halfW, r.centerZ, r.depth, r.height, r.eastDoor, roomRoot);
 
                 // 南北墙
                 if (r.southDoor)
                 {
-                    BuildWallWithDoor("Wall_South", southZ, r.width, r.height, roomRoot);
+                    BuildWallWithDoor("Wall_South", cx, southZ, r.width, r.height, roomRoot);
                 }
                 else
                 {
-                    Cube("Wall_South", new Vector3(0f, r.height * 0.5f, southZ), new Vector3(r.width + WallThickness, r.height, WallThickness), matWall, roomRoot);
+                    Cube("Wall_South", new Vector3(cx, r.height * 0.5f, southZ), new Vector3(r.width + WallThickness, r.height, WallThickness), matWall, roomRoot);
                 }
 
                 if (r.openNorth)
@@ -354,16 +390,20 @@ namespace ShanhaiBamin.EditorTools
                 }
                 else if (r.northDoor)
                 {
-                    BuildWallWithDoor("Wall_North", northZ, r.width, r.height, roomRoot);
+                    BuildWallWithDoor("Wall_North", cx, northZ, r.width, r.height, roomRoot);
                 }
                 else
                 {
-                    Cube("Wall_North", new Vector3(0f, r.height * 0.5f, northZ), new Vector3(r.width + WallThickness, r.height, WallThickness), matWall, roomRoot);
+                    Cube("Wall_North", new Vector3(cx, r.height * 0.5f, northZ), new Vector3(r.width + WallThickness, r.height, WallThickness), matWall, roomRoot);
+                }
+
+                if (r.cornerCut > 0f)
+                {
+                    BuildCornerCuts(roomRoot, r);
                 }
 
                 if (r.skywell)
                 {
-                    BuildCornerCuts(roomRoot, r);
                     BuildSkywell(roomRoot, r);
                 }
             }
@@ -371,7 +411,7 @@ namespace ShanhaiBamin.EditorTools
             // 区域定义：包围盒用来判断玩家在哪个厅
             var zoneGo = new GameObject("ZoneVolume");
             zoneGo.transform.SetParent(roomRoot, false);
-            zoneGo.transform.position = new Vector3(0f, r.height * 0.5f, r.centerZ);
+            zoneGo.transform.position = new Vector3(cx, r.height * 0.5f, r.centerZ);
 
             var box = zoneGo.AddComponent<BoxCollider>();
             box.isTrigger = true;
@@ -410,7 +450,7 @@ namespace ShanhaiBamin.EditorTools
         {
             var go = new GameObject("ReflectionProbe");
             go.transform.SetParent(roomRoot, false);
-            go.transform.position = new Vector3(0f, r.height * 0.5f, r.centerZ);
+            go.transform.position = new Vector3(r.centerX, r.height * 0.5f, r.centerZ);
 
             var probe = go.AddComponent<ReflectionProbe>();
             probe.mode = ReflectionProbeMode.Realtime;
@@ -481,13 +521,37 @@ namespace ShanhaiBamin.EditorTools
             src.volume = 0.28f;         // 底噪要低，否则盖过讲解和交互反馈
         }
 
-        static void BuildSideWall(string name, float x, float centerZ, float depth, float height, Transform parent)
+        /// <summary>
+        /// 东西侧墙。door=true 时在墙中央（沿 Z 居中）开一道 DoorWidth 宽的门洞，
+        /// 用前后两段 + 门楣拼，跟南北墙一个做法。
+        /// </summary>
+        static void BuildSideWall(string name, float x, float centerZ, float depth, float height, bool door, Transform parent)
         {
-            Cube(name, new Vector3(x, height * 0.5f, centerZ), new Vector3(WallThickness, height, depth + WallThickness), matWall, parent);
+            if (!door)
+            {
+                Cube(name, new Vector3(x, height * 0.5f, centerZ), new Vector3(WallThickness, height, depth + WallThickness), matWall, parent);
+                return;
+            }
+
+            float sideDepth = (depth - DoorWidth) * 0.5f;
+            if (sideDepth > 0.01f)
+            {
+                Cube($"{name}_S", new Vector3(x, height * 0.5f, centerZ - (DoorWidth * 0.5f + sideDepth * 0.5f)),
+                    new Vector3(WallThickness, height, sideDepth), matWall, parent);
+                Cube($"{name}_N", new Vector3(x, height * 0.5f, centerZ + (DoorWidth * 0.5f + sideDepth * 0.5f)),
+                    new Vector3(WallThickness, height, sideDepth), matWall, parent);
+            }
+
+            float lintelHeight = height - DoorHeight;
+            if (lintelHeight > 0.01f)
+            {
+                Cube($"{name}_Lintel", new Vector3(x, DoorHeight + lintelHeight * 0.5f, centerZ),
+                    new Vector3(WallThickness, lintelHeight, DoorWidth), matWall, parent);
+            }
         }
 
-        /// <summary>南北墙，中央开 2.4 × 3.0 的门洞。用左右两段 + 门楣三段拼，不用布尔运算。</summary>
-        static void BuildWallWithDoor(string name, float z, float width, float height, Transform parent)
+        /// <summary>南北墙，中央开 3.0 × 3.4 的门洞。用左右两段 + 门楣三段拼，不用布尔运算。</summary>
+        static void BuildWallWithDoor(string name, float cx, float z, float width, float height, Transform parent)
         {
             float sideWidth = (width - DoorWidth) * 0.5f;
             if (sideWidth <= 0f)
@@ -497,16 +561,16 @@ namespace ShanhaiBamin.EditorTools
 
             if (sideWidth > 0.01f)
             {
-                Cube($"{name}_L", new Vector3(-(DoorWidth * 0.5f + sideWidth * 0.5f), height * 0.5f, z),
+                Cube($"{name}_L", new Vector3(cx - (DoorWidth * 0.5f + sideWidth * 0.5f), height * 0.5f, z),
                     new Vector3(sideWidth, height, WallThickness), matWall, parent);
-                Cube($"{name}_R", new Vector3(+(DoorWidth * 0.5f + sideWidth * 0.5f), height * 0.5f, z),
+                Cube($"{name}_R", new Vector3(cx + (DoorWidth * 0.5f + sideWidth * 0.5f), height * 0.5f, z),
                     new Vector3(sideWidth, height, WallThickness), matWall, parent);
             }
 
             float lintelHeight = height - DoorHeight;
             if (lintelHeight > 0.01f)
             {
-                Cube($"{name}_Lintel", new Vector3(0f, DoorHeight + lintelHeight * 0.5f, z),
+                Cube($"{name}_Lintel", new Vector3(cx, DoorHeight + lintelHeight * 0.5f, z),
                     new Vector3(DoorWidth, lintelHeight, WallThickness), matWall, parent);
             }
         }
@@ -542,7 +606,7 @@ namespace ShanhaiBamin.EditorTools
                     continue;
                 }
 
-                float x = radius * Mathf.Cos(a);
+                float x = r.centerX + radius * Mathf.Cos(a);
                 float z = r.centerZ + radius * Mathf.Sin(a);
 
                 var seg = Cube($"Arc_{i:00}", new Vector3(x, r.height * 0.5f, z),
@@ -557,9 +621,9 @@ namespace ShanhaiBamin.EditorTools
             float lintelH = r.height - DoorHeight;
             if (lintelH > 0.01f)
             {
-                Cube("Lintel_N", new Vector3(0f, DoorHeight + lintelH * 0.5f, r.centerZ + radius - 0.05f),
+                Cube("Lintel_N", new Vector3(r.centerX, DoorHeight + lintelH * 0.5f, r.centerZ + radius - 0.05f),
                     new Vector3(DoorWidth + 0.2f, lintelH, WallThickness), matWall, root);
-                Cube("Lintel_S", new Vector3(0f, DoorHeight + lintelH * 0.5f, r.centerZ - radius + 0.05f),
+                Cube("Lintel_S", new Vector3(r.centerX, DoorHeight + lintelH * 0.5f, r.centerZ - radius + 0.05f),
                     new Vector3(DoorWidth + 0.2f, lintelH, WallThickness), matWall, root);
             }
         }
@@ -577,7 +641,7 @@ namespace ShanhaiBamin.EditorTools
 
             float halfW = r.width * 0.5f;
             float halfD = r.depth * 0.5f;
-            float cut = 2.6f;                      // 切角直角边长
+            float cut = r.cornerCut;               // 切角直角边长（厝厅 2.6，海厅 4.2）
             float chord = cut * Mathf.Sqrt(2f) + 0.1f; // 斜墙长度，多 4% 防拼缝
 
             // 四个角：(+x,+z) (+x,-z) (-x,+z) (-x,-z)
@@ -587,7 +651,7 @@ namespace ShanhaiBamin.EditorTools
                 float sz = (i < 2) ? 1f : -1f;
 
                 // 弦中点：角点往中心方向各收 cut 的一半
-                var mid = new Vector3(sx * (halfW - cut * 0.5f), r.height * 0.5f, r.centerZ + sz * (halfD - cut * 0.5f));
+                var mid = new Vector3(r.centerX + sx * (halfW - cut * 0.5f), r.height * 0.5f, r.centerZ + sz * (halfD - cut * 0.5f));
                 var wall = Cube($"Cut_{i:00}", mid, new Vector3(chord, r.height, WallThickness), matWall, root);
 
                 // 墙面法线朝厅心：45° 斜墙，朝向按象限镜像
@@ -616,31 +680,31 @@ namespace ShanhaiBamin.EditorTools
             float y = r.height + 0.05f;
 
             // 东西两块通长板
-            Cube("Ceiling_W", new Vector3(-(holeHalf + halfW) * 0.5f, y, r.centerZ),
+            Cube("Ceiling_W", new Vector3(r.centerX - (holeHalf + halfW) * 0.5f, y, r.centerZ),
                 new Vector3(halfW - holeHalf, 0.1f, r.depth), matCeiling, roomRoot);
-            Cube("Ceiling_E", new Vector3(+(holeHalf + halfW) * 0.5f, y, r.centerZ),
+            Cube("Ceiling_E", new Vector3(r.centerX + (holeHalf + halfW) * 0.5f, y, r.centerZ),
                 new Vector3(halfW - holeHalf, 0.1f, r.depth), matCeiling, roomRoot);
             // 南北两块补在开口上下：从厅墙一直铺到洞口边。
             // 12/12 晚的第一版把板长写成了 holeHalf，洞口南北各漏出一条
             // 2×4 m 的天窗——天空直接从展厅顶上透进来。
             float nsLen = halfD - holeHalf;
-            Cube("Ceiling_S", new Vector3(0f, y, r.centerZ - holeHalf - nsLen * 0.5f),
+            Cube("Ceiling_S", new Vector3(r.centerX, y, r.centerZ - holeHalf - nsLen * 0.5f),
                 new Vector3(holeHalf * 2f, 0.1f, nsLen), matCeiling, roomRoot);
-            Cube("Ceiling_N", new Vector3(0f, y, r.centerZ + holeHalf + nsLen * 0.5f),
+            Cube("Ceiling_N", new Vector3(r.centerX, y, r.centerZ + holeHalf + nsLen * 0.5f),
                 new Vector3(holeHalf * 2f, 0.1f, nsLen), matCeiling, roomRoot);
 
             // 女儿墙：洞口四周一圈 0.5 m 高的矮墙，防"屋顶上开天窗没有边"的裸感
             float py = y + 0.25f;
-            Cube("SkywellParapet_W", new Vector3(-holeHalf - 0.04f, py, r.centerZ), new Vector3(0.08f, 0.5f, holeHalf * 2f + 0.16f), matPlinth, roomRoot);
-            Cube("SkywellParapet_E", new Vector3(+holeHalf + 0.04f, py, r.centerZ), new Vector3(0.08f, 0.5f, holeHalf * 2f + 0.16f), matPlinth, roomRoot);
-            Cube("SkywellParapet_S", new Vector3(0f, py, r.centerZ - holeHalf - 0.04f), new Vector3(holeHalf * 2f + 0.16f, 0.5f, 0.08f), matPlinth, roomRoot);
-            Cube("SkywellParapet_N", new Vector3(0f, py, r.centerZ + holeHalf + 0.04f), new Vector3(holeHalf * 2f + 0.16f, 0.5f, 0.08f), matPlinth, roomRoot);
+            Cube("SkywellParapet_W", new Vector3(r.centerX - holeHalf - 0.04f, py, r.centerZ), new Vector3(0.08f, 0.5f, holeHalf * 2f + 0.16f), matPlinth, roomRoot);
+            Cube("SkywellParapet_E", new Vector3(r.centerX + holeHalf + 0.04f, py, r.centerZ), new Vector3(0.08f, 0.5f, holeHalf * 2f + 0.16f), matPlinth, roomRoot);
+            Cube("SkywellParapet_S", new Vector3(r.centerX, py, r.centerZ - holeHalf - 0.04f), new Vector3(holeHalf * 2f + 0.16f, 0.5f, 0.08f), matPlinth, roomRoot);
+            Cube("SkywellParapet_N", new Vector3(r.centerX, py, r.centerZ + holeHalf + 0.04f), new Vector3(holeHalf * 2f + 0.16f, 0.5f, 0.08f), matPlinth, roomRoot);
 
             // 天光：从洞口正上方直灌。厅高 6.5，灯放到 8.5 高，光斑直径正好罩住天井地面
             var sky = new GameObject("SkywellLight");
             sky.transform.SetParent(roomRoot, false);
-            sky.transform.position = new Vector3(0f, r.height + 2f, r.centerZ);
-            sky.transform.LookAt(new Vector3(0f, 0f, r.centerZ));
+            sky.transform.position = new Vector3(r.centerX, r.height + 2f, r.centerZ);
+            sky.transform.LookAt(new Vector3(r.centerX, 0f, r.centerZ));
 
             var light = sky.AddComponent<Light>();
             light.type = LightType.Spot;
@@ -659,7 +723,7 @@ namespace ShanhaiBamin.EditorTools
             var disc = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             disc.name = name;
             disc.transform.SetParent(parent, false);
-            disc.transform.position = new Vector3(0f, y, r.centerZ);
+            disc.transform.position = new Vector3(r.centerX, y, r.centerZ);
             disc.transform.localScale = new Vector3(radius * 2f, thickness * 0.5f, radius * 2f);
 
             var mr = disc.GetComponent<MeshRenderer>();
@@ -684,32 +748,62 @@ namespace ShanhaiBamin.EditorTools
             return disc;
         }
 
-        static void BuildCorridor(float zStart, float zEnd, Transform parent)
+        /// <summary>
+        /// 一段走廊：地板 + 天花 + 两侧墙，按 起点→终点 定向。
+        ///
+        /// 早先只支持南北向（zStart/zEnd），平面改成 U 形之后东廊是东西向的，
+        /// 干脆换成线段：方向由两端点定，宽度沿 Cross(up, dir) 铺开。
+        /// Cube() 摆的是世界坐标，所以墙和中段都要自己换算到世界位置再转。
+        /// </summary>
+        static void BuildCorridor(Vector3 a, Vector3 b, Transform parent)
         {
-            float centerZ = (zStart + zEnd) * 0.5f;
-            float length = zEnd - zStart;
+            Vector3 delta = b - a;
+            float length = delta.magnitude;
+            if (length < 0.01f)
+            {
+                return;
+            }
 
-            var corridor = new GameObject($"Corridor_{zStart:0}_{zEnd:0}").transform;
+            Vector3 dir = delta / length;
+            Vector3 mid = (a + b) * 0.5f;
+            Vector3 right = Vector3.Cross(Vector3.up, dir).normalized;
+            Quaternion rot = Quaternion.LookRotation(dir, Vector3.up);
+
+            var corridor = new GameObject($"Corridor_{a.x:0}_{a.z:0}__{b.x:0}_{b.z:0}").transform;
             corridor.SetParent(parent, false);
 
-            Cube("Floor", new Vector3(0f, -0.05f, centerZ), new Vector3(CorridorWidth, 0.1f, length), matFloor, corridor);
-            Cube("Ceiling", new Vector3(0f, CorridorHeight + 0.05f, centerZ), new Vector3(CorridorWidth, 0.1f, length), matCeiling, corridor);
+            var floor = Cube("Floor", mid + Vector3.down * 0.05f,
+                new Vector3(CorridorWidth, 0.1f, length), matFloor, corridor);
+            floor.transform.rotation = rot;
+
+            var ceil = Cube("Ceiling", mid + Vector3.up * (CorridorHeight + 0.05f),
+                new Vector3(CorridorWidth, 0.1f, length), matCeiling, corridor);
+            ceil.transform.rotation = rot;
 
             // 门槛石：山厅是圆盘地板，盘边在门洞两侧比走廊端面缩进约 0.19 m，
             // 露出两块楔形天光缝（人在走廊望向圆厅时看得一清二楚）。两端各铺
             // 一条 0.6 m 的地板补掉它，顺带把直墙厅门洞下墙厚处的潜在地缝
             // 一起封死。顶面抬高 5 mm：叠在厅地板上方不会 z-fighting，
             // 看起来是一道磨旧的门槛石，福建老宅门口本来就有。
-            Cube("Floor_Sill_S", new Vector3(0f, -0.045f, zStart), new Vector3(CorridorWidth, 0.1f, 0.6f), matFloor, corridor);
-            Cube("Floor_Sill_N", new Vector3(0f, -0.045f, zEnd), new Vector3(CorridorWidth, 0.1f, 0.6f), matFloor, corridor);
+            foreach (var end in new[] { a, b })
+            {
+                var sill = Cube("Floor_Sill", end + Vector3.up * -0.045f,
+                    new Vector3(CorridorWidth, 0.1f, 0.6f), matFloor, corridor);
+                sill.transform.rotation = rot;
+            }
 
             float halfW = CorridorWidth * 0.5f;
-            // 侧墙往两端各多伸 0.35 m，插进门洞里。山厅改圆厅后，圆墙和走廊墙
-            // 在门洞两侧接不上（圆的边缘在门洞处比走廊端面缩进去约 0.2 m），
-            // 插进去一段既是门框边墩，也顺手把别的厅的门洞边缝一起消了。
             float wallLen = length + 0.7f;
-            Cube("Wall_West", new Vector3(-halfW, CorridorHeight * 0.5f, centerZ), new Vector3(WallThickness, CorridorHeight, wallLen), matWall, corridor);
-            Cube("Wall_East", new Vector3(halfW, CorridorHeight * 0.5f, centerZ), new Vector3(WallThickness, CorridorHeight, wallLen), matWall, corridor);
+            // 侧墙往两端各多伸 0.35 m，插进门洞里。圆墙和走廊墙在门洞两侧
+            // 接不上（圆的边缘在门洞处比走廊端面缩进去约 0.2 m），插进去一段
+            // 既是门框边墩，也顺手把别的厅的门洞边缝一起消了。
+            var west = Cube("Wall_West", mid + right * -halfW + Vector3.up * (CorridorHeight * 0.5f),
+                new Vector3(WallThickness, CorridorHeight, wallLen), matWall, corridor);
+            west.transform.rotation = rot;
+
+            var east = Cube("Wall_East", mid + right * halfW + Vector3.up * (CorridorHeight * 0.5f),
+                new Vector3(WallThickness, CorridorHeight, wallLen), matWall, corridor);
+            east.transform.rotation = rot;
 
             // 走廊放雨声：福建多雨，厅内不宜下雨，走廊正好作为气候过渡。
             // 同时它把相邻两个厅的底噪隔开，避免两段环境声在门洞处直接拼接。
@@ -718,7 +812,7 @@ namespace ShanhaiBamin.EditorTools
             {
                 var go = new GameObject("Ambience_Rain");
                 go.transform.SetParent(corridor, false);
-                go.transform.position = new Vector3(0f, CorridorHeight * 0.5f, centerZ);
+                go.transform.position = mid + Vector3.up * (CorridorHeight * 0.5f);
 
                 var src = go.AddComponent<AudioSource>();
                 src.clip = rain;
@@ -742,8 +836,10 @@ namespace ShanhaiBamin.EditorTools
             var plane = GameObject.CreatePrimitive(PrimitiveType.Plane);
             plane.name = "SeaPlane";
             plane.transform.SetParent(seaRoot, false);
-            plane.transform.position = new Vector3(0f, -0.6f, 84f);
-            plane.transform.localScale = new Vector3(10f, 1f, 6f);
+            // 海面只比地板低 15 cm：原来低 0.6 m，站在厅里近处海面全被地板边缘挡住，
+            // 只剩远处一条窄窄的蓝带，看着像贴了张海的照片。
+            plane.transform.position = new Vector3(30f, -0.15f, 111f);
+            plane.transform.localScale = new Vector3(20f, 1f, 10f);
 
             var col = plane.GetComponent<Collider>();
             if (col != null)
@@ -783,14 +879,53 @@ namespace ShanhaiBamin.EditorTools
             // 碰撞体——玩家从敞开处走出去会掉穿海面落进虚空，再也回不来。
             // 北缘立一道 0.1 m 高的石缘线（不是矮墙——0.44 m 会切掉海平线一大截）：
             // 只交代"地板到此为止"，视线基本不受影响；真正的拦截交给隐形挡墙。
-            Cube("SeaEdgeCurb", new Vector3(0f, 0.05f, 78.9f),
-                new Vector3(20.6f, 0.1f, 0.35f), matFloor, seaRoot);
+            // 海厅改八角形后北口只剩 11.6 m（20 − 2×4.2），石缘线跟着收
+            Cube("SeaEdgeCurb", new Vector3(30f, 0.05f, 60.9f),
+                new Vector3(11.8f, 0.1f, 0.35f), matFloor, seaRoot);
 
             var blocker = new GameObject("SeaEdgeBlocker");
             blocker.transform.SetParent(seaRoot, false);
-            blocker.transform.position = new Vector3(0f, 3f, 79.1f);
+            blocker.transform.position = new Vector3(30f, 3f, 61.1f);
             var blockerBox = blocker.AddComponent<BoxCollider>();
-            blockerBox.size = new Vector3(21f, 6f, 0.4f);
+            blockerBox.size = new Vector3(12.2f, 6f, 0.4f);
+
+            // 远岛：海面一大片纯蓝，视线没有落点，海天交界也只是一条硬度线。
+            // 三块压扁的长方体搁在 30 米外的海面上，色压得比海浅、比天深，
+            // 一眼就是"远处的山"，海就有了远近。不做碰撞、不投影。
+            var farMat = AssetDatabase.LoadAssetAtPath<Material>($"{MaterialDir}/M_SeaFar.mat");
+            if (farMat == null)
+            {
+                var shader = Shader.Find("ShanhaiBamin/Gallery") ?? Shader.Find("Standard");
+                farMat = new Material(shader) { name = "M_SeaFar" };
+                if (farMat.HasProperty("_Color"))
+                {
+                    farMat.SetColor("_Color", Palette.Hex("#8FA3AC"));
+                }
+                if (farMat.HasProperty("_Glossiness"))
+                {
+                    farMat.SetFloat("_Glossiness", 0.15f);
+                }
+                AssetDatabase.CreateAsset(farMat, $"{MaterialDir}/M_SeaFar.mat");
+            }
+
+            float[,] islands =
+            {
+                { 8f, 138f, 26f, 2.6f },
+                { 39f, 144f, 18f, 1.7f },
+                { 60f, 134f, 12f, 1.2f },
+            };
+            for (int i = 0; i < 3; i++)
+            {
+                var igo = Cube($"FarIsland_{i}",
+                    new Vector3(islands[i, 0], -0.15f + islands[i, 3] * 0.5f, islands[i, 1]),
+                    new Vector3(islands[i, 2], islands[i, 3], 3f), farMat, seaRoot);
+                var imr = igo.GetComponent<MeshRenderer>();
+                if (imr != null)
+                {
+                    imr.shadowCastingMode = ShadowCastingMode.Off;
+                    imr.receiveShadows = false;
+                }
+            }
         }
 
         // ---------- 展位 ----------
@@ -804,30 +939,37 @@ namespace ShanhaiBamin.EditorTools
             for (int i = 0; i < Rooms.Length; i++)
             {
                 var r = Rooms[i];
-                if (r.index == 0)
+                if (r.index == 0 || r.index == 5)
                 {
-                    continue; // 门厅只放地图墙，不放展台
+                    continue; // 门厅只放展终指示，尾厅只放回望与留言，都不摆展台
                 }
 
-                float offsetX = r.width / 3f;
+                bool longHall = r.depth > r.width * 1.4f;
+
+                // 横向间距：宽厅不再贴着四角摆。原来 offsetX = 宽/3，厝厅到了 5.3、
+                // 海厅 6.7，展台散在四角，观众沿中轴直走一个都碰不到——"不在动线上"。
+                // 改成宽/5.5（厝厅 2.9、海厅 3.6），展台分成东西两列夹着中央通道，
+                // 走一步一件，跟茶厅画廊式一个道理。
+                float offsetX = longHall ? r.width / 3f : r.width * 0.18f;
                 float offsetZ = r.depth / 3f;
 
-                // 5 个展位：四角 + 一个偏东的中位。
-                // 中位不能放在 x=0：南北门都在 x=0，正中摆一个 0.8 米的台子
-                // 会把唯一通道堵死，玩家进门就顶住。
+                // 本厅实际摆下的展台，最后统一转向用
+                var roomPlinths = new List<Transform>();
+
+                // 5 个展位：东西两列（西二东三），中路留空走人。
                 Vector2[] slots =
                 {
                     new Vector2(-1f, -1f),
                     new Vector2(1f, -1f),
                     new Vector2(-1f, 1f),
                     new Vector2(1f, 1f),
-                    new Vector2(0.55f, 0f),
+                    new Vector2(1f, 0f),
                 };
 
                 // 长厅（茶厅 9×18）用画廊式排布：沿长轴左右交替、贴两边墙，
                 // 中间留 3 米通道。四角摆法在 18 米进深里会显得空，观众站在门口
                 // 只看得到两个台子，剩下三个被墙角的暗处吃掉。
-                if (r.depth > r.width * 1.4f)
+                if (longHall)
                 {
                     slots = new Vector2[]
                     {
@@ -836,6 +978,40 @@ namespace ShanhaiBamin.EditorTools
                         new Vector2(-0.86f, 0.00f),
                         new Vector2(0.86f, 0.42f),
                         new Vector2(-0.86f, 0.84f),
+                    };
+                }
+
+                // 厝厅：南门在正南（x=0），东门在正东（z=53）——厅内两条不能占的
+                // 走线是 x=0（南北向）和 z=53（去东门的东西向）。12/13 实机：
+                // 北半三台挤在 (±2.88, 53~55.2)，正压在去东门的路线上，观众要侧身绕。
+                // 收进四角：南两件贴南墙根，北两件退到 55.6 让出 z=53 走带，
+                // 第五件放到东北角贴东墙，跟北东件凑成一组但不挡门（东门洞 z 51.5~54.5）。
+                // 通柜上了北墙（见 HallVitrine），柜前仍留 2.3 m 站位。
+                if (r.index == 3)
+                {
+                    slots = new Vector2[]
+                    {
+                        new Vector2(-1.30f, -1.08f),
+                        new Vector2(1.30f, -1.08f),
+                        new Vector2(-1.35f, 0.65f),
+                        new Vector2(1.35f, 0.65f),
+                        new Vector2(1.95f, 0.50f),
+                    };
+                }
+
+                // 海厅：北段整片让给福船、尾厅和望海，器物全挤在南段，
+                // 而且主要排在东侧——西侧北端是尾厅结语墙，摆一件台子就挡住
+                // 从南门望过去的那条视线（实机截图里那块玻璃正好糊在结语墙上）。
+                // 0 号位是福船船台（下面跳过不建）。
+                if (r.index == 4)
+                {
+                    slots = new Vector2[]
+                    {
+                        new Vector2(0f, -1f),
+                        new Vector2(1f, -1f),
+                        new Vector2(1f, -0.45f),
+                        new Vector2(1f, 0f),
+                        new Vector2(-1f, -0.9f),
                     };
                 }
 
@@ -849,9 +1025,10 @@ namespace ShanhaiBamin.EditorTools
                         continue;
                     }
 
-                    float x = slots[s].x * offsetX;
+                    float x = r.centerX + slots[s].x * offsetX;
                     float z = r.centerZ + slots[s].y * offsetZ;
                     BuildSinglePlinth(plinthRoot, i, count, x, z, r.height);
+                    roomPlinths.Add(plinthRoot.Find($"Plinth_{count:00}_Z{i}"));
                     count++;
                 }
 
@@ -878,7 +1055,7 @@ namespace ShanhaiBamin.EditorTools
                             continue;
                         }
 
-                        var pos = new Vector3(roundLayout[s, 0], 0f, r.centerZ + roundLayout[s, 1]);
+                        var pos = new Vector3(r.centerX + roundLayout[s, 0], 0f, r.centerZ + roundLayout[s, 1]);
                         p.localPosition = pos;
 
                         var spot = p.Find("Spot");
@@ -887,6 +1064,50 @@ namespace ShanhaiBamin.EditorTools
                             spot.position = new Vector3(pos.x, Mathf.Min(3.2f, r.height - 0.4f), pos.z);
                         }
                     }
+                }
+
+                // 摆完之后统一转向：每个展台的 -Z（铭牌面）朝厅心。
+                // 原来所有铭牌都朝正南，站在厅中间走的时候，东西两侧与圆厅北半
+                // 的牌子全是背对观众——只能看到一块空黑板。
+                // 朝厅心等于"朝中间那条路"，四角台是斜向内，茶厅两列是正对通道。
+                // 长厅（茶厅 9×18）不能按“朝厅心”转：厅心在九米外的正前方，
+                // 每座台子都被转成朝长廊轴线，铭牌侧对通道——从南门走进来只看到牌的边。
+                // 长厅改成“朝中间通道、同时朝南门（进厅方向）各偏 45°”：
+                // 进门一路都是正面，站到台边侧头也读得到。
+                // （longHall 在上面算间距时已经定过，这里不再重复声明）
+
+                foreach (var p in roomPlinths)
+                {
+                    if (p == null)
+                    {
+                        continue;
+                    }
+
+                    Vector3 face;
+                    if (r.index == 4)
+                    {
+                        // 海厅横置在东臂，观众从西门进来往东走：铭牌一律朝西，
+                        // 进门第一眼全是正面。「朝厅心」在这里不成立——
+                        // 厅心不是走线，南侧一排台子会全转成朝北的侧脸。
+                        face = new Vector3(-1f, 0f, 0f);
+                    }
+                    else if (longHall)
+                    {
+                        float lateral = -Mathf.Sign(p.position.x - r.centerX);   // 指向中间通道
+                        face = new Vector3(lateral * 0.7071f, 0f, -0.7071f); // -Z 为南（门口）
+                    }
+                    else
+                    {
+                        var d = new Vector3(p.position.x - r.centerX, 0f, p.position.z - r.centerZ);
+                        if (d.sqrMagnitude < 0.01f)
+                        {
+                            continue;
+                        }
+                        face = -d.normalized;   // 铭牌法线指向厅心
+                    }
+
+                    // 铭牌长在局部 -Z 面上：把 +Z 转到 -face，-Z 就正对 face
+                    p.rotation = Quaternion.LookRotation(-face, Vector3.up);
                 }
             }
 
@@ -908,12 +1129,12 @@ namespace ShanhaiBamin.EditorTools
             var body = Cube("Body", Vector3.zero, new Vector3(1.0f, 1.1f, 1.0f), matPlinth, go.transform);
             body.transform.localPosition = new Vector3(0f, 0.55f, 0f);
 
-            // 铭牌：贴在正面（朝南），向外倾 15 度。
-            // 12/12 改成深色底板：原来和台体同色，2 厘米厚的浅色板在展厅里只看得见一条边，
-            // 上面又没有字，观众根本认不出那是铭牌——深底浅字才读得出。
+            // 铭牌：贴在正面（朝南），向上仰 18 度。
+            // 12/13 实机：原来 -15 度是朝下倾的，站在 1.6 m 视线高度看 0.9 m 的牌子
+            // 正好是掠射角，字被压扁、发暗，读不出来。改成向上仰，正对站立视线。
             var plate = Cube("Plate", Vector3.zero, new Vector3(0.42f, 0.2f, 0.02f), matPlate, go.transform);
             plate.transform.localPosition = new Vector3(0f, 0.9f, -0.52f);
-            plate.transform.localRotation = Quaternion.Euler(-15f, 0f, 0f);
+            plate.transform.localRotation = Quaternion.Euler(18f, 0f, 0f);
 
             // 射灯：展台正上方，朝下打
             var spotGo = new GameObject("Spot");
@@ -940,11 +1161,175 @@ namespace ShanhaiBamin.EditorTools
         /// 玻璃不带碰撞体：器物自己的 Collider 在台面上，
         /// 玻璃若带碰撞会挡住抓取射线，表现是"隔着玻璃抓不到展品"。
         /// </summary>
-        static void BuildGlassCase(Transform plinth)
+        /// <summary>
+        /// 按器物实际尺寸重做玻璃罩。
+        ///
+        /// 原来所有展柜都是固定的 0.92 × 0.92 × 0.64。器物是分批加的，
+        /// 一旦高过罩顶或宽过半米（送王船的桅杆、船身就从玻璃里扎出来），
+        /// 玻璃罩被模型穿过去，比没有罩子还难看。
+        /// 这里在器物建完之后统一量一遍：罩子按器物包围盒加 6 cm 余量重做，
+        /// 台体跟着长一圈、铭牌挪到新的台沿，信息卡片推到罩子前方并压到 1.6 m 平视高度。
+        ///
+        /// 于是展柜不再全是同一个方盒子：长条船得长柜，高花瓶得高柜，尺寸跟着器物走。
+        /// </summary>
+        static void FitGlassCases(Transform plinthRoot)
+        {
+            if (plinthRoot == null)
+            {
+                return;
+            }
+
+            int refit = 0;
+            foreach (Transform plinth in plinthRoot)
+            {
+                var caseRoot = plinth.Find("GlassCase");
+                if (caseRoot == null)
+                {
+                    continue; // 福船船台没有玻璃罩
+                }
+
+                bool has = false;
+                Bounds b = default;
+                foreach (var r in plinth.GetComponentsInChildren<Renderer>())
+                {
+                    if (r.transform.IsChildOf(caseRoot))
+                    {
+                        continue;
+                    }
+
+                    var n = r.transform.name;
+                    if (n == "Body" || n == "Plate" || n.StartsWith("Spot"))
+                    {
+                        continue;
+                    }
+
+                    if (!has)
+                    {
+                        b = r.bounds;
+                        has = true;
+                    }
+                    else
+                    {
+                        b.Encapsulate(r.bounds);
+                    }
+                }
+
+                if (!has)
+                {
+                    continue;
+                }
+
+                // 包围盒八角点转到展台局部，取水平半宽与最高点（展台可能已被转向）
+                float hx = 0f, hz = 0f, topY = 0f;
+                Vector3 c = b.center, e = b.extents;
+                for (int i = 0; i < 8; i++)
+                {
+                    var p = new Vector3(
+                        c.x + (((i & 1) == 0) ? -e.x : e.x),
+                        c.y + (((i & 2) == 0) ? -e.y : e.y),
+                        c.z + (((i & 4) == 0) ? -e.z : e.z));
+                    var lp = plinth.InverseTransformPoint(p);
+                    hx = Mathf.Max(hx, Mathf.Abs(lp.x));
+                    hz = Mathf.Max(hz, Mathf.Abs(lp.z));
+                    topY = Mathf.Max(topY, lp.y);
+                }
+
+                const float top = 1.1f;
+                float halfX = Mathf.Max(0.46f, hx + 0.06f);
+                float halfZ = Mathf.Max(0.46f, hz + 0.06f);
+                float h = Mathf.Max(0.64f, topY - top + 0.08f);
+
+                // 两米以上的建筑构件（燕尾脊 2.95 m）塞不进柜子：硬套一个三米玻璃盒
+                // 只会变成一个鱼缸。这类改成敞开的低展台——台面按构件放宽，
+                // 不加玻璃罩，本来也是博物馆里大木构件的常规摆法。
+                bool oversized = hx * 2f > 1.6f || hz * 2f > 1.6f;
+
+                bool defaultSize = halfX <= 0.465f && halfZ <= 0.465f && h <= 0.645f;
+                float cardZ;
+
+                if (oversized)
+                {
+                    Object.DestroyImmediate(caseRoot.gameObject);
+
+                    // 台高从 1.1 降到 0.32：2.9 m 的燕尾脊摆在 1.1 m 的方墩上，
+                    // 墩体本身就是一面挡路的墙（实机截图里占了半个画面）。
+                    // 建筑构件在馆里本来就是"低地台"摆法——构件贴近地面，
+                    // 观众绕一圈看它的起翘，不必仰视。
+                    const float dais = 0.32f;
+
+                    var body = plinth.Find("Body");
+                    float w = Mathf.Max(1.0f, hx * 2f + 0.3f);
+                    float d = Mathf.Max(1.0f, hz * 2f + 0.3f);
+                    if (body != null)
+                    {
+                        body.localScale = new Vector3(w, dais, d);
+                        body.localPosition = new Vector3(0f, dais * 0.5f, 0f);
+
+                        var plate = plinth.Find("Plate");
+                        if (plate != null)
+                        {
+                            plate.localPosition = new Vector3(0f, dais * 0.55f, -(d * 0.5f + 0.011f));
+                        }
+                    }
+
+                    // 器物根跟着降下来（它原本摆在 1.1 m 台面上）
+                    foreach (Transform child in plinth)
+                    {
+                        if (child.name == "Body" || child.name == "Plate" || child.name.StartsWith("Spot"))
+                        {
+                            continue;
+                        }
+                        var cp = child.localPosition;
+                        cp.y -= 1.1f - dais;
+                        child.localPosition = cp;
+                    }
+
+                    cardZ = -(d * 0.5f + 0.42f);
+                    Debug.Log($"[SceneBuilder] 展台 {plinth.name}：器物 {hx * 2f:0.00}×{hz * 2f:0.00} 过大，改低地台 {w:0.00}×{d:0.00}×{dais:0.00}");
+                    refit++;
+                }
+                else if (!defaultSize)
+                {
+                    Object.DestroyImmediate(caseRoot.gameObject);
+                    BuildGlassCase(plinth, halfX, halfZ, h);
+
+                    // 罩子比台面大时，台体跟着长——不然罩子悬在半空
+                    var body = plinth.Find("Body");
+                    if (body != null)
+                    {
+                        body.localScale = new Vector3(halfX * 2f + 0.08f, 1.1f, halfZ * 2f + 0.08f);
+                        var plate = plinth.Find("Plate");
+                        if (plate != null)
+                        {
+                            plate.localPosition = new Vector3(0f, 0.9f, -(halfZ + 0.05f));
+                        }
+                    }
+
+                    cardZ = -(halfZ + 0.4f);
+                    Debug.Log($"[SceneBuilder] 展柜 {plinth.name}：器物 {hx * 2f:0.00}×{hz * 2f:0.00}、高 {topY - top:0.00} → 罩 {halfX * 2f:0.00}×{halfZ * 2f:0.00}×{h:0.00}");
+                    refit++;
+                }
+                else
+                {
+                    cardZ = -0.86f;
+                }
+
+                // 卡片：1.6 m 平视高度，推到罩子前方 0.4 m。
+                // 罩子加宽后原来的 -0.85 会插进玻璃里；加高的大件也不用仰头看字。
+                var panel = plinth.GetComponentInChildren<ShanhaiBamin.UI.InfoPanel>(true);
+                if (panel != null)
+                {
+                    var soP = new SerializedObject(panel);
+                    soP.ApplyModifiedPropertiesWithoutUndo();
+                }
+            }
+
+            Debug.Log($"[SceneBuilder] 展柜按器物尺寸放大 {refit} 个");
+        }
+
+        static void BuildGlassCase(Transform plinth, float halfX = 0.46f, float halfZ = 0.46f, float height = 0.64f)
         {
             const float top = 1.1f;       // 台面高度，与 Body 的 1.1 一致
-            const float half = 0.46f;     // 半宽（外侧 0.92，台面 1.0，留 0.04 边）
-            const float height = 0.64f;
             const float pane = 0.008f;    // 玻璃厚度
             const float bar = 0.022f;     // 黄铜边框截面
 
@@ -952,23 +1337,23 @@ namespace ShanhaiBamin.EditorTools
             caseRoot.transform.SetParent(plinth, false);
             caseRoot.transform.localPosition = new Vector3(0f, top, 0f);
 
-            Pane(caseRoot.transform, "Glass_Front", new Vector3(0f, height * 0.5f, -half + pane * 0.5f),
-                new Vector3(half * 2f, height, pane));
-            Pane(caseRoot.transform, "Glass_Back", new Vector3(0f, height * 0.5f, half - pane * 0.5f),
-                new Vector3(half * 2f, height, pane));
-            Pane(caseRoot.transform, "Glass_Left", new Vector3(-half + pane * 0.5f, height * 0.5f, 0f),
-                new Vector3(pane, height, half * 2f - pane * 2f));
-            Pane(caseRoot.transform, "Glass_Right", new Vector3(half - pane * 0.5f, height * 0.5f, 0f),
-                new Vector3(pane, height, half * 2f - pane * 2f));
+            Pane(caseRoot.transform, "Glass_Front", new Vector3(0f, height * 0.5f, -halfZ + pane * 0.5f),
+                new Vector3(halfX * 2f, height, pane));
+            Pane(caseRoot.transform, "Glass_Back", new Vector3(0f, height * 0.5f, halfZ - pane * 0.5f),
+                new Vector3(halfX * 2f, height, pane));
+            Pane(caseRoot.transform, "Glass_Left", new Vector3(-halfX + pane * 0.5f, height * 0.5f, 0f),
+                new Vector3(pane, height, halfZ * 2f - pane * 2f));
+            Pane(caseRoot.transform, "Glass_Right", new Vector3(halfX - pane * 0.5f, height * 0.5f, 0f),
+                new Vector3(pane, height, halfZ * 2f - pane * 2f));
             Pane(caseRoot.transform, "Glass_Top", new Vector3(0f, height - pane * 0.5f, 0f),
-                new Vector3(half * 2f, pane, half * 2f));
+                new Vector3(halfX * 2f, pane, halfZ * 2f));
 
             for (int i = 0; i < 4; i++)
             {
                 float sx = (i == 0 || i == 2) ? -1f : 1f;
                 float sz = (i < 2) ? -1f : 1f;
                 var post = Cube($"Frame_Post_{i}", Vector3.zero, new Vector3(bar, height, bar), matFrame, caseRoot.transform);
-                post.transform.localPosition = new Vector3(sx * (half - bar * 0.5f), height * 0.5f, sz * (half - bar * 0.5f));
+                post.transform.localPosition = new Vector3(sx * (halfX - bar * 0.5f), height * 0.5f, sz * (halfZ - bar * 0.5f));
             }
 
             // 柜内补光：展台射灯被顶盖挡掉一部分，器物在玻璃里会发闷。
@@ -988,10 +1373,10 @@ namespace ShanhaiBamin.EditorTools
                 bool alongX = i < 2;
                 float sign = (i % 2 == 0) ? -1f : 1f;
                 var size = alongX
-                    ? new Vector3(half * 2f, bar, bar)
-                    : new Vector3(bar, bar, half * 2f);
-                float ox = alongX ? 0f : sign * (half - bar * 0.5f);
-                float oz = alongX ? sign * (half - bar * 0.5f) : 0f;
+                    ? new Vector3(halfX * 2f, bar, bar)
+                    : new Vector3(bar, bar, halfZ * 2f);
+                float ox = alongX ? 0f : sign * (halfX - bar * 0.5f);
+                float oz = alongX ? sign * (halfZ - bar * 0.5f) : 0f;
 
                 var bottom = Cube($"Frame_Bottom_{i}", Vector3.zero, size, matFrame, caseRoot.transform);
                 bottom.transform.localPosition = new Vector3(ox, bar * 0.5f, oz);

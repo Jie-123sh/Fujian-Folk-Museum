@@ -15,7 +15,7 @@ namespace ShanhaiBamin.EditorTools
     /// 为什么门厅要做一套介绍而不只放一块地图：
     /// 观众出生在门厅，前 30 秒决定他知不知道"这个馆讲什么、按什么顺序看、
     /// 东西能不能拿"。这三件事分别交给三样东西——
-    /// 门楣上的馆名匾（抬头就知道馆名）、西墙的导览图（动线和四厅主题一目了然）、
+    /// 门楣上的馆名匾（抬头就知道馆名）、西墙的导览图（动线和六厅主题一目了然）、
     /// 开馆磬加灯光渐亮（给"入馆"一个起点，像老宅开门先闻声）。
     ///
     /// 画布全部在构建期生成（Editor 里直接建好），理由同 PlateLabel：
@@ -26,15 +26,27 @@ namespace ShanhaiBamin.EditorTools
         const string MaterialDir = "Assets/_Project/Materials";
         const string InfoDir = "Assets/_Project/Resources/Exhibits";
 
-        // 平面图的比例：世界 1 m = 图上 0.03 m。
-        // 门厅南墙(z=-5)到海面远端(z≈92) 约 97 m，压进 2.9 m 长的背板。
-        const float PlanScale = 0.03f;
-        const float PlanY = 0.42f;     // 图带在背板局部坐标里的高度中心
+        // 导览图的比例：世界 1 m = 图上 2.2 cm。
+        // 全馆南北 68 m（门厅南墙 z=-6 到海面 z=62）、东西 54 m（x -10..44），
+        // 压成 1.50 m × 1.20 m 的俯视图。
+        const float PlanScale = 0.022f;
+        const float PlanZ0 = -6f;      // 图左缘对应的世界 z
+        const float PlanX0 = -10f;     // 图下缘对应的世界 x
+        const float PlanFace = 0.04f;  // 图块凸出背板面的位置
+        const float PlanLeft = -0.748f; // 图左缘在板面上的横向位置
+        const float PlanBottom = -0.30f;
+
+        // 背板尺寸：U 形要同时表达南北与东西，1.8 米高的老板放不下图，
+        // 长高到 2.15 m（图占上半，文字带占下半）。下缘 0.98 m 落在墙裙上沿之上，
+        // 整块板不许压到砖面上——压上去像"挂歪了"。
+        const float BoardH = 2.15f;
+        const float BoardL = 2.70f;
 
         static Material matPlate;    // 深色底：馆名匾、导览图厅块
         static Material matBoard;    // 浅色底：导览图背板
         static Material matAccent;   // 闽红：当前位置标记
         static Material matPlanSea;  // 导览图上的海
+        static Material matConn;     // 导览图上的走廊（比厅块浅一档，图上看得出"连着但不是一个厅"）
 
         /// <summary>在门厅（z -5..5）里放入馆序三件套。SceneBuilder.Build 末尾调用。</summary>
         public static void BuildAll(Transform museumRoot)
@@ -51,6 +63,7 @@ namespace ShanhaiBamin.EditorTools
             matBoard = LoadSimple("M_Plinth", Palette.Hex("#CFC9BC"), 0.22f);
             matAccent = LoadSimple("M_IntroAccent", Palette.Hex("#97432E"), 0.1f);
             matPlanSea = LoadSimple("M_IntroPlanSea", Palette.Hex("#46687A"), 0.3f);
+            matConn = LoadSimple("M_IntroPlanConn", Palette.Hex("#8A8478"), 0.1f);
         }
 
         static Material LoadSimple(string name, Color color, float gloss)
@@ -152,62 +165,106 @@ namespace ShanhaiBamin.EditorTools
         // ---------- 导览图墙 ----------
 
         /// <summary>
-        /// 西墙整面导览图：上半是全馆平面（五厅加走廊一条线，红点是当前位置），
-        /// 下半是四厅一句话。走近到 2.8 米内弹出欢迎讲解卡。
+        /// 西墙整面导览图：上半是全馆俯视平面（U 形一圈，红点是当前位置），
+        /// 下半是各厅一句话。走近到 2.8 米内弹出欢迎讲解卡。
+        ///
+        /// 图的朝向由墙决定，不能照抄"北上南下"：板面横轴是南北、竖轴是世界上下，
+        /// 俯视图只能横着放——北朝右、东朝上（右上角有"北"字和方向条）。
+        /// 所以厅块按 (x → 板面纵轴, z → 板面横轴) 落位，走廊表与 SceneBuilder 一一对应。
         /// </summary>
         static void BuildGuideBoard(Transform museumRoot)
         {
             var root = new GameObject("IntroGuideBoard");
             root.transform.SetParent(museumRoot, false);
             // 西墙内皮 x=-5.85，背板厚 6 厘米，心让出来
-            root.transform.position = new Vector3(-5.82f, 1.75f, 0.3f);
+            root.transform.position = new Vector3(-5.82f, 2.05f, 0.3f);
             var t = root.transform;
 
-            Cube("Board", Vector3.zero, new Vector3(0.06f, 1.8f, 3.4f), matBoard, t);
+            Cube("Board", Vector3.zero, new Vector3(0.06f, BoardH, BoardL), matBoard, t);
 
-            // 平面图：一块厅一个深色片，走廊一条细带。局部坐标：+Z 北、+Y 上。
-            // 注意朝向：屋内在局部 +X 一侧，板厚 6 厘米，图块一律凸出板面再让半个厚度。
-            const float face = 0.04f;
-            Hall(t, face, "Hall_Z0", -1.30f, 0.30f, 0.36f);
-            Strip(t, face, "Corr_1", -1.09f, 0.12f);
-            Disc(t, face, "Hall_Z1", -0.85f, 0.36f);
-            Strip(t, face, "Corr_2", -0.61f, 0.12f);
-            Hall(t, face, "Hall_Z2", -0.27f, 0.54f, 0.27f);
-            Strip(t, face, "Corr_3", 0.07f, 0.12f);
-            Hall(t, face, "Hall_Z3", 0.31f, 0.36f, 0.48f);
-            Strip(t, face, "Corr_4", 0.55f, 0.12f);
-            Hall(t, face, "Hall_Z4", 0.85f, 0.48f, 0.60f);
-            Cube("Plan_Sea", new Vector3(face, PlanY, 1.28f), new Vector3(0.02f, 0.60f, 0.38f), matPlanSea, t);
+            // 木框：背板跟墙同色，不框一圈就是"几块黑片浮在白墙上"。
+            // 框压在板面上 2 cm，四边各留 10 cm 边距。
+            var wood = LoadSimple("M_GuideFrame", Palette.Hex("#4A3826"), 0.12f);
+            const float fw = 0.09f;
+            float fxx = 0.034f;
+            float hy = BoardH * 0.5f, hl = BoardL * 0.5f;
+            Cube("Guide_Frame_T", new Vector3(fxx, hy + fw * 0.5f, 0f), new Vector3(0.035f, fw, BoardL + fw * 2f), wood, t);
+            Cube("Guide_Frame_B", new Vector3(fxx, -hy - fw * 0.5f, 0f), new Vector3(0.035f, fw, BoardL + fw * 2f), wood, t);
+            Cube("Guide_Frame_S", new Vector3(fxx, 0f, -hl - fw * 0.5f), new Vector3(0.035f, BoardH, fw), wood, t);
+            Cube("Guide_Frame_N", new Vector3(fxx, 0f, hl + fw * 0.5f), new Vector3(0.035f, BoardH, fw), wood, t);
 
-            // 当前位置：红点钉在门厅图块上部（下半留给厅名）
-            Cube("PlanMarker", new Vector3(face + 0.005f, PlanY + 0.10f, -1.30f), new Vector3(0.03f, 0.07f, 0.07f), matAccent, t);
+            // 厅块：直接给世界 (x, z) 与平面尺寸，落位由 PV / PH 换算。
+            // 顺序与 SceneBuilder 的房间表一致（0 门厅 … 5 尾厅），另加出馆门斗。
+            PlanBlock(t, "Hall_Z0", 0f, 0f, 12f, 10f, matPlate);
+            PlanDisc(t, "Hall_Z1", 0f, 15f, 12f);
+            PlanBlock(t, "Hall_Z2", 0f, 34f, 9f, 18f, matPlate);
+            PlanBlock(t, "Hall_Z3", 0f, 53f, 16f, 12f, matPlate);
+            PlanBlock(t, "Hall_Z5", 30f, 35f, 14f, 12f, matPlate);
+            PlanBlock(t, "Hall_Z4", 30f, 53f, 20f, 16f, matPlate);
+            PlanBlock(t, "Hall_Lobby", 30f, 24f, 4f, 4f, matPlate);
 
-            // 厅名：小签贴在每块厅图下方。海面不签。
-            HallTag("门厅", -1.30f);
-            HallTag("山厅", -0.85f);
-            HallTag("茶厅", -0.27f);
-            HallTag("厝厅", 0.31f);
-            HallTag("海厅", 0.85f);
+            // 走廊：与 SceneBuilder.Corridors 表一一对应（西臂三段 / 北折东廊 / 东臂两段）
+            PlanBlock(t, "Corr_1", 0f, 7f, 3f, 4f, matConn);
+            PlanBlock(t, "Corr_2", 0f, 23f, 3f, 4f, matConn);
+            PlanBlock(t, "Corr_3", 0f, 45f, 3f, 4f, matConn);
+            PlanBlock(t, "Corr_4", 14f, 53f, 12f, 4f, matConn);
+            PlanBlock(t, "Corr_5", 30f, 43f, 3f, 4f, matConn);
+            PlanBlock(t, "Corr_6", 30f, 27.5f, 3f, 3f, matConn);
+
+            // 海：贴着海厅北面，图上在图的最右（北在右）
+            PlanBlock(t, "Plan_Sea", 30f, 68f, 20f, 14f, matPlanSea);
+
+            // 当前位置：红点钉在门厅南半，避开厅名签（签占中间一条）
+            Cube("PlanMarker", new Vector3(PlanFace + 0.012f, -0.175f, PH(-3.2f)),
+                new Vector3(0.03f, 0.07f, 0.07f), matAccent, t);
+
+            // 厅名直接印在深色厅块上（浅字深底才读得出）
+            PlanLabel(t, "门厅", PH(0f), PV(0f), new Vector2(0.19f, 0.10f), 54);
+            PlanLabel(t, "山厅", PH(15f), PV(0f), new Vector2(0.19f, 0.10f), 54);
+            PlanLabel(t, "茶厅", PH(34f), PV(0f), new Vector2(0.22f, 0.10f), 58);
+            PlanLabel(t, "厝厅", PH(53f), PV(0f), new Vector2(0.20f, 0.10f), 54);
+            PlanLabel(t, "海厅", PH(53f), PV(30f), new Vector2(0.24f, 0.12f), 62);
+            PlanLabel(t, "尾厅", PH(35f), PV(30f), new Vector2(0.19f, 0.10f), 54);
+            PlanLabel(t, "海", PH(68f), PV(30f), new Vector2(0.16f, 0.10f), 56);
+
+            // "出馆"：门斗本身只有 4×4 m，图上是 10 厘米的小方块，字写不进去，
+            // 另起一块闽红底牌贴在它左侧——浅字压在浅色背板上根本看不见。
+            Cube("Plan_ExitPlate", new Vector3(PlanFace, PV(30f), -0.282f),
+                new Vector3(0.02f, 0.10f, 0.30f), matAccent, t);
+            PlanLabel(t, "出馆", -0.282f, PV(30f), new Vector2(0.30f, 0.10f), 48);
+
+            // 右上角"北"：一条方向条 + 一个字，说明这张图是横着放的
+            Cube("PlanNorthBar", new Vector3(PlanFace, 0.86f, 0.95f), new Vector3(0.02f, 0.024f, 0.28f), matPlate, t);
+            var northCanvas = MakeCanvas(t, "Tag_北", new Vector2(0.17f, 0.12f),
+                new Vector3(PlanFace + 0.022f, 0.86f, 0.72f), Quaternion.Euler(0f, -90f, 0f));
+            var northTxt = MakeText(northCanvas.transform, "Name", 54, Palette.Hex("#4A3728"), TextAnchor.MiddleCenter);
+            var northRect = northTxt.rectTransform;
+            northRect.anchorMin = Vector2.zero;
+            northRect.anchorMax = Vector2.one;
+            northRect.offsetMin = Vector2.zero;
+            northRect.offsetMax = Vector2.zero;
+            northTxt.text = "北";
 
             // 下半的文字带
-            var canvas = MakeCanvas(t, "GuideCanvas", new Vector2(2.9f, 1.0f),
-                new Vector3(0.045f, -0.44f, 0f), Quaternion.Euler(0f, -90f, 0f));
+            var canvas = MakeCanvas(t, "GuideCanvas", new Vector2(2.40f, 0.60f),
+                new Vector3(0.045f, -0.72f, 0f), Quaternion.Euler(0f, -90f, 0f));
 
-            var title = MakeText(canvas.transform, "Title", 74, Palette.Hex("#4A3728"), TextAnchor.UpperLeft);
+            var title = MakeText(canvas.transform, "Title", 70, Palette.Hex("#4A3728"), TextAnchor.UpperLeft);
             var titleRect = title.rectTransform;
-            titleRect.anchorMin = new Vector2(0f, 0.80f);
+            titleRect.anchorMin = new Vector2(0f, 0.74f);
             titleRect.anchorMax = new Vector2(1f, 1f);
             titleRect.offsetMin = new Vector2(16f, 0f);
-            titleRect.offsetMax = new Vector2(-16f, -6f);
-            title.text = "参观导览 · 一条动线，由山入海";
+            titleRect.offsetMax = new Vector2(-16f, -4f);
+            title.text = "参观导览 · 由山入海，一圈走完";
 
-            var body = MakeText(canvas.transform, "Body", 54, Palette.Hex("#2E2C28"), TextAnchor.UpperLeft);
+            var body = MakeText(canvas.transform, "Body", 50, Palette.Hex("#2E2C28"), TextAnchor.UpperLeft);
             var bodyRect = body.rectTransform;
             bodyRect.anchorMin = new Vector2(0f, 0f);
-            bodyRect.anchorMax = new Vector2(1f, 0.80f);
-            bodyRect.offsetMin = new Vector2(16f, 6f);
-            bodyRect.offsetMax = new Vector2(-16f, -4f);
+            bodyRect.anchorMax = new Vector2(1f, 0.74f);
+            bodyRect.offsetMin = new Vector2(16f, 4f);
+            bodyRect.offsetMax = new Vector2(-16f, -2f);
             body.text =
+                "顺序：门厅、山厅、茶厅、厝厅，东折过海厅，尾厅出来就是出馆门。\n" +
                 "山厅 · 闽西客家 —— 土楼、夯杵、蓝衫\n" +
                 "茶厅 · 闽南茶事 —— 做茶、焙茶、吃茶\n" +
                 "厝厅 · 红砖古厝 —— 一座天井里的家\n" +
@@ -221,17 +278,20 @@ namespace ShanhaiBamin.EditorTools
             soTrigger.ApplyModifiedPropertiesWithoutUndo();
 
             var panel = root.gameObject.AddComponent<InfoPanel>();
+            // 名称条抬到图幅上缘之上：贴在板上会和画面 Z-fighting
+            var tag = root.gameObject.AddComponent<NameTag>();
+            var soTag = new SerializedObject(tag);
+            soTag.FindProperty("localAnchor").vector3Value = new Vector3(0f, 2.35f, 0f);
+            soTag.ApplyModifiedPropertiesWithoutUndo();
             var soPanel = new SerializedObject(panel);
-            soPanel.FindProperty("sizeMeters").vector2Value = new Vector2(0.72f, 0.5f);
-            soPanel.FindProperty("offset").vector3Value = new Vector3(1.15f, 0.45f, 0f);   // 朝走道一侧浮出
-            soPanel.FindProperty("titleFontSize").intValue = 32;
-            soPanel.FindProperty("bodyFontSize").intValue = 20;
+            // 卡片原来浮在图正前方 1.15 m，把整幅导览图挡掉一半。
+            // 挪到图幅上缘、离墙 0.95 m——抬头看匾、低头看图的视线上方，不压图。
             soPanel.ApplyModifiedPropertiesWithoutUndo();
 
             var exhibit = root.gameObject.AddComponent<ExhibitPoint>();
             var so = new SerializedObject(exhibit);
             so.FindProperty("info").objectReferenceValue = MakeWelcomeInfo();
-            so.FindProperty("panel").objectReferenceValue = panel;
+            so.FindProperty("nameTag").objectReferenceValue = tag;
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
@@ -251,7 +311,8 @@ namespace ShanhaiBamin.EditorTools
             info.region = "门厅";
             info.description =
                 "欢迎来到山海八闽民俗馆。全馆一条动线，由山入海：先上山厅看客家的土楼与蓝衫，" +
-                "再到茶厅闻焙茶火气，进厝厅站一站天井底下，最后在海厅登福船、望妈祖。\n\n" +
+                "再到茶厅闻焙茶火气，进厝厅站一站天井底下，东折进海厅登福船、望妈祖，" +
+                "最后在尾厅看一句话，从南门出馆。\n\n" +
                 "展台上的器物可以拿起来细看；带摇柄的，抓住转一转。" +
                 "导览图墙就在旁边，出发前先看一眼。";
             info.isReplica = false;
@@ -259,19 +320,28 @@ namespace ShanhaiBamin.EditorTools
             return info;
         }
 
-        // 平面图的小件：局部坐标里摆，(厚 2 厘米, 宽×比例, 长×比例)
+        // 平面图的小件。
+        // 板面坐标系：横轴 = 世界 z（北在右），纵轴 = 世界 x（东在上），厚 2 厘米。
+        // 两个换算式是所有图元的唯一入口——改比例只改 PlanScale，别处不用动。
 
-        static void Hall(Transform parent, float face, string name, float z, float len, float width)
+        static float PH(float z)
         {
-            Cube(name, new Vector3(face, PlanY, z), new Vector3(0.02f, width, len), matPlate, parent);
+            return PlanLeft + PlanScale * (z - PlanZ0);
         }
 
-        static void Strip(Transform parent, float face, string name, float z, float len)
+        static float PV(float x)
         {
-            Cube(name, new Vector3(face, PlanY, z), new Vector3(0.02f, 0.10f, len), matPlate, parent);
+            return PlanBottom + PlanScale * (x - PlanX0);
         }
 
-        static void Disc(Transform parent, float face, string name, float z, float dia)
+        static void PlanBlock(Transform parent, string name, float x, float z,
+            float sizeX, float sizeZ, Material mat)
+        {
+            Cube(name, new Vector3(PlanFace, PV(x), PH(z)),
+                new Vector3(0.02f, sizeX * PlanScale, sizeZ * PlanScale), mat, parent);
+        }
+
+        static void PlanDisc(Transform parent, string name, float x, float z, float dia)
         {
             // 圆厅在图上是一个圆：圆柱默认轴是 Y，绕 Z 转 90° 让轴向 X（垂直板面），
             // 圆面就落在板平面里，厚度和厅块一致。不转的话圆柱是一根从板里
@@ -279,9 +349,9 @@ namespace ShanhaiBamin.EditorTools
             var disc = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             disc.name = name;
             disc.transform.SetParent(parent, false);
-            disc.transform.localPosition = new Vector3(face, PlanY, z);
+            disc.transform.localPosition = new Vector3(PlanFace, PV(x), PH(z));
             disc.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
-            disc.transform.localScale = new Vector3(dia, 0.02f, dia);
+            disc.transform.localScale = new Vector3(dia * PlanScale, 0.02f, dia * PlanScale);
             var mr = disc.GetComponent<MeshRenderer>();
             if (mr != null)
             {
@@ -294,24 +364,19 @@ namespace ShanhaiBamin.EditorTools
             }
         }
 
-        static void HallTag(string text, float z)
+        static void PlanLabel(Transform parent, string text, float h, float v,
+            Vector2 size, int fontSize)
         {
-            // 挂到 IntroGuideBoard 下：厅名直接印在深色厅块上（浅字深底才读得出）
-            var board = GameObject.Find("IntroGuideBoard");
-            if (board == null)
-            {
-                return;
-            }
+            // 画布转 -90°：局部 +X 变成图上的"北"（板面横向），与文字阅读方向一致
+            var canvas = MakeCanvas(parent, $"Tag_{text}", size,
+                new Vector3(PlanFace + 0.022f, v, h), Quaternion.Euler(0f, -90f, 0f));
 
-            var canvas = MakeCanvas(board.transform, $"Tag_{text}", new Vector2(0.32f, 0.12f),
-                new Vector3(0.062f, PlanY, z), Quaternion.Euler(0f, -90f, 0f));
-
-            var txt = MakeText(canvas.transform, "Name", 56, Palette.Hex("#EDE6D6"), TextAnchor.MiddleCenter);
+            var txt = MakeText(canvas.transform, "Name", fontSize, Palette.Hex("#EDE6D6"), TextAnchor.MiddleCenter);
             var r = txt.rectTransform;
             r.anchorMin = Vector2.zero;
             r.anchorMax = Vector2.one;
-            r.offsetMin = new Vector2(4f, 0f);
-            r.offsetMax = new Vector2(-4f, 0f);
+            r.offsetMin = new Vector2(2f, 0f);
+            r.offsetMax = new Vector2(-2f, 0f);
             txt.text = text;
         }
 

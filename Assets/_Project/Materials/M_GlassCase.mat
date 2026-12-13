@@ -25,10 +25,10 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
-    - _Glossiness: 0.95
+    - _Glossiness: 0.45
     - _Metallic: 0
     - _RimPower: 3.5
     - _RimStrength: 0.15
     m_Colors:
-    - _Color: {r: 0.7, g: 0.8, b: 0.85, a: 0.05}
+    - _Color: {r: 0.72, g: 0.8, b: 0.84, a: 0.05}
   m_BuildTextureStacks: []

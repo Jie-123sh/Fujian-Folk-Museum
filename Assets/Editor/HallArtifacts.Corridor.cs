@@ -41,8 +41,20 @@ namespace ShanhaiBamin.EditorTools
             }
         }
 
-        // 四条走廊的 z 中心：5..9 / 21..25 / 43..47 / 59..63
-        static readonly float[] CorridorCenters = { 7f, 23f, 45f, 61f };
+        // 走廊中点。U 形平面之后走廊变成六段：前三条是西臂的南北廊，
+        // 第四条是厝厅通海厅的东廊（东西向，12 m），后两条短廊接尾厅与出馆门斗。
+        static readonly Vector3[] CorridorMid =
+        {
+            new Vector3(0f, 0f, 7f),
+            new Vector3(0f, 0f, 23f),
+            new Vector3(0f, 0f, 45f),
+            new Vector3(14f, 0f, 53f),
+            new Vector3(30f, 0f, 43f),
+            new Vector3(27f, 0f, 27.5f),
+        };
+
+        // 走廊轴线是否沿 X（只有东廊是），决定挂画落在哪面墙、朝哪个方向
+        static readonly bool[] CorridorAlongX = { false, false, false, true, false, false };
 
         static readonly CorridorPiece[] Pieces =
         {
@@ -58,9 +70,9 @@ namespace ShanhaiBamin.EditorTools
                 "漆线缠出龙凤浮凸在黑漆底上，一条线要绕一天。"),
             new CorridorPiece(2, -1, +1.0f, 3f, "C3_06_RidgeDraft", "燕尾脊墨线样图", "清代", "闽南",
                 "匠人起样先画墨线，脊高几寸、翘角几分，图上都有定数。"),
-            new CorridorPiece(3, +1, -1.0f, 4f, "C4_07_RouteMap", "海上丝路航线图", "明代", "闽南沿海",
+            new CorridorPiece(3, +1, -2.4f, 4f, "C4_07_RouteMap", "海上丝路航线图", "明代", "闽南沿海",
                 "从月港出发，经吕宋到马尼拉，帆影三千里。"),
-            new CorridorPiece(3, -1, +1.0f, 3f, "C4_08_Qiaopi", "侨批银信", "民国", "闽南沿海",
+            new CorridorPiece(3, -1, +2.4f, 3f, "C4_08_Qiaopi", "侨批银信", "民国", "闽南沿海",
                 "一纸侨批银几元，家书抵万金，批脚走巷穿村送到灶前。"),
         };
 
@@ -79,14 +91,22 @@ namespace ShanhaiBamin.EditorTools
             foreach (var p in Pieces)
             {
                 n++;
-                float z = CorridorCenters[p.corridor] + p.zOffset;
-                float x = p.side * 1.33f; // 走廊墙内壁在 ±1.35，留 2 mm 防闪面
+                // 走廊墙内壁在 ±1.35，挂画退到 ±1.33，留 2 mm 防闪面
+                var mid = CorridorMid[p.corridor];
+                bool alongX = CorridorAlongX[p.corridor];
+                Vector3 pos = alongX
+                    ? mid + new Vector3(p.zOffset, 0f, p.side * 1.33f)
+                    : mid + new Vector3(p.side * 1.33f, 0f, p.zOffset);
 
                 var root = new GameObject($"CorrArt_{n:00}");
                 root.transform.SetParent(museumRoot, false);
-                root.transform.position = new Vector3(x, 0f, z);
-                // 东墙（+1.33）的画面朝西（-x），西墙朝东；Plane→Cube 的 +z 面即画面
-                root.transform.rotation = Quaternion.Euler(0f, p.side > 0 ? -90f : 90f, 0f);
+                root.transform.position = pos;
+                // 东西向的东廊：北墙（+z）画面朝南、南墙朝北；
+                // 南北向的走廊：东墙画面朝西、西墙朝东。Plane→Cube 的 +z 面即画面。
+                float yaw = alongX
+                    ? (p.side > 0 ? 180f : 0f)
+                    : (p.side > 0 ? -90f : 90f);
+                root.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
 
                 // 背板：深木框底
                 Part(root.transform, "Backboard", PrimitiveType.Cube,
@@ -113,24 +133,29 @@ namespace ShanhaiBamin.EditorTools
                 soLabel.ApplyModifiedPropertiesWithoutUndo();
                 label.EnsureBuilt();
 
-                // 走近弹卡片：info 由 MakeInfo 落成资产，panel 抬到画上方
+                // 走近弹卡片：卡片与展柜统一到 0.85×0.56 / 44·26，
+                // 位置也统一成"挂在展品前方"，走廊里抬头就是，不用凑近
                 var trigger = root.AddComponent<ProximityTrigger>();
                 var soTrigger = new SerializedObject(trigger);
-                soTrigger.FindProperty("radius").floatValue = 2.2f;
+                soTrigger.FindProperty("radius").floatValue = 2.6f;
                 soTrigger.ApplyModifiedPropertiesWithoutUndo();
 
                 var panel = root.AddComponent<InfoPanel>();
+                // 名称条浮在画框上沿、离墙 0.28 m：贴墙会进到画布里看不见
+                var tag = root.AddComponent<NameTag>();
+                var soTag = new SerializedObject(tag);
+                soTag.FindProperty("localAnchor").vector3Value = new Vector3(0f, 1.75f, 0.28f);
+                soTag.ApplyModifiedPropertiesWithoutUndo();
                 var soPanel = new SerializedObject(panel);
-                soPanel.FindProperty("sizeMeters").vector2Value = new Vector2(0.6f, 0.4f);
-                soPanel.FindProperty("offset").vector3Value = new Vector3(0f, 2.05f, 0.55f);
-                soPanel.FindProperty("titleFontSize").intValue = 30;
-                soPanel.FindProperty("bodyFontSize").intValue = 20;
+                // 12/13 实机：卡片挂在 2.2 m，站在画前一抬头才看得到，像挂在梁上。
+                // 压到 1.6 m 平视高度；离墙 0.6 m 又太靠外、走到画前糊一脸，
+                // 收回 0.3 m——刚好浮在画框前一掌，走廊里侧身也过得去。
                 soPanel.ApplyModifiedPropertiesWithoutUndo();
 
                 var exhibit = root.AddComponent<ExhibitPoint>();
                 var soEx = new SerializedObject(exhibit);
                 soEx.FindProperty("info").objectReferenceValue = AssetDatabase.LoadAssetAtPath<InspectableInfo>($"{InfoDir}/{p.assetName}.asset");
-                soEx.FindProperty("panel").objectReferenceValue = panel;
+                soEx.FindProperty("nameTag").objectReferenceValue = tag;
                 soEx.ApplyModifiedPropertiesWithoutUndo();
 
                 // 每幅一盏小灯：贴着画框上沿往画芯打，别把周围白墙照亮成灯箱
