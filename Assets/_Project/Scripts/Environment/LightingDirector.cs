@@ -277,31 +277,52 @@ namespace ShanhaiBamin.Environment
 
         void Apply(Snap s, bool teleport)
         {
+            // 0) 全院氛围倍率：1 = 白天，<1 = 夜里（AmbienceSwitcher 改这个）
+            float scale = Mathf.Clamp(AmbienceScale, 0.05f, 2f);
+            Color ambient = Color.Lerp(s.ambient, NightTint, Mathf.Clamp01(1f - scale));
+
             // 1) 雾：密度为 0 时关掉 fog，否则渲染开销白付
-            bool hasFog = s.fogDensity > 0.0001f;
+            float density = s.fogDensity * scale;
+            bool hasFog = density > 0.0001f;
             RenderSettings.fog = hasFog;
             if (hasFog)
             {
                 RenderSettings.fogMode = FogMode.Exponential;
-                RenderSettings.fogColor = s.fog;
-                RenderSettings.fogDensity = s.fogDensity;
+                RenderSettings.fogColor = Color.Lerp(s.fog, NightTint, Mathf.Clamp01(1f - scale));
+                RenderSettings.fogDensity = density;
             }
 
             // 2) 环境光
             RenderSettings.ambientMode = AmbientMode.Flat;
-            RenderSettings.ambientLight = s.ambient;
-            RenderSettings.ambientIntensity = s.ambientIntensity;
+            RenderSettings.ambientLight = ambient;
+            RenderSettings.ambientIntensity = s.ambientIntensity * scale;
 
             // 3) 主光
             if (mainLight != null)
             {
                 mainLight.color = s.light;
-                mainLight.intensity = s.lightIntensity;
+                mainLight.intensity = s.lightIntensity * scale;
             }
 
             // 4) 全局染色：材质基础色乘这个，白色器物在暖厅会自然偏暖。
             //    只做 75% 的混合，全量混合会让海厅的冷蓝把器物压成灰。
-            Shader.SetGlobalColor(AmbientTintId, Color.Lerp(Color.white, s.ambient, 0.75f));
+            Shader.SetGlobalColor(AmbientTintId, Color.Lerp(Color.white, ambient, 0.75f));
+        }
+
+        /// <summary>全院氛围倍率。1 = 白天，0.35 = 夜里。由 AmbienceSwitcher 写入。</summary>
+        public static float AmbienceScale = 1f;
+
+        /// <summary>夜间环境色的去处：偏冷的深蓝，和馆内的暖灯形成对比。</summary>
+        public static Color NightTint = new Color(0.10f, 0.13f, 0.22f);
+
+        /// <summary>改了 AmbienceScale 之后立刻重算一次，不等下一次换厅。</summary>
+        public void RefreshAmbience()
+        {
+            if (profile == null)
+            {
+                return;
+            }
+            Apply(SnapshotOf(profile.Get(current)), true);
         }
     }
 }

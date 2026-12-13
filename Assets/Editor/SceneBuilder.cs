@@ -76,6 +76,8 @@ namespace ShanhaiBamin.EditorTools
         static Material matPlinth;
         static Material matEarth;
         static Material matPlate;
+        static Material matGlass;
+        static Material matFrame;
 
         [MenuItem("Shanhai Bamin/2. 生成展厅场景", false, 20)]
         public static void BuildFromMenu()
@@ -133,10 +135,15 @@ namespace ShanhaiBamin.EditorTools
             var sun = BuildMainLight(root);
             BuildZoneSpots(root);
 
+            // 顶部灯具 + 门口总开关（开关受控于这批灯具）
+            BuildCeilingLamps(root);
+            BuildLightSwitch(root);
+
             // 光照总控
             var directorGo = new GameObject("LightingDirector");
             directorGo.transform.SetParent(root, false);
             var director = directorGo.AddComponent<LightingDirector>();
+            directorGo.AddComponent<ShanhaiBamin.Environment.AmbienceSwitcher>();
 
             var profile = AssetDatabase.LoadAssetAtPath<LightingProfile>("Assets/_Project/Resources/LightingProfile.asset");
             if (profile != null)
@@ -153,6 +160,11 @@ namespace ShanhaiBamin.EditorTools
 
             // 检视铭牌：拿起器物时在视野右侧浮出名称与讲解
             BuildInspectLabel(root);
+
+            // 演示截图宿主（只在 -autodemo 启动时工作，正常游玩无副作用）
+            var demo = new GameObject("DemoCapture");
+            demo.transform.SetParent(root, false);
+            demo.AddComponent<ShanhaiBamin.UI.DemoCapture>();
 
             // 环境设置
             RenderSettings.ambientMode = AmbientMode.Flat;
@@ -183,6 +195,46 @@ namespace ShanhaiBamin.EditorTools
             matEarth = LoadOrCreateSurface("M_SurfEarth", Palette.Hex("#C4A377"), Palette.Hex("#7A5B38"), Palette.Hex("#5E462C"), Palette.Hex("#C4A377"), 0.03f, 3);
             matPlinth = LoadOrCreate("M_Plinth", Palette.Hex("#CFC9BC"), 0.22f);
             matPlate = LoadOrCreate("M_Plate", Palette.Hex("#2E2C28"), 0.02f);
+
+            // 展柜玻璃 + 黄铜边框。玻璃必须在 SceneBuilder 里建：
+            // 它的尺寸由台面决定，等 HallArtifacts 摆完器物再包围就晚了。
+            matGlass = LoadOrCreateGlass("M_GlassCase", new Color(0.70f, 0.80f, 0.85f, 0.05f), 0.95f);
+            matFrame = LoadOrCreate("M_FrameBrass", Palette.Hex("#B08A4A"), 0.65f);
+            if (matFrame.HasProperty("_Metallic"))
+            {
+                matFrame.SetFloat("_Metallic", 0.85f);
+                EditorUtility.SetDirty(matFrame);
+            }
+        }
+
+        /// <summary>玻璃材质：走独立的 ShanhaiBamin/Glass（透明队列、不写深度）。</summary>
+        static Material LoadOrCreateGlass(string name, Color color, float gloss)
+        {
+            string path = $"{MaterialDir}/{name}.mat";
+            var shader = Shader.Find("ShanhaiBamin/Glass");
+            if (shader == null)
+            {
+                Debug.LogError("[SceneBuilder] 找不到 ShanhaiBamin/Glass，展柜会变成不透明块。");
+                return LoadOrCreate(name, color, gloss);
+            }
+
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (mat == null)
+            {
+                mat = new Material(shader) { name = name };
+                AssetDatabase.CreateAsset(mat, path);
+            }
+            else if (mat.shader != shader)
+            {
+                mat.shader = shader;
+            }
+
+            mat.SetColor("_Color", color);
+            mat.SetFloat("_Glossiness", gloss);
+            mat.SetFloat("_RimPower", 3.5f);
+            mat.SetFloat("_RimStrength", 0.15f);
+            EditorUtility.SetDirty(mat);
+            return mat;
         }
 
         static Material LoadOrCreate(string name, Color color, float gloss)
@@ -772,6 +824,21 @@ namespace ShanhaiBamin.EditorTools
                     new Vector2(0.55f, 0f),
                 };
 
+                // 长厅（茶厅 9×18）用画廊式排布：沿长轴左右交替、贴两边墙，
+                // 中间留 3 米通道。四角摆法在 18 米进深里会显得空，观众站在门口
+                // 只看得到两个台子，剩下三个被墙角的暗处吃掉。
+                if (r.depth > r.width * 1.4f)
+                {
+                    slots = new Vector2[]
+                    {
+                        new Vector2(-0.86f, -0.84f),
+                        new Vector2(0.86f, -0.42f),
+                        new Vector2(-0.86f, 0.00f),
+                        new Vector2(0.86f, 0.42f),
+                        new Vector2(-0.86f, 0.84f),
+                    };
+                }
+
                 for (int s = 0; s < slots.Length; s++)
                 {
                     // 海厅 0 号槽位让位给福船大件的船台（名字 Plinth_15_Z4
@@ -858,9 +925,101 @@ namespace ShanhaiBamin.EditorTools
             light.type = LightType.Spot;
             light.spotAngle = 38f;
             light.range = 5f;
-            light.intensity = 2.1f;   // 12/12 从 1.6 提上来：厅放大后又加了雾，1.6 的光斑落在器物上已经看不出来
+            light.intensity = 2.6f;   // 12/13：加玻璃罩后柜内偏暗，从 2.1 提到 2.6，仍不进投影（Quest 上 20 盏投影扛不住）
             light.color = new Color(1f, 0.94f, 0.85f);
             light.shadows = LightShadows.None; // 20 盏投影在 Quest 上是吃不消的，实测后再定
+
+            // 展柜：台面以上的玻璃罩 + 黄铜边框（放最后建，方便在 Hierarchy 里单独调）
+            BuildGlassCase(go.transform);
+        }
+
+        /// <summary>
+        /// 展柜玻璃罩：台面 (y=1.1) 上罩一个 0.92 × 0.64 × 0.92 的盒子，
+        /// 四角黄铜立柱 + 上下各一圈横档，玻璃片比边框缩进半个厚度避免 Z-fighting。
+        ///
+        /// 玻璃不带碰撞体：器物自己的 Collider 在台面上，
+        /// 玻璃若带碰撞会挡住抓取射线，表现是"隔着玻璃抓不到展品"。
+        /// </summary>
+        static void BuildGlassCase(Transform plinth)
+        {
+            const float top = 1.1f;       // 台面高度，与 Body 的 1.1 一致
+            const float half = 0.46f;     // 半宽（外侧 0.92，台面 1.0，留 0.04 边）
+            const float height = 0.64f;
+            const float pane = 0.008f;    // 玻璃厚度
+            const float bar = 0.022f;     // 黄铜边框截面
+
+            var caseRoot = new GameObject("GlassCase");
+            caseRoot.transform.SetParent(plinth, false);
+            caseRoot.transform.localPosition = new Vector3(0f, top, 0f);
+
+            Pane(caseRoot.transform, "Glass_Front", new Vector3(0f, height * 0.5f, -half + pane * 0.5f),
+                new Vector3(half * 2f, height, pane));
+            Pane(caseRoot.transform, "Glass_Back", new Vector3(0f, height * 0.5f, half - pane * 0.5f),
+                new Vector3(half * 2f, height, pane));
+            Pane(caseRoot.transform, "Glass_Left", new Vector3(-half + pane * 0.5f, height * 0.5f, 0f),
+                new Vector3(pane, height, half * 2f - pane * 2f));
+            Pane(caseRoot.transform, "Glass_Right", new Vector3(half - pane * 0.5f, height * 0.5f, 0f),
+                new Vector3(pane, height, half * 2f - pane * 2f));
+            Pane(caseRoot.transform, "Glass_Top", new Vector3(0f, height - pane * 0.5f, 0f),
+                new Vector3(half * 2f, pane, half * 2f));
+
+            for (int i = 0; i < 4; i++)
+            {
+                float sx = (i == 0 || i == 2) ? -1f : 1f;
+                float sz = (i < 2) ? -1f : 1f;
+                var post = Cube($"Frame_Post_{i}", Vector3.zero, new Vector3(bar, height, bar), matFrame, caseRoot.transform);
+                post.transform.localPosition = new Vector3(sx * (half - bar * 0.5f), height * 0.5f, sz * (half - bar * 0.5f));
+            }
+
+            // 柜内补光：展台射灯被顶盖挡掉一部分，器物在玻璃里会发闷。
+            // 一盏小点光贴在顶盖下方，只照亮柜内，range 刚好不出玻璃。
+            var glowGo = new GameObject("CaseLight");
+            glowGo.transform.SetParent(caseRoot.transform, false);
+            glowGo.transform.localPosition = new Vector3(0f, height * 0.82f, 0f);
+            var glow = glowGo.AddComponent<Light>();
+            glow.type = LightType.Point;
+            glow.range = 1.3f;
+            glow.intensity = 1.3f;
+            glow.color = new Color(1f, 0.92f, 0.80f);
+            glow.shadows = LightShadows.None;
+
+            for (int i = 0; i < 4; i++)
+            {
+                bool alongX = i < 2;
+                float sign = (i % 2 == 0) ? -1f : 1f;
+                var size = alongX
+                    ? new Vector3(half * 2f, bar, bar)
+                    : new Vector3(bar, bar, half * 2f);
+                float ox = alongX ? 0f : sign * (half - bar * 0.5f);
+                float oz = alongX ? sign * (half - bar * 0.5f) : 0f;
+
+                var bottom = Cube($"Frame_Bottom_{i}", Vector3.zero, size, matFrame, caseRoot.transform);
+                bottom.transform.localPosition = new Vector3(ox, bar * 0.5f, oz);
+                Object.DestroyImmediate(bottom.GetComponent<Collider>());
+
+                var topBar = Cube($"Frame_Top_{i}", Vector3.zero, size, matFrame, caseRoot.transform);
+                topBar.transform.localPosition = new Vector3(ox, height - bar * 0.5f, oz);
+                Object.DestroyImmediate(topBar.GetComponent<Collider>());
+            }
+        }
+
+        static void Pane(Transform parent, string name, Vector3 localPos, Vector3 size)
+        {
+            var go = Cube(name, Vector3.zero, size, matGlass, parent);
+            go.transform.localPosition = localPos;
+
+            var collider = go.GetComponent<Collider>();
+            if (collider != null)
+            {
+                Object.DestroyImmediate(collider);
+            }
+
+            var mr = go.GetComponent<MeshRenderer>();
+            if (mr != null)
+            {
+                mr.shadowCastingMode = ShadowCastingMode.Off;
+                mr.receiveShadows = false;
+            }
         }
 
         // ---------- 灯光 ----------
@@ -899,9 +1058,149 @@ namespace ShanhaiBamin.EditorTools
             light.shadows = LightShadows.None;
         }
 
+        // ---------- 顶部灯具与灯光开关 ----------
+
+        static Material matLampShade;
+        static Material matLampBulb;
+        static readonly List<Light> ceilingLights = new List<Light>();
+
+        /// <summary>
+        /// 各厅顶部吊灯：吊线 + 灯罩 + 发光灯球 + 一盏点光。
+        /// 原来只有射灯看不到灯，抬头找不到光源；灯具本身也做成实体，
+        /// 关灯后灯具还在、只是不亮，开关的效果才读得出来。
+        /// </summary>
+        static void BuildCeilingLamps(Transform parent)
+        {
+            matLampShade = LoadOrCreate("M_LampShade", Palette.Hex("#3B3A36"), 0.45f);
+
+            matLampBulb = LoadOrCreate("M_LampBulb", new Color(1f, 0.90f, 0.72f), 0.3f);
+            if (matLampBulb.HasProperty("_EmissionColor"))
+            {
+                matLampBulb.EnableKeyword("_EMISSION");
+                matLampBulb.SetColor("_EmissionColor", new Color(1f, 0.86f, 0.60f) * 1.6f);
+                matLampBulb.SetFloat("_EmissionStrength", 1.6f);
+                EditorUtility.SetDirty(matLampBulb);
+            }
+
+            var lampRoot = new GameObject("CeilingLamps").transform;
+            lampRoot.SetParent(parent, false);
+            ceilingLights.Clear();
+
+            foreach (var r in Rooms)
+            {
+                int perRow = r.width > 12f ? 2 : 1;
+                int rows = Mathf.Clamp(Mathf.RoundToInt(r.depth / 5.5f), 2, 4);
+                float spanZ = r.depth * 0.55f;
+
+                for (int row = 0; row < rows; row++)
+                {
+                    float z = r.centerZ - spanZ * 0.5f + (rows == 1 ? 0f : spanZ * row / (rows - 1f));
+
+                    for (int col = 0; col < perRow; col++)
+                    {
+                        float x = perRow == 1 ? 0f : (col == 0 ? -r.width * 0.22f : r.width * 0.22f);
+                        MakeLamp(lampRoot, new Vector3(x, r.height, z));
+                    }
+                }
+            }
+
+            Debug.Log($"[SceneBuilder] 顶部灯具 {ceilingLights.Count} 盏");
+        }
+
+        static void MakeLamp(Transform parent, Vector3 ceilingPos)
+        {
+            const float cordLength = 0.55f;
+            const float shadeRadius = 0.20f;
+            const float shadeHeight = 0.16f;
+
+            var root = new GameObject("CeilingLamp");
+            root.transform.SetParent(parent, false);
+            root.transform.position = ceilingPos;
+
+            var cord = Cube("Cord", Vector3.zero, new Vector3(0.012f, cordLength, 0.012f), matFrame, root.transform);
+            cord.transform.localPosition = new Vector3(0f, -cordLength * 0.5f, 0f);
+            Object.DestroyImmediate(cord.GetComponent<Collider>());
+
+            var shade = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            shade.name = "Shade";
+            shade.transform.SetParent(root.transform, false);
+            shade.transform.localPosition = new Vector3(0f, -cordLength - shadeHeight * 0.5f, 0f);
+            shade.transform.localScale = new Vector3(shadeRadius * 2f, shadeHeight * 0.5f, shadeRadius * 2f);
+            var shadeRenderer = shade.GetComponent<MeshRenderer>();
+            if (shadeRenderer != null)
+            {
+                shadeRenderer.sharedMaterial = matLampShade;
+            }
+            Object.DestroyImmediate(shade.GetComponent<Collider>());
+
+            var bulb = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            bulb.name = "Bulb";
+            bulb.transform.SetParent(root.transform, false);
+            bulb.transform.localPosition = new Vector3(0f, -cordLength - shadeHeight * 0.9f, 0f);
+            bulb.transform.localScale = Vector3.one * 0.16f;
+            var bulbRenderer = bulb.GetComponent<MeshRenderer>();
+            if (bulbRenderer != null)
+            {
+                bulbRenderer.sharedMaterial = matLampBulb;
+                bulbRenderer.shadowCastingMode = ShadowCastingMode.Off;
+            }
+            Object.DestroyImmediate(bulb.GetComponent<Collider>());
+
+            var lightGo = new GameObject("Light");
+            lightGo.transform.SetParent(root.transform, false);
+            lightGo.transform.localPosition = new Vector3(0f, -cordLength - shadeHeight, 0f);
+            var light = lightGo.AddComponent<Light>();
+            light.type = LightType.Point;
+            light.range = 9f;
+            light.intensity = 1.5f;
+            light.color = new Color(1f, 0.90f, 0.76f);
+            light.shadows = LightShadows.None;   // 二十多盏投影在 Quest 上跑不动
+
+            ceilingLights.Add(light);
+        }
+
+        /// <summary>
+        /// 门厅左手墙上的灯光总开关：底板 + 拨杆 + GazeInteractable。
+        /// 进门面向 +Z，左手是 -X，所以贴在 x = -width/2 的内侧墙面。
+        /// </summary>
+        static void BuildLightSwitch(Transform parent)
+        {
+            var doorHall = Rooms[0];
+            var go = new GameObject("LightSwitch");
+            go.transform.SetParent(parent, false);
+            go.transform.position = new Vector3(-doorHall.width * 0.5f + 0.16f, 1.35f, -doorHall.depth * 0.18f);
+            go.transform.rotation = Quaternion.Euler(0f, 90f, 0f);   // 墙面朝 +X，开关正面朝厅内
+
+            var plateMat = LoadOrCreate("M_SwitchPlate", Palette.Hex("#E8E2D2"), 0.25f);
+            var plate = Cube("Plate", Vector3.zero, new Vector3(0.20f, 0.28f, 0.03f), plateMat, go.transform);
+            plate.transform.localPosition = new Vector3(0f, 0f, 0.015f);
+
+            var pivot = new GameObject("LeverPivot");
+            pivot.transform.SetParent(go.transform, false);
+            pivot.transform.localPosition = new Vector3(0f, 0.06f, 0.05f);
+
+            var lever = Cube("Lever", Vector3.zero, new Vector3(0.035f, 0.11f, 0.025f), matFrame, pivot.transform);
+            lever.transform.localPosition = new Vector3(0f, -0.055f, 0f);
+            Object.DestroyImmediate(lever.GetComponent<Collider>());
+
+            var switchComp = go.AddComponent<ShanhaiBamin.Environment.LightSwitch>();
+            switchComp.lever = pivot.transform;
+            switchComp.controlled = ceilingLights.ToArray();
+
+            var gaze = go.AddComponent<ShanhaiBamin.Interaction.GazeInteractable>();
+            gaze.prompt = "按 [F] 开 / 关展厅灯光";
+            gaze.promptHeight = 0.30f;
+
+            var soGaze = new SerializedObject(gaze);
+            soGaze.FindProperty("prompt").stringValue = gaze.prompt;
+            soGaze.FindProperty("promptHeight").floatValue = gaze.promptHeight;
+            soGaze.ApplyModifiedPropertiesWithoutUndo();
+
+            UnityEditor.Events.UnityEventTools.AddVoidPersistentListener(gaze.onActivate, switchComp.Toggle);
+        }
+
         /// <summary>
         /// 桌面预览玩家：一个带 CharacterController 的根物体，子物体挂相机。
-        ///
         /// 相机不能直接当根物体：CharacterController 必须和相机分处两层，
         /// 因为行走时根物体负责位移与碰撞，头部只负责俯仰，
         /// 两者混在一起会让上下看的时候整个人跟着转。
@@ -937,6 +1236,13 @@ namespace ShanhaiBamin.EditorTools
 
             // 场景里只能有一个 AudioListener，否则控制台会一直刷警告
             head.AddComponent<AudioListener>();
+
+            // 准星 + 悬停提示 + F 详情。挂在相机上，桌面预览与 XR 相机都能用。
+            head.AddComponent<ShanhaiBamin.UI.GazePromptController>();
+
+            // 收藏手机（P）与俯视地图（M）。都挂在相机下，跟着头走。
+            head.AddComponent<ShanhaiBamin.UI.PhonePanel>();
+            head.AddComponent<ShanhaiBamin.UI.MapPanel>();
 
             rig.AddComponent<ShanhaiBamin.Player.DesktopPreviewWalker>();
         }

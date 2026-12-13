@@ -84,7 +84,16 @@ namespace ShanhaiBamin.Exhibits
             {
                 if (inside && info != null)
                 {
-                    panel.Show(info.displayName, info.BuildShortLine() + "\n\n" + info.description);
+                    // 卡片四行：名称 / 年代·地域 / 材质·工艺 / 讲解。
+                    // 材质与工艺为空时自动少一行，不会留一个空行把卡片撑高。
+                    var body = info.BuildShortLine();
+                    var craft = info.BuildCraftLine();
+                    if (!string.IsNullOrEmpty(craft))
+                    {
+                        body += "\n" + craft;
+                    }
+                    body += "\n\n" + info.description;
+                    panel.Show(info.displayName, body);
                 }
                 else
                 {

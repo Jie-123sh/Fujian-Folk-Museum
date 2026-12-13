@@ -1,0 +1,106 @@
+# 更新日志
+
+本文件记录 2026-12-13 这一轮对展厅的补充：玻璃展柜、展品资料、灯光系统、以及三套运行时界面。
+每条都对应一次 git 提交，按提交顺序排列。
+
+---
+
+## 2026-12-13　f8c74c6　日夜氛围 / 收藏手机 / 俯视地图
+
+### 新增
+| 文件 | 作用 |
+|---|---|
+| `Assets/_Project/Scripts/Environment/AmbienceSwitcher.cs` | 按 `N` 切换日 / 夜，统一改 `LightingDirector.AmbienceScale`（环境光、雾、主光一起乘倍率），夜间把顶部吊灯压到 55% |
+| `Assets/_Project/Scripts/Interaction/Favorites.cs` | 静态收藏夹：`List<InspectableInfo>` + `Changed` 事件，不依赖场景物体，重建场景也不丢 |
+| `Assets/_Project/Scripts/UI/PhonePanel.cs` | 按 `P` 滑出手机：机身 / 屏幕 / 听筒 / Home 键全部用 Primitive 拼；滚轮或点击翻页看收藏 |
+| `Assets/_Project/Scripts/UI/MapPanel.cs` | 按 `M` 打开俯视导览图：五个厅按世界坐标映射，玩家位置是闪烁红点，当前所在厅高亮 |
+| `Assets/_Project/Scripts/UI/DemoCapture.cs` | 演示截图：只在带 `-autodemo` 参数启动时按序打开手机 / 地图 / 夜间并截图，然后退出 |
+| `Assets/Editor/AttachXrUi.cs` | 菜单 `Shanhai Bamin > 9`，把准星 / 手机 / 地图挂到 XR Origin 的相机上 |
+
+### 修改
+- `GazePromptController.cs`
+  - 新增 `G` 键收藏
+  - 准星从单面 Quad 改为「四根细方条 + 中心亮点」：Quad 贴在相机前会被背面剔除，套一层大球又会把中心点整个盖住
+  - 修掉给准星根节点乘 `reticleSize` 导致整组缩到 0.1 毫米的 bug（子物体尺寸是绝对米制）
+- `InspectLabelPanel.cs`：详情面板正文多一行「材质 · 工艺」；新增 `Current` 属性，同一件再按一次 `F` 收起
+- `HallArtifacts.cs`：20 块铭牌统一挂注视交互
+
+---
+
+## 2026-12-13　a781e03　顶部灯具 + 门口灯光开关
+
+### 新增
+| 文件 | 作用 |
+|---|---|
+| `Assets/_Project/Scripts/Environment/LightSwitch.cs` | 灯光总开关：受控灯列表在构建期填充，`Toggle` 时拨杆翻转并在 0.55 秒内 smoothstep 淡出 / 淡入；全灭时关掉 `Light` 组件省灯位 |
+| `Assets/_Project/Scripts/Interaction/GazeInteractable.cs` | 通用注视交互件：悬停时用 `MaterialPropertyBlock` 加自发光（不改共享材质，20 块铭牌不会一起亮），`onActivate` 走 `UnityEvent` |
+| `Assets/_Project/Scripts/UI/GazePromptController.cs` | 挂在相机上：射线 6 米检测，命中时在物件上方浮出世界空间提示条；准星是世界空间小物体（Screen Space 在头显里两眼对不齐） |
+| `Assets/_Project/Scripts/UI/PlateInspector.cs` | 铭牌按 `F` 打开右侧详情面板，同一件再按一次收起 |
+
+### 修改
+- `SceneBuilder.cs`
+  - `BuildCeilingLamps`：按各厅进深铺 **17 盏吊灯**（吊线 + 灯罩 + 自发光灯球 + 点光），宽厅左右两列
+  - `BuildLightSwitch`：门厅左手墙面生成底板 + 黄铜拨杆 + 「灯闸」字样，接 `LightSwitch` 与 `GazeInteractable`
+  - 预览相机挂 `GazePromptController`
+- `HallArtifacts.cs`：`AddPlateLabel` 里给每块铭牌加注视交互，提示「按 [F] 看详情 · 按 [G] 收藏」
+
+### 自检
+```
+[Interact] LightSwitch=1（受控 17 盏） GazeInteractable=21 PlateInspector=20 GazePrompt=1
+[Interact] 开关 onActivate 监听器=1 ；铭牌 onActivate 监听器=1
+[SceneAudit] 通过
+```
+
+---
+
+## 2026-12-13　9123fd0　玻璃展柜 / 画廊式布局 / 展品资料
+
+### 新增
+| 文件 | 作用 |
+|---|---|
+| `Assets/_Project/Art/Shader/Glass.shader` | 展柜玻璃：Built-in Surface 半透明，正视几乎透明、掠射角才反光，不会糊住展品 |
+| `Assets/_Project/Materials/M_GlassCase.mat` | 玻璃材质 |
+| `Assets/_Project/Materials/M_FrameBrass.mat` | 黄铜边框材质 |
+| `Assets/Editor/InteractionAudit.cs` | 交互件自检（开关 / 铭牌 / 准星是否真的在场景里且连上了监听器） |
+| `Assets/Editor/SwitchPreview.cs` | 单独给灯光开关拍近景 |
+| `Assets/Editor/WindowsBuild.cs` | 打 Windows 独立版，用于实机验证运行时界面 |
+
+### 修改
+- `SceneBuilder.cs`
+  - `BuildGlassCase`：台面上 0.92 × 0.64 × 0.92 玻璃罩，四角黄铜立柱 + 上下横档；玻璃**不带碰撞体**（否则会挡住抓取射线）
+  - 柜内加一盏小点光提亮器物；展位射灯从 2.1 提到 2.6
+  - 长厅（茶厅 9 × 18）展位从「四角 + 中位」改成沿长轴左右交替、贴两侧墙的画廊式排布，中间留 3 米通道
+- `InspectableInfo.cs`：新增 `material`（材质）/ `craft`（工艺）字段与 `BuildCraftLine()`，空字段自动省略
+- `HallArtifacts.cs` / `HallArtifacts.Far.cs`：**21 件展品全部补上材质与工艺**
+  - 例：建盏「铁胎黑釉 / 龙窑柴烧，窑变出兔毫油滴」
+  - 例：福船「杉木·桐油灰 / 水密隔舱，榫接钉合后捻缝」
+- `ExhibitPoint.cs`：走近卡片改为四行（名称 / 年代·地域 / 材质·工艺 / 讲解）
+
+---
+
+## 运行方式
+
+1. 用 **Unity 2022.3.62f3c1** 打开工程（本工程是中国版编辑器；用 2022.3 的国际版也行，但会提示版本不一致）
+2. 打开 `Assets/_Project/Scenes/Main.unity`，按 Play
+3. 场景全部由脚本生成，需要重建时执行：
+   ```
+   Unity.exe -batchmode -quit -projectPath . -executeMethod ShanhaiBamin.EditorTools.SceneBuilder.BuildBatch
+   ```
+
+## 操作表
+
+| 按键 | 作用 |
+|---|---|
+| W / A / S / D + 鼠标 | 走动 / 转头（Shift 加速） |
+| F | 准星看向铭牌 → 查看详细介绍（再按收起） |
+| G | 收藏 / 取消收藏 |
+| P | 打开 / 收起收藏手机 |
+| M | 打开 / 收起俯视地图 |
+| N | 日 / 夜氛围切换 |
+| 准星看灯闸 + F | 开 / 关全馆灯光 |
+
+## 已知待办
+
+- 手柄映射：VR 里需要把 F / G 换成手柄扳机，P / M 换成手柄按键
+- 头显场景：跑一次菜单 `Shanhai Bamin > 9. 给 XR 相机挂准星与手机`
+- 工程报告（5–8 页 PDF）尚未撰写

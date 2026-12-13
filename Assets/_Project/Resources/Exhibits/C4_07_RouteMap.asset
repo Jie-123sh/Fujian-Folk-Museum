@@ -16,4 +16,6 @@ MonoBehaviour:
   period: "\u660E\u4EE3"
   region: "\u95FD\u5357\u6CBF\u6D77"
   description: "\u4ECE\u6708\u6E2F\u51FA\u53D1\uFF0C\u7ECF\u5415\u5B8B\u5230\u9A6C\u5C3C\u62C9\uFF0C\u5E06\u5F71\u4E09\u5343\u91CC\u3002"
+  material: 
+  craft: 
   isReplica: 0
