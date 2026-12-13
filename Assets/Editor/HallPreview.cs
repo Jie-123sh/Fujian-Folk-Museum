@@ -38,6 +38,11 @@ namespace ShanhaiBamin.EditorTools
             new Shot { name = "z0_guide", eye = new Vector3(-3.1f, 1.62f, 0.5f), look = new Vector3(-5.7f, 1.55f, 0.3f), zone = 0 },
             // 馆名匾特写：出生点视角抬头
             new Shot { name = "z0_plaque", eye = new Vector3(0f, 1.7f, -3.2f), look = new Vector3(0f, 3.95f, 4.85f), zone = 0 },
+            // 门厅仰视：匾额上方的天花梁纹（主梁 + 椽条 + 望板）在陡角度下糊不糊
+            new Shot { name = "z0_ceiling", eye = new Vector3(0f, 1.60f, 1.6f), look = new Vector3(0f, 4.45f, 4.7f), zone = 0 },
+            // 走廊口仰视：门厅 4.55 m 顶跌到走廊 3.45 m 顶的台阶，是匾额上方那片
+            // "梁纹叠两层"的位置，改完走廊平顶后重点看这里
+            new Shot { name = "z0_corridor_ceiling", eye = new Vector3(0f, 1.60f, 4.10f), look = new Vector3(0f, 3.35f, 7.20f), zone = 0 },
 
             // 山厅是圆厅：中央土楼剖面，展台沿半径 4.4 的圆周摆。
             new Shot { name = "hall_z1_mountain", eye = new Vector3(0f, 1.68f, 9.9f), look = new Vector3(3.4f, 1.15f, 17.4f), zone = 1 },
@@ -89,6 +94,8 @@ namespace ShanhaiBamin.EditorTools
             new Shot { name = "z5_exit", eye = new Vector3(30.0f, 1.65f, 28.6f), look = new Vector3(30.0f, 1.30f, 22.2f), zone = 4 },
             // 门斗东墙的「回到门厅」传送钮
             new Shot { name = "z5_teleport", eye = new Vector3(29.4f, 1.60f, 24.8f), look = new Vector3(31.8f, 1.32f, 23.2f), zone = 4 },
+            // 门斗仰视：4×4、净高 3.65 的小顶，换成平顶望板后还糊不糊
+            new Shot { name = "z5_lobby_ceiling", eye = new Vector3(30.0f, 1.60f, 25.4f), look = new Vector3(30.0f, 3.55f, 22.6f), zone = 4 },
 
             // 海厅观海处的潮汐绞盘，背景就是海面（截图里能看出水位档位）
             new Shot { name = "z4_tide", eye = new Vector3(32.8f, 1.55f, 57.5f), look = new Vector3(32.8f, 1.30f, 59.7f), zone = 4 },
@@ -111,9 +118,8 @@ namespace ShanhaiBamin.EditorTools
             new Shot { name = "corr_east", eye = new Vector3(11.2f, 1.62f, 51.7f), look = new Vector3(14.0f, 1.55f, 54.3f), zone = 3 },
 
             // ---- 12/13 深夜反馈的九个点，各补一个机位，改完直接比对 ----
-            // 山厅单元牌（12/14 合并后山厅只剩这一块，立在门洞右垛）：
-            // 站在厅内西北侧回望，看它是不是正对进门的人、合并后的长导言有没有溢出
-            new Shot { name = "z1_chapter", eye = new Vector3(1.10f, 1.55f, 11.10f), look = new Vector3(2.60f, 1.50f, 10.90f), zone = 1 },
+            // 山厅单元牌近景：12/14 合并后只剩这一块，凑近看长导言有没有溢出牌面
+            new Shot { name = "z1_chapter_close", eye = new Vector3(1.10f, 1.55f, 11.10f), look = new Vector3(2.60f, 1.50f, 10.90f), zone = 1 },
             // 土楼环墙近看：段数加密后斜缝还在不在
             new Shot { name = "z1_tulou_wall", eye = new Vector3(0.35f, 1.50f, 12.90f), look = new Vector3(0.35f, 1.15f, 13.90f), zone = 1 },
             // 茶厅单元牌往西挪 0.43 之后，站在厅内往南门口看

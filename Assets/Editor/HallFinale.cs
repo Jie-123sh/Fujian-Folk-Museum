@@ -596,10 +596,18 @@ namespace ShanhaiBamin.EditorTools
             matPaper = LoadSimple("M_FinalePaper", Palette.Hex("#EFE8D8"), 0.05f);
             matBand = LoadSimple("M_FinaleBand", Palette.Hex("#55524B"), 0.24f);
 
-            // 门斗沿用主馆的墙地顶，免得又多出三套材质对不上色
+            // 门斗沿用主馆的墙地顶，免得又多出三套材质对不上色。
+            // 顶用走廊那块平顶望板：门斗 4×4、净高 3.65，跟走廊同一类小空间，
+            // 厅里那套梁椽贴这么近同样会糊成一片（12/14 走廊顶那件事的同款）。
             matWall = AssetDatabase.LoadAssetAtPath<Material>($"{MaterialDir}/M_SurfWall.mat");
             matFloor = AssetDatabase.LoadAssetAtPath<Material>($"{MaterialDir}/M_SurfFloor.mat");
-            matCeil = AssetDatabase.LoadAssetAtPath<Material>($"{MaterialDir}/M_SurfCeiling.mat");
+            matCeil = AssetDatabase.LoadAssetAtPath<Material>($"{MaterialDir}/M_SurfCeilingLow.mat");
+            if (matCeil == null)
+            {
+                // 门斗在 SceneBuilder.EnsureMaterials 之前也可能被单独调用（预览工具），
+                // 那时平顶材质还没生成，退回厅里的梁椽顶，不至于掉成白板。
+                matCeil = AssetDatabase.LoadAssetAtPath<Material>($"{MaterialDir}/M_SurfCeiling.mat");
+            }
         }
 
         static Material LoadSimple(string name, Color color, float gloss)
