@@ -39,6 +39,30 @@ namespace ShanhaiBamin.Environment
         [Tooltip("进馆时从暗到亮的过渡时长。配合开馆磬，给「入馆」一个起点。0 = 不做开场。")]
         [SerializeField, Range(0f, 8f)] float introFadeSeconds = 4f;
 
+        [Header("潮汐")]
+        [Tooltip("退尽时的雾浓度倍率。由 TideDirector 通过 SetTideFactor 改，别的组件不许直接动这个值。")]
+        [SerializeField, Range(0.1f, 1f)] float dryFogScale = 0.45f;
+
+        float tideFactor;
+        float appliedTide = -1f;
+
+        /// <summary>潮位系数：0 = 满潮，1 = 退尽。只影响雾浓度，不动雾色与灯。</summary>
+        public void SetTideFactor(float tide, float dryScale)
+        {
+            tideFactor = Mathf.Clamp01(tide);
+            dryFogScale = Mathf.Clamp(dryScale, 0.1f, 1f);
+
+            // 同一间厅里转手轮也要立刻看到雾变，不能等走到下一间才刷新。
+            // 但 RefreshAmbience 会把厅间过渡直接落位，转手轮的每一帧都调它，
+            // 玩家正好在门口时会看到光照一跳。按 2% 一档走，肉眼无缝，调用量也可控。
+            if (Mathf.Abs(tideFactor - appliedTide) < 0.02f)
+            {
+                return;
+            }
+            appliedTide = tideFactor;
+            RefreshAmbience();
+        }
+
         /// <summary>玩家进入新展厅时广播，参数是厅的索引 0..4。</summary>
         public event Action<int> ZoneChanged;
 
@@ -281,8 +305,10 @@ namespace ShanhaiBamin.Environment
             float scale = Mathf.Clamp(AmbienceScale, 0.05f, 2f);
             Color ambient = Color.Lerp(s.ambient, NightTint, Mathf.Clamp01(1f - scale));
 
-            // 1) 雾：密度为 0 时关掉 fog，否则渲染开销白付
-            float density = s.fogDensity * scale;
+            // 1) 雾：密度为 0 时关掉 fog，否则渲染开销白付。
+            //    潮位系数由 TideDirector 交过来：潮退雾散，海雾是随水来的。
+            //    倍率只作用在密度上，雾色仍按所在厅的剖面走，山厅的雾不会因为退潮变蓝。
+            float density = s.fogDensity * scale * Mathf.Lerp(1f, dryFogScale, Mathf.Clamp01(tideFactor));
             bool hasFog = density > 0.0001f;
             RenderSettings.fog = hasFog;
             if (hasFog)

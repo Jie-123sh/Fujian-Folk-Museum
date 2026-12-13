@@ -356,9 +356,95 @@ namespace ShanhaiBamin.EditorTools
                 }
             }
 
+            // 两套 rig 必须由 PlayerRigSwitcher 二选一：同时启用会出现两个 MainCamera
+            // 抢 Camera.main、两个 AudioListener 叠加，而且相机来源不确定。
+            bool rigWired = false;
+            var switcher = Object.FindObjectOfType<ShanhaiBamin.Player.PlayerRigSwitcher>(true);
+            if (switcher != null)
+            {
+                var soSwitcher = new SerializedObject(switcher);
+                var soDesktop = soSwitcher.FindProperty("desktopRig");
+                var soXr = soSwitcher.FindProperty("xrRig");
+                rigWired = soDesktop != null && soXr != null
+                           && soDesktop.objectReferenceValue != null
+                           && soXr.objectReferenceValue != null;
+            }
+
             sb.AppendLine($"展签 {plateOk} 块正常 / 器物带音效 {withAudio} 件 / 悬停描边 {hovered} 件 / 茶糊 {pasteOk} 个");
             sb.AppendLine($"新表面：墙 {surfWall} / 地 {surfFloor} / 顶 {surfCeil}");
-            sb.AppendLine($"XR Origin {xrOrigins} 个");
+            sb.AppendLine($"XR Origin {xrOrigins} 个 / 玩家切换器 {(rigWired ? "已接线" : "缺")}");
+
+            // 头显里没有键盘：视线交互必须还有手柄扳机或注视停留这条腿，
+            // 只留 F 键的话，检视、收藏、开关在头显里全部按不动，而场景照样全绿。
+            bool gazeWired = false;
+            int gazeHosts = 0;
+            foreach (var gpc in Object.FindObjectsOfType<ShanhaiBamin.UI.GazePromptController>(true))
+            {
+                gazeHosts++;
+                var soGaze = new SerializedObject(gpc);
+                var soTrigger = soGaze.FindProperty("useControllerTrigger");
+                var soDwell = soGaze.FindProperty("dwellSeconds");
+                bool triggerOn = soTrigger != null && soTrigger.boolValue;
+                float dwell = soDwell != null ? soDwell.floatValue : 0f;
+                if (triggerOn || dwell > 0.2f)
+                {
+                    gazeWired = true;
+                }
+            }
+            sb.AppendLine($"视线交互 {gazeHosts} 处 / VR 输入 {(gazeWired ? "扳机+停留 已开" : "只有键盘")}");
+
+            // 潮汐：手轮在、海面接上、声源接上，三样缺一样「改变环境」就只剩转轮子空转
+            var tide = Object.FindObjectOfType<ShanhaiBamin.Environment.TideDirector>(true);
+            bool tideWheel = false, tideSea = false, tideAudio = false;
+            if (tide != null)
+            {
+                var soTide = new SerializedObject(tide);
+                var pWheel = soTide.FindProperty("wheel");
+                var pSea = soTide.FindProperty("seaPlane");
+                var pSeaR = soTide.FindProperty("seaRenderer");
+                var pAudio = soTide.FindProperty("seaAudio");
+                tideWheel = pWheel != null && pWheel.objectReferenceValue != null;
+                tideSea = pSea != null && pSea.objectReferenceValue != null
+                          && pSeaR != null && pSeaR.objectReferenceValue != null;
+                tideAudio = pAudio != null && pAudio.objectReferenceValue != null;
+            }
+            sb.AppendLine($"潮汐 {(tide != null ? "有总控" : "缺")} / 手轮 {(tideWheel ? "已接" : "缺")}"
+                          + $" / 海面与材质 {(tideSea ? "已接" : "缺")} / 浪声 {(tideAudio ? "已接" : "缺")}");
+
+            if (tide == null || !tideWheel || !tideSea)
+            {
+                bad++;
+                sb.AppendLine("  ✗ 潮汐链路不全：手轮或海面没接上，转手轮海面不会动，「改变环境」变成空转");
+            }
+            else if (!tideAudio)
+            {
+                sb.AppendLine("  ⚠ 潮汐没接海浪声源：水面、雾、材质会变，声音不跟着变");
+            }
+
+            // 文创店：商品、篮子、结算台三件套。少一样 rubric 的「加入购物篮」就没得演示
+            var shopItems = Object.FindObjectsOfType<ShanhaiBamin.Shop.ShopItem>(true);
+            var basket = Object.FindObjectOfType<ShanhaiBamin.Shop.ShoppingBasket>(true);
+            var counter = Object.FindObjectOfType<ShanhaiBamin.Shop.CheckoutCounter>(true);
+            int homeless = 0, priceless = 0;
+            foreach (var item in shopItems)
+            {
+                if (item.home == null) homeless++;
+                if (item.price <= 0f) priceless++;
+            }
+            sb.AppendLine($"文创店 商品 {shopItems.Length} 件 / 篮子 {(basket != null ? "有" : "缺")}"
+                          + $" / 结算台 {(counter != null ? "有" : "缺")}"
+                          + $" / 无原位 {homeless} 件 / 无价格 {priceless} 件");
+
+            if (shopItems.Length < 5 || basket == null || counter == null)
+            {
+                bad++;
+                sb.AppendLine("  ✗ 文创店不全：商品不足 5 件或篮子/结算台缺失，选择物体这条无法演示");
+            }
+            if (homeless > 0 || priceless > 0)
+            {
+                bad++;
+                sb.AppendLine("  ✗ 有商品缺原位或价格：结算后回不去货架，或总价算成 0");
+            }
 
             if (surfFloor == 0 || surfCeil == 0 || surfWall == 0)
             {
@@ -369,6 +455,23 @@ namespace ShanhaiBamin.EditorTools
             {
                 // 这条不计进 bad：它不是接线错误，是整条头显链路还没开始
                 sb.AppendLine("  ⚠ 场景里没有 XR Origin，20 个接近触发器找不到玩家，走近不会弹卡片也不会响");
+            }
+            else if (!rigWired)
+            {
+                bad++;
+                sb.AppendLine("  ✗ 有 XR Origin 但没有 PlayerRigs 切换器（或缺 desktopRig / xrRig 引用），"
+                              + "桌面与头显两套相机会同时抢 MainCamera");
+            }
+
+            if (gazeHosts == 0)
+            {
+                bad++;
+                sb.AppendLine("  ✗ 主相机上没有 GazePromptController，展签悬停与检视全都不触发");
+            }
+            else if (!gazeWired)
+            {
+                bad++;
+                sb.AppendLine("  ✗ 视线交互只认键盘 F，头显里检视 / 收藏 / 开关都按不动（10+10 分的交互项）");
             }
 
             // 入馆序：馆名匾、导览图墙、开馆磬。三样少一样，门厅就没有"介绍环节"。
