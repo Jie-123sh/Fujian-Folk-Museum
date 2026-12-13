@@ -171,6 +171,18 @@ namespace ShanhaiBamin.Player
             controller.Move(new Vector3(0f, verticalVelocity, 0f) * Time.deltaTime);
         }
 
+        /// <summary>
+        /// 把视角与速度整体复位到给定朝向。给 TeleportHome 用：
+        /// 人已经瞬移回门厅，头不能再停留在出馆时的角度上。
+        /// </summary>
+        public void Snap(float yawDegrees)
+        {
+            yaw = yawDegrees;
+            pitch = 0f;
+            verticalVelocity = 0f;
+            ApplyRotation();
+        }
+
         void ApplyRotation()
         {
             transform.localRotation = Quaternion.Euler(0f, yaw, 0f);

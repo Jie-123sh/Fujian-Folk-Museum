@@ -301,6 +301,92 @@ namespace ShanhaiBamin.EditorTools
             li.intensity = 1.6f;
             li.color = new Color(1f, 0.92f, 0.80f);
             li.shadows = LightShadows.None;
+
+            BuildTeleportPost(t);
+        }
+
+        /// <summary>
+        /// 门斗东墙的「回到门厅」传送钮。
+        ///
+        /// 为什么要它：南门是关死的装饰，观众走到这里已是全馆最深处，
+        /// 想再看一遍只能原路穿回 80 多米——那正是这次 U 形改造要消灭的事。
+        /// 真馆的出口通向街道，虚拟馆里最接近的等价物是"一步回到入馆那一刻"，
+        /// 重新走进一遍动线，恰好也是这个馆想让人反复体验的事。
+        ///
+        /// 木牌 + 红色圆钮，做法与门厅灯光开关同一套（GazeInteractable 注视 + F）。
+        /// </summary>
+        static void BuildTeleportPost(Transform lobby)
+        {
+            var post = new GameObject("TeleportPost");
+            post.transform.SetParent(lobby, false);
+            // 东墙内皮在 local x = LobbyHalf - 0.15；贴墙挂，牌面朝西对着进门的人
+            post.transform.localPosition = new Vector3(LobbyHalf - 0.17f, 0f, -0.72f);
+            // 局部 +Z 转向世界 +X（东、插进墙），可读面（-Z）才朝厅内
+            post.transform.rotation = Quaternion.LookRotation(Vector3.right, Vector3.up);
+
+            Box("Board", new Vector3(0f, 1.40f, 0f),
+                new Vector3(0.54f, 0.82f, 0.05f), matDesk, post.transform, true);
+
+            // 圆钮：黄铜座圈 + 红色凸面。圆柱默认轴是 Y，绕 X 转 90 度让轴指向观众
+            var ringMat = LoadSimple("M_TeleRing", Palette.Hex("#8A6A3C"), 0.5f);
+            var ring = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            ring.name = "Ring";
+            ring.transform.SetParent(post.transform, false);
+            ring.transform.localPosition = new Vector3(0f, 1.07f, -0.036f);
+            ring.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            ring.transform.localScale = new Vector3(0.16f, 0.012f, 0.16f);
+            var ringMr = ring.GetComponent<MeshRenderer>();
+            if (ringMr != null)
+            {
+                ringMr.sharedMaterial = ringMat;
+            }
+
+            var buttonMat = LoadSimple("M_TeleButton", Palette.Hex("#9E3B2C"), 0.55f);
+            var button = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            button.name = "Button";
+            button.transform.SetParent(post.transform, false);
+            button.transform.localPosition = new Vector3(0f, 1.07f, -0.042f);
+            button.transform.localScale = new Vector3(0.125f, 0.125f, 0.07f);
+            var buttonMr = button.GetComponent<MeshRenderer>();
+            if (buttonMr != null)
+            {
+                buttonMr.sharedMaterial = buttonMat;
+            }
+
+            // 牌面文字：标题一块、说明一块。字体图集行高不随字号缩放，多行必须拆
+            var title = MakeCanvas(post.transform, "Title", new Vector2(0.54f, 0.16f),
+                new Vector3(0f, 1.62f, -0.028f), Quaternion.identity);
+            var titleTxt = MakeText(title.transform, "Txt", 96, Palette.Hex("#EFE8D8"), TextAnchor.MiddleCenter);
+            Fill(titleTxt, "回到门厅");
+
+            var sub = MakeCanvas(post.transform, "Sub", new Vector2(0.54f, 0.10f),
+                new Vector3(0f, 1.47f, -0.028f), Quaternion.identity);
+            var subTxt = MakeText(sub.transform, "Txt", 44, Palette.Hex("#D8CFBC"), TextAnchor.MiddleCenter);
+            Fill(subTxt, "按此钮，回到入馆那一刻");
+
+            var comp = post.AddComponent<ShanhaiBamin.Interaction.TeleportHome>();
+
+            var gaze = post.AddComponent<ShanhaiBamin.Interaction.GazeInteractable>();
+            gaze.prompt = "按 [F] 回到门厅";
+            gaze.promptHeight = 0.40f;
+
+            var so = new SerializedObject(gaze);
+            so.FindProperty("prompt").stringValue = gaze.prompt;
+            so.FindProperty("promptHeight").floatValue = gaze.promptHeight;
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            UnityEditor.Events.UnityEventTools.AddVoidPersistentListener(gaze.onActivate, comp.Teleport);
+        }
+
+        /// <summary>单行文字把 rect 铺满画布。门斗牌面上所有文字都走这里。</summary>
+        static void Fill(Text text, string content)
+        {
+            var r = text.rectTransform;
+            r.anchorMin = Vector2.zero;
+            r.anchorMax = Vector2.one;
+            r.offsetMin = Vector2.zero;
+            r.offsetMax = Vector2.zero;
+            text.text = content;
         }
 
         // ---------- 侨批 ----------

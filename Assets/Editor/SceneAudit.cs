@@ -564,6 +564,18 @@ namespace ShanhaiBamin.EditorTools
                 sb.AppendLine("  ✗ 出馆门斗 ExitLobby / ExitSign 缺失，动线在尾厅断头");
             }
 
+            // 传送钮：南门是装饰，死路的解法全靠它。牌和组件缺一个就等于没做
+            if (lobby != null)
+            {
+                var post = lobby.transform.Find("TeleportPost");
+                var comp = post != null ? post.GetComponent<ShanhaiBamin.Interaction.TeleportHome>() : null;
+                if (comp == null)
+                {
+                    bad++;
+                    sb.AppendLine("  ✗ 门斗传送钮 TeleportPost 缺失或没挂 TeleportHome，出馆仍是死路");
+                }
+            }
+
             bad += AuditPath(sb);
 
             return bad;

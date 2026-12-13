@@ -87,6 +87,8 @@ namespace ShanhaiBamin.EditorTools
             new Shot { name = "z5_recap", eye = new Vector3(30.0f, 1.62f, 34.2f), look = new Vector3(30.0f, 1.72f, 40.85f), zone = 4 },
             // 出馆门斗：站南门内侧往南看那道关着的木门
             new Shot { name = "z5_exit", eye = new Vector3(30.0f, 1.65f, 28.6f), look = new Vector3(30.0f, 1.30f, 22.2f), zone = 4 },
+            // 门斗东墙的「回到门厅」传送钮
+            new Shot { name = "z5_teleport", eye = new Vector3(29.4f, 1.60f, 24.8f), look = new Vector3(31.8f, 1.32f, 23.2f), zone = 4 },
 
             // 走廊挂展：二号走廊东壁的世系图
             new Shot { name = "corr_art", eye = new Vector3(-0.9f, 1.62f, 24.6f), look = new Vector3(1.35f, 1.55f, 22.6f), zone = 1 },
