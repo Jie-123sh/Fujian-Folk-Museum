@@ -16,7 +16,7 @@ Shader "ShanhaiBamin/Surface"
         _Grout ("缝色", Color) = (0.26, 0.25, 0.23, 1)
         _Brick ("砖色", Color) = (0.58, 0.26, 0.20, 1)
         _Glossiness ("光滑度", Range(0, 1)) = 0.08
-        _Pattern ("图案 0墙 1地 2顶 3夯土", Float) = 0
+        _Pattern ("图案 0墙 1地 2顶(梁椽) 3夯土 4平顶望板", Float) = 0
     }
 
     SubShader
@@ -171,7 +171,13 @@ Shader "ShanhaiBamin/Surface"
 
         // 穿斗式木构天花：主梁沿 X 每 3.0 m 一道（18 cm 见方），
         // 梁间密排椽条每 0.25 m 一道，望板是浅木色。
-        fixed3 CeilingColor(float3 wp, float aa)
+        //
+        // 只在水平面上画。天花板是 0.1 m 厚的板，侧壁、门楣下沿、两层不同
+        // 高度的顶交头处都是竖直或近竖直的面；这些面上继续按世界坐标排梁椽，
+        // 会挤出一排排斜向细线，几块顶叠在一起看就像同一张木梁贴图贴了两三遍
+        // （12/14 实机截图里匾额上方那一片）。竖直面上只有木料本身，
+        // 用 flat 因子把梁、椽条一起淡掉，只剩望板的木纹。
+        fixed3 CeilingColor(float3 wp, float aa, float flat)
         {
             float bz = min(frac(wp.z / 3.0), 1.0 - frac(wp.z / 3.0)) * 3.0;
             float beam = 1.0 - smoothstep(0.098, 0.118, bz);
@@ -179,6 +185,8 @@ Shader "ShanhaiBamin/Surface"
             float rx = min(frac(wp.x / 0.30), 1.0 - frac(wp.x / 0.30)) * 0.30;
             float rW = clamp(aa * 0.9, 0.005, 0.034);
             float rafter = (1.0 - smoothstep(rW * 0.6, rW * 2.2, rx)) * saturate(1.0 - aa * 22.0);
+            rafter *= flat;
+            beam *= flat;
 
             // 望板：浅木，带一点长向纹理
             fixed3 plank = _Color.rgb * (1.00 + fbm(float2(wp.x * 0.6, wp.z * 4.0)) * 0.14);
@@ -188,6 +196,19 @@ Shader "ShanhaiBamin/Surface"
             // 主梁比椽深一档，是天花上唯一强对比的线条
             fixed3 beamC = _Tint2.rgb * (0.76 + fbm(float2(wp.x * 0.9, wp.z * 7.0)) * 0.20);
             return lerp(plank, beamC, beam);
+        }
+
+        // 平顶望板：只有一层浅木和长向纹理，不画梁也不画椽。
+        // 走廊净高 3.45 m、净宽 3 m，抬头几乎贴着顶，厅里那套 3 m 主梁 +
+        // 0.3 m 椽条投在这种窄顶上是几十条线一起收向消失点，密得看不出是梁。
+        // 真实馆的走廊多半就是平顶望板，安静，也不跟展品抢。
+        fixed3 PlankColor(float3 wp)
+        {
+            fixed3 c = _Color.rgb * (1.00 + fbm(float2(wp.x * 0.55, wp.z * 0.55)) * 0.12);
+            // 板缝：沿长向每 0.6 m 一道，缝很浅
+            float seam = min(frac(wp.x / 0.6), 1.0 - frac(wp.x / 0.6)) * 0.6;
+            float joint = 1.0 - smoothstep(0.004, 0.011, seam);
+            return lerp(c, _Grout.rgb, joint * 0.28);
         }
 
         // 夯土墙：夯层是宽约 34 cm 的水平带，但层与层之间只差一点点，
@@ -222,12 +243,15 @@ Shader "ShanhaiBamin/Surface"
             float3 n = normalize(IN.worldNormal);
             // 一个像素在天花/地板上覆盖多少米，用来把缝隙按距离自适应加宽
             float aa = max(max(fwidth(IN.worldPos.x), fwidth(IN.worldPos.z)), 1e-4);
+            // 水平面 = 1，竖直/斜面 = 0；只给天花用，别的图案不关心
+            float flat = smoothstep(0.55, 0.85, abs(n.y));
             fixed3 c;
 
             if (_Pattern < 0.5)      c = WallColor(IN.worldPos, n);
             else if (_Pattern < 1.5) c = FloorColor(IN.worldPos, aa);
-            else if (_Pattern < 2.5) c = CeilingColor(IN.worldPos, aa);
-            else                     c = EarthColor(IN.worldPos, n);
+            else if (_Pattern < 2.5) c = CeilingColor(IN.worldPos, aa, flat);
+            else if (_Pattern < 3.5) c = EarthColor(IN.worldPos, n);
+            else                     c = PlankColor(IN.worldPos);
 
             fixed3 albedo = c * tint;
 

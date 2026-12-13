@@ -89,6 +89,7 @@ namespace ShanhaiBamin.EditorTools
         static Material matWall;
         static Material matFloor;
         static Material matCeiling;
+        static Material matCeilingLow;   // 走廊平顶望板（_Pattern 4，不画梁椽）
         static Material matPlinth;
         static Material matEarth;
         static Material matPlate;
@@ -237,6 +238,10 @@ namespace ShanhaiBamin.EditorTools
             matWall = LoadOrCreateSurface("M_SurfWall", Palette.Hex("#E0DACD"), Palette.Hex("#4A3728"), Palette.Hex("#7A7368"), Palette.Hex("#97432E"), 0.06f, 0);
             matFloor = LoadOrCreateSurface("M_SurfFloor", Palette.Hex("#8A867C"), Palette.Hex("#3F3D38"), Palette.Hex("#55524A"), Palette.Hex("#8A867C"), 0.20f, 1);
             matCeiling = LoadOrCreateSurface("M_SurfCeiling", Palette.Hex("#A89676"), Palette.Hex("#5A4433"), Palette.Hex("#3A3028"), Palette.Hex("#A89676"), 0.03f, 2);
+            // 走廊顶：净高 3.45、净宽 3，抬头几乎贴着顶。厅里那套 3 m 主梁 +
+            // 0.3 m 椽条在这种窄顶上会变成几十条线一起收向消失点，糊成一片
+            // （12/14 实机截图里匾额上方那块）。走廊改成平顶望板，只有木纹与板缝。
+            matCeilingLow = LoadOrCreateSurface("M_SurfCeilingLow", Palette.Hex("#A89676"), Palette.Hex("#5A4433"), Palette.Hex("#3A3028"), Palette.Hex("#A89676"), 0.03f, 4);
             matEarth = LoadOrCreateSurface("M_SurfEarth", Palette.Hex("#C4A377"), Palette.Hex("#7A5B38"), Palette.Hex("#5E462C"), Palette.Hex("#C4A377"), 0.03f, 3);
             matPlinth = LoadOrCreate("M_Plinth", Palette.Hex("#CFC9BC"), 0.22f);
             matPlate = LoadOrCreate("M_Plate", Palette.Hex("#2E2C28"), 0.02f);
@@ -795,7 +800,7 @@ namespace ShanhaiBamin.EditorTools
             floor.transform.rotation = rot;
 
             var ceil = Cube("Ceiling", mid + Vector3.up * (CorridorHeight + 0.05f),
-                new Vector3(CorridorWidth, 0.1f, length), matCeiling, corridor);
+                new Vector3(CorridorWidth, 0.1f, length), matCeilingLow, corridor);
             ceil.transform.rotation = rot;
 
             // 门槛石：山厅是圆盘地板，盘边在门洞两侧比走廊端面缩进约 0.19 m，
