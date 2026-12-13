@@ -113,7 +113,8 @@ namespace ShanhaiBamin.EditorTools
                 soLabel.ApplyModifiedPropertiesWithoutUndo();
                 label.EnsureBuilt();
 
-                // 走近弹卡片：info 由 MakeInfo 落成资产，panel 抬到画上方
+                // 走近弹卡片：卡片与展柜统一到 0.85×0.56 / 44·26，
+                // 位置也统一成"挂在展品前方"，走廊里抬头就是，不用凑近
                 var trigger = root.AddComponent<ProximityTrigger>();
                 var soTrigger = new SerializedObject(trigger);
                 soTrigger.FindProperty("radius").floatValue = 2.2f;
@@ -121,10 +122,10 @@ namespace ShanhaiBamin.EditorTools
 
                 var panel = root.AddComponent<InfoPanel>();
                 var soPanel = new SerializedObject(panel);
-                soPanel.FindProperty("sizeMeters").vector2Value = new Vector2(0.6f, 0.4f);
-                soPanel.FindProperty("offset").vector3Value = new Vector3(0f, 2.05f, 0.55f);
-                soPanel.FindProperty("titleFontSize").intValue = 30;
-                soPanel.FindProperty("bodyFontSize").intValue = 20;
+                soPanel.FindProperty("sizeMeters").vector2Value = new Vector2(0.85f, 0.56f);
+                soPanel.FindProperty("offset").vector3Value = new Vector3(0f, 2.2f, 0.55f);
+                soPanel.FindProperty("titleFontSize").intValue = 44;
+                soPanel.FindProperty("bodyFontSize").intValue = 26;
                 soPanel.ApplyModifiedPropertiesWithoutUndo();
 
                 var exhibit = root.AddComponent<ExhibitPoint>();

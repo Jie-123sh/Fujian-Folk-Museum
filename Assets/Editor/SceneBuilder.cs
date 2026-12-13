@@ -812,6 +812,9 @@ namespace ShanhaiBamin.EditorTools
                 float offsetX = r.width / 3f;
                 float offsetZ = r.depth / 3f;
 
+                // 本厅实际摆下的展台，最后统一转向用
+                var roomPlinths = new List<Transform>();
+
                 // 5 个展位：四角 + 一个偏东的中位。
                 // 中位不能放在 x=0：南北门都在 x=0，正中摆一个 0.8 米的台子
                 // 会把唯一通道堵死，玩家进门就顶住。
@@ -852,6 +855,7 @@ namespace ShanhaiBamin.EditorTools
                     float x = slots[s].x * offsetX;
                     float z = r.centerZ + slots[s].y * offsetZ;
                     BuildSinglePlinth(plinthRoot, i, count, x, z, r.height);
+                    roomPlinths.Add(plinthRoot.Find($"Plinth_{count:00}_Z{i}"));
                     count++;
                 }
 
@@ -888,6 +892,26 @@ namespace ShanhaiBamin.EditorTools
                         }
                     }
                 }
+
+                // 摆完之后统一转向：每个展台的 -Z（铭牌面）朝厅心。
+                // 原来所有铭牌都朝正南，站在厅中间走的时候，东西两侧与圆厅北半
+                // 的牌子全是背对观众——只能看到一块空黑板。
+                // 朝厅心等于"朝中间那条路"，四角台是斜向内，茶厅两列是正对通道。
+                foreach (var p in roomPlinths)
+                {
+                    if (p == null)
+                    {
+                        continue;
+                    }
+
+                    var d = new Vector3(p.position.x, 0f, p.position.z - r.centerZ);
+                    if (d.sqrMagnitude < 0.01f)
+                    {
+                        continue;
+                    }
+                    // LookRotation 让 +Z 背向厅心，-Z 正对厅心
+                    p.rotation = Quaternion.LookRotation(d.normalized, Vector3.up);
+                }
             }
 
             Debug.Log($"[SceneBuilder] 展位 {count} 个");
@@ -908,12 +932,12 @@ namespace ShanhaiBamin.EditorTools
             var body = Cube("Body", Vector3.zero, new Vector3(1.0f, 1.1f, 1.0f), matPlinth, go.transform);
             body.transform.localPosition = new Vector3(0f, 0.55f, 0f);
 
-            // 铭牌：贴在正面（朝南），向外倾 15 度。
-            // 12/12 改成深色底板：原来和台体同色，2 厘米厚的浅色板在展厅里只看得见一条边，
-            // 上面又没有字，观众根本认不出那是铭牌——深底浅字才读得出。
+            // 铭牌：贴在正面（朝南），向上仰 18 度。
+            // 12/13 实机：原来 -15 度是朝下倾的，站在 1.6 m 视线高度看 0.9 m 的牌子
+            // 正好是掠射角，字被压扁、发暗，读不出来。改成向上仰，正对站立视线。
             var plate = Cube("Plate", Vector3.zero, new Vector3(0.42f, 0.2f, 0.02f), matPlate, go.transform);
             plate.transform.localPosition = new Vector3(0f, 0.9f, -0.52f);
-            plate.transform.localRotation = Quaternion.Euler(-15f, 0f, 0f);
+            plate.transform.localRotation = Quaternion.Euler(18f, 0f, 0f);
 
             // 射灯：展台正上方，朝下打
             var spotGo = new GameObject("Spot");

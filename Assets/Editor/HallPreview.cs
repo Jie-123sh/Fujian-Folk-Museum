@@ -45,7 +45,9 @@ namespace ShanhaiBamin.EditorTools
             // 擂茶钵在环周东北位 (3.37, 17.83)，从西南侧近看
             new Shot { name = "z1_tea_mortar", eye = new Vector3(2.1f, 1.45f, 16.4f), look = new Vector3(3.37f, 1.05f, 17.83f), zone = 1 },
             // 铭牌近检：1 号展台正南 1.2 m，验铭牌文字方向与可读性
-            new Shot { name = "z1_plate", eye = new Vector3(3.37f, 0.95f, 16.1f), look = new Vector3(3.37f, 0.78f, 17.31f), zone = 1 },
+            // 铭牌近检：展台已转向厅心，从厅内那条环形通路往回看东南位。
+            // 站位在台子正面 1.6 m，视线落到铭牌中心（0.9 m 高、上仰 18°）
+            new Shot { name = "z1_plate", eye = new Vector3(2.2f, 1.45f, 16.9f), look = new Vector3(2.97f, 0.95f, 17.5f), zone = 1 },
             // 蓝衫在西北位 (-3.37, 17.83)，从南侧近看
             new Shot { name = "z1_indigo_shirt", eye = new Vector3(-2.3f, 1.6f, 16.0f), look = new Vector3(-3.37f, 1.5f, 17.83f), zone = 1 },
             // 土楼剖面特写：站在东南 45°，正对剖开的缺口
@@ -53,6 +55,9 @@ namespace ShanhaiBamin.EditorTools
 
             // 茶厅拉成 9×18 长条，站在南端往北纵深看
             new Shot { name = "hall_z2_tea", eye = new Vector3(0f, 1.7f, 26.2f), look = new Vector3(0f, 1.5f, 39f), zone = 2 },
+            // 茶厅铭牌近检：两列展台改成正对中间通道后，从通道侧向看西列中位台
+            new Shot { name = "z2_plate", eye = new Vector3(0.4f, 1.45f, 34f), look = new Vector3(-2.06f, 0.95f, 34f), zone = 2 },
+
             // 厝厅北移到 z 47..59：斜切角加中央天井，站东南角望天井与西北展台
             new Shot { name = "hall_z3_house", eye = new Vector3(4.6f, 1.7f, 50.2f), look = new Vector3(-1.5f, 1.9f, 55.5f), zone = 3 },
             // 厝厅天井仰拍：光从 4×4 洞口直灌下来

@@ -72,7 +72,7 @@ namespace ShanhaiBamin.EditorTools
             var info = MakeInfo("Z1_01_Rammer", "夯杵", "清末至民国", "闽西客家",
                 "土楼生土夯筑，一杵一杵打实，一天只起一层。秋后土半干最黏，全村轮工。",
                 "硬木杵头·石质杵身", "整木削制，杵头包铁箍");
-            WireExhibit(root, info, 2.0f, 0.55f);
+            WireExhibit(root, info, 2.0f);
             MakeGrabbable(root, info, inspect: true, anchorDistance: 0.55f);
             AddProximityAudio(root, "z1_rammer", 0.5f);
         }
@@ -147,7 +147,7 @@ namespace ShanhaiBamin.EditorTools
             var info = MakeInfo("Z1_02_TeaMortar", "擂茶钵", "清末", "闽西客家",
                 "茶叶、花生、芝麻同擂成糊，冲开水即是待客第一碗。进门先上擂茶，再谈事。",
                 "陶钵·硬木擂棍", "手工拉坯，内壁刻放射纹");
-            WireExhibit(root, info, 2.0f, 0.6f);
+            WireExhibit(root, info, 2.0f);
             AddProximityAudio(root, "z1_grind", 0.45f);
         }
 
@@ -175,7 +175,7 @@ namespace ShanhaiBamin.EditorTools
             var info = MakeInfo("Z1_03_IndigoShirt", "客家蓝衫", "民国", "闽西客家",
                 "靛蓝染，耐脏耐磨，下田上山都穿这一件。染料取山间蓝草，旧了再染一遍。",
                 "手织土布", "蓝草靛染，七染七晒");
-            WireExhibit(root, info, 2.0f, 1.05f);
+            WireExhibit(root, info, 2.0f);
 
             // 衣服连衣架一起拿起来，能看到肩线与背面；杆长 0.8 米，
             // 锚点必须比小件远一点，否则拿到眼前只剩一块布，看不出是哪件
@@ -201,7 +201,7 @@ namespace ShanhaiBamin.EditorTools
             var info = MakeInfo("Z1_04_GenealogyBox", "族谱箱", "清代", "闽西客家",
                 "谱在人在，迁徙时先抬谱箱，再抬祖宗牌。厚木箱体，为的是躲闽西的潮气。",
                 "樟木", "榫卯拼板，内置防潮夹层");
-            WireExhibit(root, info, 2.0f, 0.55f);
+            WireExhibit(root, info, 2.0f);
             MakeGrabbable(root, info, inspect: true);
             AddProximityAudio(root, "z1_box", 0.45f);
         }
@@ -224,7 +224,7 @@ namespace ShanhaiBamin.EditorTools
             var info = MakeInfo("Z1_05_GrainBasket", "竹编谷箩", "民国", "闽西客家",
                 "秋收装谷，一箩约三十斤，两人抬一担。篾条泡软才编得紧，缝大了就漏谷。",
                 "毛竹篾条", "十字编底，口沿加双层篾");
-            WireExhibit(root, info, 2.0f, 0.6f);
+            WireExhibit(root, info, 2.0f);
             MakeGrabbable(root, info, inspect: true);
             AddProximityAudio(root, "z1_bamboo", 0.42f);
         }
@@ -372,8 +372,15 @@ namespace ShanhaiBamin.EditorTools
             box.size = bounds.size;
         }
 
-        static void WireExhibit(Transform root, InspectableInfo info, float radius, float panelY,
-            float panelZ = 0f)
+        /// <summary>
+        /// 展点接线：接近触发 + 信息卡片 + 铭牌。
+        /// 卡片默认摆在器物**前方** 0.9 m、台面上方 0.45 m 处——原来一律悬在
+        /// 器物正上方，卡片下半截被玻璃罩和柜体挡住，只露出标题一行。
+        /// 展台本身已整体转向厅心，局部 -Z 就是观众走来的方向，所以这里的
+        /// 负 z 偏移跟着转向走，二十个台子自然都朝着中间通道。
+        /// </summary>
+        static void WireExhibit(Transform root, InspectableInfo info, float radius,
+            float panelY = 0.72f, float panelZ = -0.85f)
         {
             var trigger = root.gameObject.AddComponent<ProximityTrigger>();
             var soTrigger = new SerializedObject(trigger);
