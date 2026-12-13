@@ -73,6 +73,13 @@ namespace ShanhaiBamin.EditorTools
         {
             var root = MakeAt(plinthRoot, 5, 2, "Artifact_TeaRoaster");
 
+            // ⑤ Sculta 通道：有 obj 用 obj，没有就回退到下面的 Primitive 拼法
+            if (TryBuildScultaModel(root, "Z2_06_TeaRoaster"))
+            {
+                FinishTeaRoaster(root);
+                return;
+            }
+
             Part(root, "Body", PrimitiveType.Cylinder,
                 new Vector3(0f, 0.26f, 0f), new Vector3(0.5f, 0.26f, 0.5f), matBamboo, Vector3.zero);
             Part(root, "RimTop", PrimitiveType.Cylinder,
@@ -91,18 +98,20 @@ namespace ShanhaiBamin.EditorTools
                     new Vector3(0.025f, 0.46f, 0.025f), matWood, Vector3.zero);
             }
 
-            FitCollider(root);
-            var info = MakeInfo("Z2_06_TeaRoaster", "焙茶笼", "清末", "闽北武夷",
-                "岩茶炭焙，笼置焙坑上，翻焙三次，火候差一分味道就变。",
-                "毛竹", "竹篾编制，笼底留炭火孔");
-            WireExhibit(root, info, 2.0f);
-            MakeCrank(root, Vector3.up, 540f, springBack: false);
+            FinishTeaRoaster(root);
         }
 
         /// <summary>7 茶筛：平放的大筛，抓住绕竖轴摇，筛面微微倾斜。</summary>
         static void BuildTeaSieve(Transform plinthRoot)
         {
             var root = MakeAt(plinthRoot, 6, 2, "Artifact_TeaSieve");
+
+            // ⑤ Sculta 通道：有 obj 用 obj，没有就回退到下面的 Primitive 拼法
+            if (TryBuildScultaModel(root, "Z2_07_TeaSieve"))
+            {
+                FinishTeaSieve(root);
+                return;
+            }
 
             Part(root, "Mesh", PrimitiveType.Cylinder,
                 new Vector3(0f, 0.12f, 0f), new Vector3(0.5f, 0.012f, 0.5f), matBamboo, new Vector3(4f, 0f, 0f));
@@ -115,18 +124,20 @@ namespace ShanhaiBamin.EditorTools
             Part(root, "Foot", PrimitiveType.Cylinder,
                 new Vector3(0f, 0.008f, 0f), new Vector3(0.3f, 0.008f, 0.3f), matWood, Vector3.zero);
 
-            FitCollider(root);
-            var info = MakeInfo("Z2_07_TeaSieve", "茶筛", "民国", "闽北武夷",
-                "筛分茶末，粗的留，细的走，一筛分出三个等级。",
-                "竹篾·细绢", "双层篾圈绷绢，按筛目分级");
-            WireExhibit(root, info, 2.0f);
-            MakeCrank(root, Vector3.up, 360f, springBack: true);
+            FinishTeaSieve(root);
         }
 
         /// <summary>8 建盏：口径 12 cm 的束口盏，黑釉，只能拿起来看。</summary>
         static void BuildJianBowl(Transform plinthRoot)
         {
             var root = MakeAt(plinthRoot, 7, 2, "Artifact_JianBowl");
+
+            // ⑤ Sculta 通道：有 obj 用 obj，没有就回退到下面的 Primitive 拼法
+            if (TryBuildScultaModel(root, "Z2_08_JianBowl"))
+            {
+                FinishJianBowl(root);
+                return;
+            }
 
             Part(root, "Body", PrimitiveType.Cylinder,
                 new Vector3(0f, 0.045f, 0f), new Vector3(0.11f, 0.035f, 0.11f), matGlaze, Vector3.zero);
@@ -139,12 +150,7 @@ namespace ShanhaiBamin.EditorTools
             Part(root, "GlazeLine", PrimitiveType.Cylinder,
                 new Vector3(0f, 0.078f, 0f), new Vector3(0.094f, 0.002f, 0.094f), matBrick, Vector3.zero);
 
-            FitCollider(root);
-            var info = MakeInfo("Z2_08_JianBowl", "建盏", "宋代", "闽北建阳",
-                "宋代斗茶首选，兔毫、油滴都是窑变，一窑难得几只好盏。",
-                "铁胎黑釉", "龙窑柴烧，窑变出兔毫油滴");
-            WireExhibit(root, info, 1.6f);
-            MakeGrabbable(root, info, inspect: true, anchorDistance: 0.28f);
+            FinishJianBowl(root);
         }
 
         /// <summary>9 茶则：量茶的竹片，一则为一次冲泡的量。</summary>
@@ -152,6 +158,13 @@ namespace ShanhaiBamin.EditorTools
         static void BuildTeaPan(Transform plinthRoot)
         {
             var root = MakeAt(plinthRoot, 8, 2, "Artifact_TeaFryingPan");
+
+            // ⑤ Sculta 通道：有 obj 用 obj，没有就回退到下面的 Primitive 拼法
+            if (TryBuildScultaModel(root, "Z2_09_TeaFryingPan"))
+            {
+                FinishTeaPan(root);
+                return;
+            }
 
             // 厚壁浅盆：锅身 + 口沿一圈卷边，内膛是一块略沉的深色锅底
             Part(root, "Bowl", PrimitiveType.Cylinder,
@@ -165,18 +178,20 @@ namespace ShanhaiBamin.EditorTools
             Part(root, "Handle", PrimitiveType.Cylinder,
                 new Vector3(0.29f, 0.21f, 0f), new Vector3(0.035f, 0.40f, 0.035f), matWood, new Vector3(0f, 0f, -70f));
 
-            FitCollider(root);
-            var info = MakeInfo("Z2_09_TeaFryingPan", "炒茶锅", "清末", "闽北武夷",
-                "岩茶看青做青、双炒双揉，高温锁香全在这一口锅，火候差一分味道就变。",
-                "生铁", "翻砂浇铸，锅底厚、锅沿薄");
-            WireExhibit(root, info, 1.8f);
-            MakeGrabbable(root, info, inspect: true, anchorDistance: 0.35f);
+            FinishTeaPan(root);
         }
 
         /// <summary>10 竹焙篓：装茶运输的长竹篓，透气防潮。</summary>
         static void BuildTeaBasket(Transform plinthRoot)
         {
             var root = MakeAt(plinthRoot, 9, 2, "Artifact_TeaBasket");
+
+            // ⑤ Sculta 通道：有 obj 用 obj，没有就回退到下面的 Primitive 拼法
+            if (TryBuildScultaModel(root, "Z2_10_TeaBasket"))
+            {
+                FinishTeaBasket(root);
+                return;
+            }
 
             Part(root, "Body", PrimitiveType.Cylinder,
                 new Vector3(0f, 0.38f, 0f), new Vector3(0.3f, 0.38f, 0.3f), matBamboo, Vector3.zero);
@@ -192,12 +207,7 @@ namespace ShanhaiBamin.EditorTools
             Part(root, "Handle", PrimitiveType.Cylinder,
                 new Vector3(0f, 0.8f, 0f), new Vector3(0.035f, 0.09f, 0.035f), matWood, new Vector3(0f, 0f, 90f));
 
-            FitCollider(root);
-            var info = MakeInfo("Z2_10_TeaBasket", "竹焙篓", "民国", "闽北武夷",
-                "装茶运输，竹壁透气防潮，一篓装到山下不返青。",
-                "毛竹", "六角眼编法，篓口加盖");
-            WireExhibit(root, info, 2.0f);
-            MakeGrabbable(root, info, inspect: true, anchorDistance: 0.55f);
+            FinishTeaBasket(root);
         }
 
         // ================= 厝厅 · 闽南 =================

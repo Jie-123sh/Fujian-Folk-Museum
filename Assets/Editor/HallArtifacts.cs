@@ -24,7 +24,9 @@ namespace ShanhaiBamin.EditorTools
     /// </summary>
     public static partial class HallArtifacts
     {
-        const float PlinthTop = 0.95f;
+        // 12/13 晚把展台从 0.95 抬到 1.1（SceneBuilder.BuildSinglePlinth 体高 1.1、台面 y=1.1），
+        // 这里跟着改，否则薄件（茶筛 9 cm、建盏 12 cm）整个埋进台体，展柜里看不见器物。
+        const float PlinthTop = 1.10f;
         const string MaterialDir = "Assets/_Project/Materials";
         const string InfoDir = "Assets/_Project/Resources/Exhibits";
 
