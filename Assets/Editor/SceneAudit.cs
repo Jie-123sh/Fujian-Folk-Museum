@@ -374,6 +374,25 @@ namespace ShanhaiBamin.EditorTools
             sb.AppendLine($"新表面：墙 {surfWall} / 地 {surfFloor} / 顶 {surfCeil}");
             sb.AppendLine($"XR Origin {xrOrigins} 个 / 玩家切换器 {(rigWired ? "已接线" : "缺")}");
 
+            // 头显里没有键盘：视线交互必须还有手柄扳机或注视停留这条腿，
+            // 只留 F 键的话，检视、收藏、开关在头显里全部按不动，而场景照样全绿。
+            bool gazeWired = false;
+            int gazeHosts = 0;
+            foreach (var gpc in Object.FindObjectsOfType<ShanhaiBamin.UI.GazePromptController>(true))
+            {
+                gazeHosts++;
+                var soGaze = new SerializedObject(gpc);
+                var soTrigger = soGaze.FindProperty("useControllerTrigger");
+                var soDwell = soGaze.FindProperty("dwellSeconds");
+                bool triggerOn = soTrigger != null && soTrigger.boolValue;
+                float dwell = soDwell != null ? soDwell.floatValue : 0f;
+                if (triggerOn || dwell > 0.2f)
+                {
+                    gazeWired = true;
+                }
+            }
+            sb.AppendLine($"视线交互 {gazeHosts} 处 / VR 输入 {(gazeWired ? "扳机+停留 已开" : "只有键盘")}");
+
             if (surfFloor == 0 || surfCeil == 0 || surfWall == 0)
             {
                 bad++;
@@ -389,6 +408,17 @@ namespace ShanhaiBamin.EditorTools
                 bad++;
                 sb.AppendLine("  ✗ 有 XR Origin 但没有 PlayerRigs 切换器（或缺 desktopRig / xrRig 引用），"
                               + "桌面与头显两套相机会同时抢 MainCamera");
+            }
+
+            if (gazeHosts == 0)
+            {
+                bad++;
+                sb.AppendLine("  ✗ 主相机上没有 GazePromptController，展签悬停与检视全都不触发");
+            }
+            else if (!gazeWired)
+            {
+                bad++;
+                sb.AppendLine("  ✗ 视线交互只认键盘 F，头显里检视 / 收藏 / 开关都按不动（10+10 分的交互项）");
             }
 
             // 入馆序：馆名匾、导览图墙、开馆磬。三样少一样，门厅就没有"介绍环节"。
