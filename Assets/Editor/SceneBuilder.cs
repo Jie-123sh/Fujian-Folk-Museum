@@ -138,6 +138,9 @@ namespace ShanhaiBamin.EditorTools
             // 门厅入馆序：馆名匾、导览图墙、开馆磬
             IntroBuilder.BuildAll(root);
 
+            // 四厅入口的单元说明牌：展览的第一个叙事层级
+            HallChapter.BuildAll(root);
+
             // 灯光
             var sun = BuildMainLight(root);
             BuildZoneSpots(root);

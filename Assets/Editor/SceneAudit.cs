@@ -483,6 +483,22 @@ namespace ShanhaiBamin.EditorTools
                 }
             }
 
+            // 四厅入口的单元说明牌：展览的第一叙事层级，缺一块观众就不知道这一厅在讲什么
+            var missingChapters = new List<string>();
+            foreach (var id in new[] { "Z1", "Z2", "Z3", "Z4" })
+            {
+                var chapter = GameObject.Find($"HallChapter_{id}");
+                if (chapter == null || chapter.transform.Find("ChapterCanvas") == null)
+                {
+                    missingChapters.Add(id);
+                }
+            }
+            if (missingChapters.Count > 0)
+            {
+                bad++;
+                sb.AppendLine($"  ✗ 单元说明牌缺失：{string.Join("、", missingChapters)}");
+            }
+
             return bad;
         }
 

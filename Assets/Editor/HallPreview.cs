@@ -47,6 +47,8 @@ namespace ShanhaiBamin.EditorTools
             // 铭牌近检：1 号展台正南 1.2 m，验铭牌文字方向与可读性
             // 铭牌近检：展台已转向厅心，从厅内那条环形通路往回看东南位。
             // 站位在台子正面 1.6 m，视线落到铭牌中心（0.9 m 高、上仰 18°）
+            // 单元说明牌近检：山厅入口 3.7 m 外，验编号/单元名/导言是否读得出
+            new Shot { name = "z1_chapter", eye = new Vector3(-0.6f, 1.6f, 8.0f), look = new Vector3(2.2f, 1.45f, 10.4f), zone = 1 },
             new Shot { name = "z1_plate", eye = new Vector3(2.2f, 1.45f, 16.9f), look = new Vector3(2.97f, 0.95f, 17.5f), zone = 1 },
             // 蓝衫在西北位 (-3.37, 17.83)，从南侧近看
             new Shot { name = "z1_indigo_shirt", eye = new Vector3(-2.3f, 1.6f, 16.0f), look = new Vector3(-3.37f, 1.5f, 17.83f), zone = 1 },
@@ -71,6 +73,11 @@ namespace ShanhaiBamin.EditorTools
             // 海厅北移到 z 63..79：福船大件在北段船台上，船头朝海
             new Shot { name = "hall_z4_sea", eye = new Vector3(0f, 1.7f, 64.4f), look = new Vector3(0f, 1.6f, 76f), zone = 4 },
             // 福船大件近景：从西南舷侧、略高处看整船，避开船台的正面大平面
+            // 茶厅单元牌：窄厅，牌紧贴入口，走近即读
+            new Shot { name = "z2_chapter", eye = new Vector3(0f, 1.6f, 25.3f), look = new Vector3(1.7f, 1.5f, 26.3f), zone = 2 },
+
+            // 海厅单元牌：站门内往东看，走廊机位会被门垛挡住
+            new Shot { name = "z4_chapter", eye = new Vector3(0.2f, 1.6f, 64.0f), look = new Vector3(4.5f, 1.5f, 64.5f), zone = 4 },
             new Shot { name = "z4_fuchuan", eye = new Vector3(2.6f, 1.9f, 71.9f), look = new Vector3(0f, 1.2f, 75.5f), zone = 4 },
             // 走廊挂展：二号走廊，看东壁的世系图
             new Shot { name = "corr_art", eye = new Vector3(-0.9f, 1.62f, 24.6f), look = new Vector3(1.35f, 1.55f, 22.6f), zone = 1 },
