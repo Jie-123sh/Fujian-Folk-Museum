@@ -41,6 +41,7 @@ namespace ShanhaiBamin.UI
 
         Canvas canvas;
         CanvasGroup group;
+        RectTransform canvasRect;
         Text titleText;
         Text bodyText;
         Transform cam;
@@ -49,6 +50,13 @@ namespace ShanhaiBamin.UI
         float nearFade = 1f;
 
         const float UiToMeter = 0.001f;
+
+        // 卡片内边距与标题带（像素）。标题带用固定像素而不用比例锚点：
+        // 比例锚点（原来的 0.62 分界）在加高的卡片上会按比例拉开标题与正文，
+        // 表现是标题贴顶、正文悬在卡片中段、中间一大块空白——12/13 实机即此。
+        const float PadTop = 16f;
+        const float BandGap = 10f;
+        const float PadBottom = 18f;
 
         // 卡片保持"恒定视角大小"：2.2 m 以外按原尺寸（0.85 m 宽），
         // 走近了按距离等比缩小。之前固定尺寸在 0.6 m 处会占满大半个视野，
@@ -79,8 +87,10 @@ namespace ShanhaiBamin.UI
             group.interactable = false;
             group.blocksRaycasts = false;
 
-            var canvasRect = canvasGo.GetComponent<RectTransform>();
-            canvasRect.sizeDelta = sizeMeters / UiToMeter;
+            canvasRect = canvasGo.GetComponent<RectTransform>();
+            // 宽度取配置值；高度先占位，Show() 里按标题带 + 正文实高收放，
+            // 内容少的卡片不会在底部留一大块空底。
+            canvasRect.sizeDelta = new Vector2(sizeMeters.x / UiToMeter, 420f);
             canvasRect.localScale = Vector3.one * UiToMeter;
 
             // 背景
@@ -90,21 +100,41 @@ namespace ShanhaiBamin.UI
             bg.color = backgroundColor;
             Stretch(bgGo.GetComponent<RectTransform>());
 
-            // 标题
-            titleText = MakeText(canvasGo.transform, "Title", titleFontSize, titleColor, TextAnchor.UpperLeft);
+            // 标题：贴顶的一条固定像素带（1.5 倍字号，容得下一行）
+            titleText = MakeText(canvasGo.transform, "Title", titleFontSize, titleColor, TextAnchor.MiddleLeft);
             var titleRect = titleText.rectTransform;
-            titleRect.anchorMin = new Vector2(0f, 0.62f);
+            titleRect.anchorMin = new Vector2(0f, 1f);
             titleRect.anchorMax = new Vector2(1f, 1f);
-            titleRect.offsetMin = new Vector2(18f, 0f);
-            titleRect.offsetMax = new Vector2(-18f, -12f);
+            titleRect.offsetMin = new Vector2(20f, -(PadTop + TitleBand()));
+            titleRect.offsetMax = new Vector2(-20f, -PadTop);
 
-            // 正文
+            // 正文：紧贴标题带下沿，顶对齐；底部随自适应高度自然收口
             bodyText = MakeText(canvasGo.transform, "Body", bodyFontSize, bodyColor, TextAnchor.UpperLeft);
             var bodyRect = bodyText.rectTransform;
             bodyRect.anchorMin = new Vector2(0f, 0f);
-            bodyRect.anchorMax = new Vector2(1f, 0.62f);
-            bodyRect.offsetMin = new Vector2(18f, 12f);
-            bodyRect.offsetMax = new Vector2(-18f, -6f);
+            bodyRect.anchorMax = new Vector2(1f, 1f);
+            bodyRect.offsetMin = new Vector2(20f, PadBottom);
+            bodyRect.offsetMax = new Vector2(-20f, -(PadTop + TitleBand() + BandGap));
+        }
+
+        float TitleBand()
+        {
+            return titleFontSize * 1.5f;
+        }
+
+        /// <summary>按当前文字实高收放卡片总高，内容少时不留空底。</summary>
+        void FitHeight()
+        {
+            if (canvasRect == null || titleText == null || bodyText == null)
+            {
+                return;
+            }
+
+            float bandH = Mathf.Max(TitleBand(), titleText.preferredHeight + 8f);
+            float h = PadTop + bandH + BandGap + bodyText.preferredHeight + PadBottom;
+            var size = canvasRect.sizeDelta;
+            size.y = Mathf.Max(h, 240f);
+            canvasRect.sizeDelta = size;
         }
 
         Text MakeText(Transform parent, string name, int size, Color color, TextAnchor anchor)
@@ -134,14 +164,7 @@ namespace ShanhaiBamin.UI
 
         public void Show(string title, string body)
         {
-            if (titleText != null)
-            {
-                titleText.text = title;
-            }
-            if (bodyText != null)
-            {
-                bodyText.text = body;
-            }
+            SetContent(title, body);
             targetAlpha = 1f;
         }
 
@@ -160,6 +183,7 @@ namespace ShanhaiBamin.UI
             {
                 bodyText.text = body;
             }
+            FitHeight();
         }
 
         void LateUpdate()

@@ -142,7 +142,7 @@ namespace ShanhaiBamin.EditorTools
 
                 var panel = root.AddComponent<InfoPanel>();
                 var soPanel = new SerializedObject(panel);
-                soPanel.FindProperty("sizeMeters").vector2Value = new Vector2(1.10f, 0.74f);
+                soPanel.FindProperty("sizeMeters").vector2Value = new Vector2(1.20f, 0.74f);
                 // 12/13 实机：卡片挂在 2.2 m，站在画前一抬头才看得到，像挂在梁上。
                 // 压到 1.6 m 平视高度；离墙 0.6 m 又太靠外、走到画前糊一脸，
                 // 收回 0.3 m——刚好浮在画框前一掌，走廊里侧身也过得去。

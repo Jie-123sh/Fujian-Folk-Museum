@@ -981,19 +981,21 @@ namespace ShanhaiBamin.EditorTools
                     };
                 }
 
-                // 厝厅：南门在正南，原先南边两件离门轴只有 2.9 m，观众一进门
-                // 就撞上台角（12/13 实机"卡脚"）。往墙根收：x 加大到 ±3.74、
-                // z 退到 48.7，进门正前方整片留空。北面两件退到 55.2——
-                // 通柜上了北墙（见 HallVitrine），柜前要留 3 m 站位。
+                // 厝厅：南门在正南（x=0），东门在正东（z=53）——厅内两条不能占的
+                // 走线是 x=0（南北向）和 z=53（去东门的东西向）。12/13 实机：
+                // 北半三台挤在 (±2.88, 53~55.2)，正压在去东门的路线上，观众要侧身绕。
+                // 收进四角：南两件贴南墙根，北两件退到 55.6 让出 z=53 走带，
+                // 第五件放到东北角贴东墙，跟北东件凑成一组但不挡门（东门洞 z 51.5~54.5）。
+                // 通柜上了北墙（见 HallVitrine），柜前仍留 2.3 m 站位。
                 if (r.index == 3)
                 {
                     slots = new Vector2[]
                     {
                         new Vector2(-1.30f, -1.08f),
                         new Vector2(1.30f, -1.08f),
-                        new Vector2(-1f, 0.55f),
-                        new Vector2(1f, 0.55f),
-                        new Vector2(1f, 0f),
+                        new Vector2(-1.35f, 0.65f),
+                        new Vector2(1.35f, 0.65f),
+                        new Vector2(1.95f, 0.50f),
                     };
                 }
 
@@ -1082,7 +1084,14 @@ namespace ShanhaiBamin.EditorTools
                     }
 
                     Vector3 face;
-                    if (longHall)
+                    if (r.index == 4)
+                    {
+                        // 海厅横置在东臂，观众从西门进来往东走：铭牌一律朝西，
+                        // 进门第一眼全是正面。「朝厅心」在这里不成立——
+                        // 厅心不是走线，南侧一排台子会全转成朝北的侧脸。
+                        face = new Vector3(-1f, 0f, 0f);
+                    }
+                    else if (longHall)
                     {
                         float lateral = -Mathf.Sign(p.position.x - r.centerX);   // 指向中间通道
                         face = new Vector3(lateral * 0.7071f, 0f, -0.7071f); // -Z 为南（门口）

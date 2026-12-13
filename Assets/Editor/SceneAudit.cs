@@ -481,6 +481,27 @@ namespace ShanhaiBamin.EditorTools
                     bad++;
                     sb.AppendLine($"  ✗ 通柜缺件：玻璃 {glass}/5、托板 {pads}/8、背景壁 {mural}/1");
                 }
+
+                // 碰撞体方向哨：整柜沿局部 Z 建长（6.4 m），局部 X 是进深。
+                // 判据取两个水平轴的较小值当进深（<1.5 m）。一旦有人把世界包围盒
+                // 尺寸不换算直接塞给转过 90° 的根，长宽会对调，进深变成 6 m——
+                // 柜前一条空气墙（12/13 实机就是这么中招的）。
+                var vcol = vitrine.GetComponent<BoxCollider>();
+                if (vcol == null)
+                {
+                    bad++;
+                    sb.AppendLine("  ✗ 通柜缺碰撞体，玩家会走进柜子");
+                }
+                else
+                {
+                    float depth = Mathf.Min(vcol.size.x, vcol.size.z);
+                    float length = Mathf.Max(vcol.size.x, vcol.size.z);
+                    if (depth > 1.5f || depth < 0.2f || length < 4f)
+                    {
+                        bad++;
+                        sb.AppendLine($"  ✗ 通柜碰撞体尺寸异常（进深 {depth:F2} / 长 {length:F2} m），柜前会有空气墙");
+                    }
+                }
             }
 
             // 四厅入口的单元说明牌：展览的第一叙事层级，缺一块观众就不知道这一厅在讲什么

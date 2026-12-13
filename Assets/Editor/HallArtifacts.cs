@@ -353,6 +353,9 @@ namespace ShanhaiBamin.EditorTools
         }
 
         /// <summary>按所有部件的包围盒，在根节点放一个碰撞体。</summary>
+        /// 包围盒必须换算进根节点的局部空间再赋给 BoxCollider：
+        /// 直接把世界轴对齐包围盒的尺寸塞给一个转过 90° 的根（厝厅通柜横贴北墙），
+        /// 局部长宽会跟世界长宽对调，碰撞体变成一根从墙里捅出来几米长的空气墙。
         static void FitCollider(Transform root)
         {
             var renderers = root.GetComponentsInChildren<Renderer>();
@@ -361,15 +364,29 @@ namespace ShanhaiBamin.EditorTools
                 return;
             }
 
-            var bounds = renderers[0].bounds;
+            // 世界包围盒的八个角逐个转到根的局部空间，在局部空间里重新取包围盒
+            var worldBounds = renderers[0].bounds;
             for (int i = 1; i < renderers.Length; i++)
             {
-                bounds.Encapsulate(renderers[i].bounds);
+                worldBounds.Encapsulate(renderers[i].bounds);
+            }
+
+            var min = Vector3.positiveInfinity;
+            var max = Vector3.negativeInfinity;
+            for (int i = 0; i < 8; i++)
+            {
+                var corner = new Vector3(
+                    (i & 1) == 0 ? worldBounds.min.x : worldBounds.max.x,
+                    (i & 2) == 0 ? worldBounds.min.y : worldBounds.max.y,
+                    (i & 4) == 0 ? worldBounds.min.z : worldBounds.max.z);
+                var local = root.InverseTransformPoint(corner);
+                min = Vector3.Min(min, local);
+                max = Vector3.Max(max, local);
             }
 
             var box = root.gameObject.AddComponent<BoxCollider>();
-            box.center = root.InverseTransformPoint(bounds.center);
-            box.size = bounds.size;
+            box.center = (min + max) * 0.5f;
+            box.size = max - min;
         }
 
         /// <summary>
@@ -398,7 +415,7 @@ namespace ShanhaiBamin.EditorTools
 
                     var card = go.AddComponent<InfoPanel>();
                     var soCard = new SerializedObject(card);
-                    soCard.FindProperty("sizeMeters").vector2Value = new Vector2(1.10f, 0.74f);
+                    soCard.FindProperty("sizeMeters").vector2Value = new Vector2(1.20f, 0.74f);
                     soCard.FindProperty("offset").vector3Value = Vector3.zero;
                     soCard.FindProperty("titleFontSize").intValue = 58;
                     soCard.FindProperty("bodyFontSize").intValue = 34;
@@ -430,7 +447,7 @@ namespace ShanhaiBamin.EditorTools
             // 放大到 0.85×0.56，字号 44/26——站在 2 m 外的观展距离刚好舒适可读。
             // panelZ：大件（福船）卡片不能悬在器物中心正上方——玩家站在台边，
             // 水平隔着一个船身读不清；把卡片挪到朝观众一侧的台沿。
-            soPanel.FindProperty("sizeMeters").vector2Value = new Vector2(1.10f, 0.74f);
+            soPanel.FindProperty("sizeMeters").vector2Value = new Vector2(1.20f, 0.74f);
             soPanel.FindProperty("offset").vector3Value = new Vector3(0f, panelY, panelZ);
             soPanel.FindProperty("titleFontSize").intValue = 58;
             soPanel.FindProperty("bodyFontSize").intValue = 34;
