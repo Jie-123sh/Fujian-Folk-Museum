@@ -725,6 +725,14 @@ namespace ShanhaiBamin.EditorTools
             // 同茶厅顶光：3 m 宽的船投一片软影很好看，但射灯阴影是按整灯
             // 渲 cube map 的，预览与 Quest 都扛不住。船的立体感靠双灯照明补。
             light.shadows = LightShadows.None;
+
+            // 洞口正上方 3.5 m 铺一张天顶图。原来抬头看到的是相机背景色的
+            // 一整块纯蓝，天井开口就像一块贴上去的色板，没有"天"的感觉。
+            // 板做到 12×12，走到洞口边低头或侧头看都不会穿帮。
+            BuildBackdrop("SkywellSky", roomRoot,
+                new Vector3(r.centerX, r.height + 3.5f, r.centerZ),
+                new Vector2(12f, 12f), Quaternion.Euler(90f, 0f, 0f),
+                "Skywell_Sky.png", Color.white);
         }
 
         /// <summary>圆厅用的扁圆盘（地板/顶板）。圆柱默认直径 1 高 2，缩放换成半径 r、厚 t。</summary>
@@ -899,43 +907,89 @@ namespace ShanhaiBamin.EditorTools
             var blockerBox = blocker.AddComponent<BoxCollider>();
             blockerBox.size = new Vector3(12.2f, 6f, 0.4f);
 
-            // 远岛：海面一大片纯蓝，视线没有落点，海天交界也只是一条硬度线。
-            // 三块压扁的长方体搁在 30 米外的海面上，色压得比海浅、比天深，
-            // 一眼就是"远处的山"，海就有了远近。不做碰撞、不投影。
-            var farMat = AssetDatabase.LoadAssetAtPath<Material>($"{MaterialDir}/M_SeaFar.mat");
-            if (farMat == null)
+            // 远岛：原来这里摆三块压扁的长方体，想用"比海浅、比天深"的色块
+            // 撑出远近。实际看是三块硬边的灰砖头浮在海平线上——12/13 加了远景板，
+            // 远岛的剪影已经画进图里（还带雾化），这三块就没有存在的意义了，
+            // 一并撤掉。M_SeaFar 材质仍留在工程里，别的远景还要用。
+
+            // 北面全开望出去，原来只有相机背景色的一块平色，遮不住也谈不上
+            // "海天一线"。换成 170 m 外一块 240×75 的贴图板：
+            // 宽高比正好是 2048:640 = 3.2，图里的地平线在板高 51.5% 处
+            // （离地 0.5 m），跟海面远端几乎齐平，看不出是块板。
+            BuildBackdrop("SeaBackdrop", seaRoot,
+                new Vector3(30f, 1.6f, 170f),
+                new Vector2(240f, 75f), Quaternion.identity,
+                "FarSea_Sky.png", Color.white);
+        }
+
+        /// <summary>
+        /// 远景贴图板：一块不吃光、不投影的平面，把画好的远景当成"远处真的有的东西"。
+        ///
+        /// 用 Quad 而不是 Cube：Cube 有六个面、还带 BoxCollider，远景板两样都不需要。
+        /// 碰撞体一律删掉，否则玩家走到海厅边会撞在 170 m 外的空气上。
+        /// </summary>
+        static GameObject BuildBackdrop(string name, Transform parent, Vector3 pos, Vector2 size,
+            Quaternion rot, string textureName, Color tint)
+        {
+            var quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            quad.name = name;
+            quad.transform.SetParent(parent, false);
+            quad.transform.position = pos;
+            quad.transform.rotation = rot;
+            quad.transform.localScale = new Vector3(size.x, size.y, 1f);
+
+            var col = quad.GetComponent<Collider>();
+            if (col != null)
             {
-                var shader = Shader.Find("ShanhaiBamin/Gallery") ?? Shader.Find("Standard");
-                farMat = new Material(shader) { name = "M_SeaFar" };
-                if (farMat.HasProperty("_Color"))
-                {
-                    farMat.SetColor("_Color", Palette.Hex("#8FA3AC"));
-                }
-                if (farMat.HasProperty("_Glossiness"))
-                {
-                    farMat.SetFloat("_Glossiness", 0.15f);
-                }
-                AssetDatabase.CreateAsset(farMat, $"{MaterialDir}/M_SeaFar.mat");
+                Object.DestroyImmediate(col);
             }
 
-            float[,] islands =
+            var mr = quad.GetComponent<MeshRenderer>();
+            mr.sharedMaterial = LoadOrCreateBackdrop($"M_{name}", textureName, tint);
+
+            // 远景板只负责"看得见"：不投影、不接受阴影。
+            // 影子里落进来一块 240 m 宽的方形影子，比没有影子难看十倍。
+            mr.shadowCastingMode = ShadowCastingMode.Off;
+            mr.receiveShadows = false;
+            return quad;
+        }
+
+        static Material LoadOrCreateBackdrop(string name, string textureName, Color tint)
+        {
+            string path = $"{MaterialDir}/{name}.mat";
+
+            var shader = Shader.Find("ShanhaiBamin/Backdrop");
+            if (shader == null)
             {
-                { 8f, 138f, 26f, 2.6f },
-                { 39f, 144f, 18f, 1.7f },
-                { 60f, 134f, 12f, 1.2f },
-            };
-            for (int i = 0; i < 3; i++)
-            {
-                var igo = Cube($"FarIsland_{i}",
-                    new Vector3(islands[i, 0], -0.15f + islands[i, 3] * 0.5f, islands[i, 1]),
-                    new Vector3(islands[i, 2], islands[i, 3], 3f), farMat, seaRoot);
-                var imr = igo.GetComponent<MeshRenderer>();
-                if (imr != null)
-                {
-                    imr.shadowCastingMode = ShadowCastingMode.Off;
-                    imr.receiveShadows = false;
-                }
+                // 兜底用 Unlit/Texture：至少颜色是对的，只是会变成双面渲染。
+                Debug.LogError("[SceneBuilder] 找不到 ShanhaiBamin/Backdrop，远景板退回 Unlit/Texture。");
+                shader = Shader.Find("Unlit/Texture");
             }
+
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (mat == null)
+            {
+                mat = new Material(shader) { name = name };
+                AssetDatabase.CreateAsset(mat, path);
+            }
+            else if (mat.shader != shader)
+            {
+                mat.shader = shader;
+            }
+
+            var tex = AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/_Project/Art/Textures/Generated/{textureName}");
+            if (tex == null)
+            {
+                Debug.LogError($"[SceneBuilder] 缺远景贴图 Assets/_Project/Art/Textures/Generated/{textureName}");
+            }
+
+            mat.SetTexture("_MainTex", tex);
+            if (mat.HasProperty("_Tint"))
+            {
+                mat.SetColor("_Tint", tint);
+            }
+            EditorUtility.SetDirty(mat);
+            return mat;
         }
 
         // ---------- 展位 ----------
@@ -1624,9 +1678,11 @@ namespace ShanhaiBamin.EditorTools
             cam.nearClipPlane = 0.05f;
             cam.farClipPlane = 200f;
             // 不用天空盒：馆内看不到天，只有海厅北面那一整面开口能看到外面。
-            // 用纯色背景，颜色取海天冷蓝，正好接上海厅的远景海面
+            // 用纯色背景，颜色取远景板上沿的天色（#5086A9）：海厅的板 240×75，
+            // 站在海厅边上仰头时能看到板的上沿，背景同色才不会露出一条硬边。
+            // 原来取的是 #A8C8DA，比板上的天浅一大截，抬头就是一道直线。
             cam.clearFlags = CameraClearFlags.SolidColor;
-            cam.backgroundColor = Palette.Hex("#A8C8DA");
+            cam.backgroundColor = Palette.Hex("#5086A9");
             head.tag = "MainCamera";
 
             // 场景里只能有一个 AudioListener，否则控制台会一直刷警告
