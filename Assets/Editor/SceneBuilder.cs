@@ -143,6 +143,7 @@ namespace ShanhaiBamin.EditorTools
             var directorGo = new GameObject("LightingDirector");
             directorGo.transform.SetParent(root, false);
             var director = directorGo.AddComponent<LightingDirector>();
+            directorGo.AddComponent<ShanhaiBamin.Environment.AmbienceSwitcher>();
 
             var profile = AssetDatabase.LoadAssetAtPath<LightingProfile>("Assets/_Project/Resources/LightingProfile.asset");
             if (profile != null)
@@ -159,6 +160,11 @@ namespace ShanhaiBamin.EditorTools
 
             // 检视铭牌：拿起器物时在视野右侧浮出名称与讲解
             BuildInspectLabel(root);
+
+            // 演示截图宿主（只在 -autodemo 启动时工作，正常游玩无副作用）
+            var demo = new GameObject("DemoCapture");
+            demo.transform.SetParent(root, false);
+            demo.AddComponent<ShanhaiBamin.UI.DemoCapture>();
 
             // 环境设置
             RenderSettings.ambientMode = AmbientMode.Flat;
@@ -1233,6 +1239,10 @@ namespace ShanhaiBamin.EditorTools
 
             // 准星 + 悬停提示 + F 详情。挂在相机上，桌面预览与 XR 相机都能用。
             head.AddComponent<ShanhaiBamin.UI.GazePromptController>();
+
+            // 收藏手机（P）与俯视地图（M）。都挂在相机下，跟着头走。
+            head.AddComponent<ShanhaiBamin.UI.PhonePanel>();
+            head.AddComponent<ShanhaiBamin.UI.MapPanel>();
 
             rig.AddComponent<ShanhaiBamin.Player.DesktopPreviewWalker>();
         }

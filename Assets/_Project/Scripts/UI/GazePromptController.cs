@@ -65,33 +65,67 @@ namespace ShanhaiBamin.UI
 
         void BuildReticle()
         {
-            var go = GameObject.CreatePrimitive(PrimitiveType.Quad);
-            go.name = "GazeReticle";
-            go.transform.SetParent(transform, false);
-            go.transform.localPosition = new Vector3(0f, 0f, reticleDistance);
-            go.transform.localScale = Vector3.one * reticleSize;
+            // 用球而不是 Quad：Quad 是单面网格，贴在相机前时朝向一歪就整块被背面剔除掉，
+            // 表现是"准星时有时无"，很难判断是脚本没跑还是网格翻面。
+            //
+            // 两层：外面一圈深色的环 + 中心一个亮点。单色白点在米色墙面或浅色台面上
+            // 几乎看不见（第一版实机就是这样，截图里要放大才找得到）。
+            var root = new GameObject("GazeReticle");
+            root.transform.SetParent(transform, false);
+            root.transform.localPosition = new Vector3(0f, 0f, reticleDistance);
+            reticle = root.transform;
 
-            var collider = go.GetComponent<Collider>();
-            if (collider != null)
+            // 外圈用四根细方条拼成一个十字框：立方体是实体网格，不会像 Quad 那样
+            // 因为朝向被背面剔除；也不会像套一层大球那样把中心点整个盖住。
+            var barShader = Shader.Find("Unlit/Color");
+            if (barShader == null)
             {
-                Destroy(collider);
+                barShader = Shader.Find("ShanhaiBamin/Gallery");
+            }
+            var barMat = new Material(barShader) { name = "M_GazeRing", color = new Color(0.05f, 0.05f, 0.06f, 1f) };
+
+            float gap = reticleSize * 1.6f;
+            float len = reticleSize * 2.2f;
+            Vector3[] dirs =
+            {
+                new Vector3(gap + len * 0.5f, 0f, 0f),
+                new Vector3(-gap - len * 0.5f, 0f, 0f),
+                new Vector3(0f, gap + len * 0.5f, 0f),
+                new Vector3(0f, -gap - len * 0.5f, 0f),
+            };
+            for (int i = 0; i < dirs.Length; i++)
+            {
+                var bar = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                bar.name = $"Bar{i}";
+                bar.transform.SetParent(root.transform, false);
+                bar.transform.localPosition = dirs[i];
+                bool horizontal = i < 2;
+                bar.transform.localScale = horizontal
+                    ? new Vector3(len, reticleSize * 0.28f, reticleSize * 0.28f)
+                    : new Vector3(reticleSize * 0.28f, len, reticleSize * 0.28f);
+                Object.Destroy(bar.GetComponent<Collider>());
+                var br = bar.GetComponent<Renderer>();
+                br.sharedMaterial = barMat;
+                br.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                br.receiveShadows = false;
             }
 
-            // 自发光材质：不用受光材质，否则暗厅里准星跟着变灰看不见
-            var shader = Shader.Find("Unlit/Color");
-            if (shader == null)
-            {
-                shader = Shader.Find("ShanhaiBamin/Gallery");
-            }
-            reticleMaterial = new Material(shader) { name = "M_GazeReticle" };
-            reticleMaterial.color = reticleColor;
+            var dot = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            dot.name = "Dot";
+            dot.transform.SetParent(root.transform, false);
+            dot.transform.localScale = Vector3.one * reticleSize;
+            Object.Destroy(dot.GetComponent<Collider>());
 
-            reticleRenderer = go.GetComponent<Renderer>();
+            reticleMaterial = new Material(Shader.Find("Unlit/Color") ?? Shader.Find("ShanhaiBamin/Gallery"))
+            {
+                name = "M_GazeReticle",
+                color = reticleColor
+            };
+
+            reticleRenderer = dot.GetComponent<Renderer>();
             reticleRenderer.sharedMaterial = reticleMaterial;
             reticleRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             reticleRenderer.receiveShadows = false;
-
-            reticle = go.transform;
         }
 
         void BuildPrompt()
@@ -169,6 +203,17 @@ namespace ShanhaiBamin.UI
             {
                 current.Activate();
             }
+
+            // G = 收藏 / 取消收藏。挂在这里而不是铭牌上：提示条只认准星命中的物件，
+            // 收藏跟着同一套命中判定走，两套射线容易不同步。
+            if (current != null && FavoritePressed())
+            {
+                var plate = current.GetComponent<PlateInspector>();
+                if (plate != null && plate.info != null)
+                {
+                    Favorites.Toggle(plate.info);
+                }
+            }
         }
 
         RaycastHit FindTarget()
@@ -199,15 +244,22 @@ namespace ShanhaiBamin.UI
             return false;
         }
 
+        bool FavoritePressed()
+        {
+            var keyboard = UnityEngine.InputSystem.Keyboard.current;
+            return keyboard != null && keyboard.gKey.wasPressedThisFrame;
+        }
+
         void UpdateReticle(bool active)
         {
             if (reticleRenderer == null)
             {
                 return;
             }
+            // 只改颜色与整体缩放：子物体（四根条 + 中心点）的尺寸是用米写的绝对值，
+            // 如果这里再乘 reticleSize，整组会缩到 0.1 毫米，肉眼完全看不见。
             reticleRenderer.sharedMaterial.color = active ? reticleActiveColor : reticleColor;
-            var s = reticleSize * (active ? 1.6f : 1f);
-            reticle.localScale = Vector3.one * s;
+            reticle.localScale = Vector3.one * (active ? 1.35f : 1f);
         }
 
         void UpdatePrompt(GazeInteractable target, Vector3 point)

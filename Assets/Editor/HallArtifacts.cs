@@ -453,7 +453,7 @@ namespace ShanhaiBamin.EditorTools
             {
                 gaze = plate.gameObject.AddComponent<ShanhaiBamin.Interaction.GazeInteractable>();
             }
-            gaze.prompt = "按 [F] 查看详细介绍";
+            gaze.prompt = "按 [F] 看详情　·　按 [G] 收藏";
             gaze.promptHeight = 0.22f;
 
             var inspector = plate.GetComponent<ShanhaiBamin.UI.PlateInspector>();
