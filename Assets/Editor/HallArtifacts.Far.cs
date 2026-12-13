@@ -492,6 +492,24 @@ namespace ShanhaiBamin.EditorTools
         }
 
         static Material matCeramicBlue, matCeramicGreen, matTileRed;
+        /// <summary>人物类展品的材质：红衣、肤色，以及簪花围用的三种花色与银。</summary>
+        static Material matRobe, matSkin, matSilver, matFlowerPink, matFlowerWhite, matFlowerYellow;
+
+        static void EnsureCharacterMaterials()
+        {
+            if (matRobe != null)
+            {
+                return;
+            }
+
+            matRobe = LoadOrCreate("M_ArtRobe", Palette.Hex("#A63A2E"));
+            matSkin = LoadOrCreate("M_ArtSkin", Palette.Hex("#E3C3A2"));
+            matSilver = LoadOrCreate("M_ArtSilver", Palette.Hex("#C9CDD2"));
+            matFlowerPink = LoadOrCreate("M_ArtFlowerPink", Palette.Hex("#D97F93"));
+            matFlowerWhite = LoadOrCreate("M_ArtFlowerWhite", Palette.Hex("#F1EADB"));
+            matFlowerYellow = LoadOrCreate("M_ArtFlowerYellow", Palette.Hex("#E6C05A"));
+        }
+
 
 
         /// <summary>12 红砖：烟炙砖，砖面烧出斜纹，砌法叫「出砖入石」。</summary>
@@ -526,34 +544,163 @@ namespace ShanhaiBamin.EditorTools
             MakeGrabbable(root, info, inspect: true, anchorDistance: 0.3f);
         }
 
-        /// <summary>13 石狮：公狮踩球、母狮护幼，守门镇宅。</summary>
+        /// <summary>
+        /// 13 石狮：公狮踩球、母狮护幼，守门镇宅。
+        ///
+        /// 原版是一只球头 + 方身的"狗"。闽南石狮的识别点全在细节上：
+        /// 须弥座、蹲坐的后腿、直立的前爪、螺旋卷毛、张口露齿、颈铃、绣球。
+        /// 这一版把这些逐件做出来，共 60 余个部件。
+        /// </summary>
         static void BuildStoneLion(Transform plinthRoot)
         {
             var root = MakeAt(plinthRoot, 12, 3, "Artifact_StoneLion");
+            if (root == null)
+            {
+                return;
+            }
 
-            Part(root, "Base", PrimitiveType.Cube,
-                new Vector3(0f, 0.045f, 0f), new Vector3(0.42f, 0.09f, 0.32f), matStone, Vector3.zero);
-            Part(root, "Body", PrimitiveType.Cube,
-                new Vector3(0f, 0.26f, 0f), new Vector3(0.26f, 0.32f, 0.22f), matStone, Vector3.zero);
+            // 展台在厝厅是转 220° 贴墙摆的，器物默认朝 +Z 就等于朝墙。
+            // 转 180° 让狮脸对着通道，观众进门看到的是正面而不是屁股。
+            root.localRotation = Quaternion.Euler(0f, 180f, 0f);
+
+            // ---------- 须弥座：下枋 / 束腰 / 上枋 ----------
+            Part(root, "Pedestal_Low", PrimitiveType.Cube,
+                new Vector3(0f, 0.025f, 0f), new Vector3(0.46f, 0.050f, 0.36f), matStone, Vector3.zero);
+            Part(root, "Pedestal_Waist", PrimitiveType.Cube,
+                new Vector3(0f, 0.062f, 0f), new Vector3(0.40f, 0.026f, 0.31f), matStone, Vector3.zero);
+            Part(root, "Pedestal_Top", PrimitiveType.Cube,
+                new Vector3(0f, 0.088f, 0f), new Vector3(0.44f, 0.026f, 0.34f), matStone, Vector3.zero);
+
+            // ---------- 蹲坐的躯干 ----------
+            // 臀部靠后、胸廓靠前，两段球体叠出蹲姿的重心
+            Part(root, "Haunch", PrimitiveType.Sphere,
+                new Vector3(0f, 0.20f, -0.075f), new Vector3(0.255f, 0.215f, 0.235f), matStone, Vector3.zero);
+            Part(root, "Chest", PrimitiveType.Sphere,
+                new Vector3(0f, 0.285f, 0.030f), new Vector3(0.200f, 0.190f, 0.165f), matStone, Vector3.zero);
+            Part(root, "Back", PrimitiveType.Cube,
+                new Vector3(0f, 0.275f, -0.020f), new Vector3(0.185f, 0.170f, 0.190f), matStone, Vector3.zero);
+
+            // 后腿蹲下、前腿直立，爪前伸——这是"蹲狮"与"立狮"的分界
+            for (int s = -1; s <= 1; s += 2)
+            {
+                Part(root, s < 0 ? "HindLeg_L" : "HindLeg_R", PrimitiveType.Cylinder,
+                    new Vector3(s * 0.095f, 0.145f, -0.055f), new Vector3(0.075f, 0.055f, 0.080f),
+                    matStone, new Vector3(0f, 0f, s * 12f));
+                Part(root, s < 0 ? "HindPaw_L" : "HindPaw_R", PrimitiveType.Cube,
+                    new Vector3(s * 0.100f, 0.108f, 0.010f), new Vector3(0.085f, 0.036f, 0.120f),
+                    matStone, Vector3.zero);
+
+                Part(root, s < 0 ? "FrontLeg_L" : "FrontLeg_R", PrimitiveType.Cylinder,
+                    new Vector3(s * 0.082f, 0.215f, 0.170f), new Vector3(0.058f, 0.100f, 0.058f),
+                    matStone, Vector3.zero);
+                Part(root, s < 0 ? "FrontPaw_L" : "FrontPaw_R", PrimitiveType.Cube,
+                    new Vector3(s * 0.082f, 0.118f, 0.205f), new Vector3(0.080f, 0.040f, 0.105f),
+                    matStone, Vector3.zero);
+
+                for (int t = 0; t < 3; t++)
+                {
+                    Part(root, $"Toe_{s}_{t}", PrimitiveType.Cube,
+                        new Vector3(s * 0.082f + (t - 1) * 0.024f, 0.112f, 0.255f),
+                        new Vector3(0.016f, 0.024f, 0.030f), matStone, Vector3.zero);
+                }
+            }
+
+            // ---------- 头 ----------
             Part(root, "Head", PrimitiveType.Sphere,
-                new Vector3(0f, 0.5f, 0.04f), new Vector3(0.22f, 0.2f, 0.2f), matStone, Vector3.zero);
+                new Vector3(0f, 0.462f, 0.112f), new Vector3(0.235f, 0.220f, 0.215f), matStone, Vector3.zero);
+            Part(root, "Muzzle", PrimitiveType.Cube,
+                new Vector3(0f, 0.432f, 0.258f), new Vector3(0.130f, 0.100f, 0.090f), matStone, Vector3.zero);
 
-            // 鬃毛：比头大一圈的扁球，狮子没有它就只是只狗
-            Part(root, "Mane", PrimitiveType.Sphere,
-                new Vector3(0f, 0.48f, -0.02f), new Vector3(0.26f, 0.22f, 0.2f), matStone, Vector3.zero);
+            // 张口露齿
+            Part(root, "Mouth", PrimitiveType.Cube,
+                new Vector3(0f, 0.410f, 0.298f), new Vector3(0.104f, 0.034f, 0.022f), matGlaze, Vector3.zero);
+            // 只做两颗獠牙 + 两颗门牙：一排等距小方块看起来像栅栏，不像牙
+            for (int t = 0; t < 2; t++)
+            {
+                float x = -0.026f + t * 0.052f;
+                Part(root, $"Fang_{t}", PrimitiveType.Cube,
+                    new Vector3(x, 0.424f, 0.304f), new Vector3(0.011f, 0.020f, 0.010f),
+                    matSail, Vector3.zero);
+                Part(root, $"Tooth_{t}", PrimitiveType.Cube,
+                    new Vector3(x * 0.42f, 0.400f, 0.304f), new Vector3(0.009f, 0.012f, 0.008f),
+                    matSail, Vector3.zero);
+            }
 
-            Part(root, "Leg_L", PrimitiveType.Cube,
-                new Vector3(-0.08f, 0.16f, 0.1f), new Vector3(0.07f, 0.2f, 0.07f), matStone, Vector3.zero);
-            Part(root, "Leg_R", PrimitiveType.Cube,
-                new Vector3(0.08f, 0.16f, 0.1f), new Vector3(0.07f, 0.2f, 0.07f), matStone, Vector3.zero);
-            // 脚下的绣球，说明是公狮
+            Part(root, "Nose", PrimitiveType.Sphere,
+                new Vector3(0f, 0.456f, 0.290f), new Vector3(0.062f, 0.046f, 0.046f), matStone, Vector3.zero);
+            for (int s = -1; s <= 1; s += 2)
+            {
+                Part(root, s < 0 ? "Eye_L" : "Eye_R", PrimitiveType.Sphere,
+                    new Vector3(s * 0.066f, 0.492f, 0.262f), new Vector3(0.046f, 0.046f, 0.036f),
+                    matGlaze, Vector3.zero);
+                Part(root, s < 0 ? "Brow_L" : "Brow_R", PrimitiveType.Cube,
+                    new Vector3(s * 0.070f, 0.516f, 0.252f), new Vector3(0.076f, 0.022f, 0.032f),
+                    matStone, new Vector3(0f, 0f, s * -16f));
+                Part(root, s < 0 ? "Ear_L" : "Ear_R", PrimitiveType.Cube,
+                    new Vector3(s * 0.118f, 0.500f, 0.100f), new Vector3(0.048f, 0.062f, 0.036f),
+                    matStone, new Vector3(0f, 0f, s * 20f));
+            }
+
+            // ---------- 螺旋卷毛：三圈共 24 颗 ----------
+            // 石狮的鬃毛是一颗颗卷成螺状的，不是一坨；大小交替才有层次的暗示
+            for (int row = 0; row < 3; row++)
+            {
+                const int n = 7;
+                // 三圈围着头心（y=0.455）上下错开 5 cm，半径递减——
+                // 原来是行高一路往上加，三圈叠在头顶，看着像戴了顶帽子。
+                float y = 0.420f + row * 0.046f;
+                float radius = 0.160f - row * 0.016f;
+
+                for (int i = 0; i < n; i++)
+                {
+                    float a = Mathf.PI * 2f * i / n + row * 0.4f;
+                    float zc = Mathf.Sin(a) * radius;
+                    // 只做后脑与两侧的卷毛：正前方要留给脸和口鼻，
+                    // 之前整圈都做，结果鬃毛糊在脸上，整只狮看不出正反。
+                    if (zc > 0.115f)
+                    {
+                        continue;
+                    }
+
+                    float size = (i % 2 == 0) ? 0.040f : 0.033f;
+                    Part(root, $"Curl_{row}_{i}", PrimitiveType.Sphere,
+                        new Vector3(Mathf.Cos(a) * radius, y, zc + 0.085f),
+                        new Vector3(size, size, size), matStone, Vector3.zero);
+                }
+            }
+
+            // ---------- 颈铃 ----------
+            Part(root, "Collar", PrimitiveType.Cylinder,
+                new Vector3(0f, 0.330f, 0.135f), new Vector3(0.095f, 0.014f, 0.075f),
+                matGold, new Vector3(72f, 0f, 0f));
+            Part(root, "Bell", PrimitiveType.Sphere,
+                new Vector3(0f, 0.300f, 0.175f), new Vector3(0.055f, 0.058f, 0.050f), matGold, Vector3.zero);
+
+            // ---------- 尾巴 ----------
+            Part(root, "Tail_A", PrimitiveType.Cube,
+                new Vector3(0f, 0.215f, -0.195f), new Vector3(0.050f, 0.130f, 0.045f),
+                matStone, new Vector3(-28f, 0f, 0f));
+            Part(root, "Tail_B", PrimitiveType.Cube,
+                new Vector3(0f, 0.310f, -0.235f), new Vector3(0.055f, 0.110f, 0.050f),
+                matStone, new Vector3(-58f, 0f, 0f));
+            Part(root, "Tail_Tuft", PrimitiveType.Sphere,
+                new Vector3(0f, 0.365f, -0.245f), new Vector3(0.075f, 0.070f, 0.070f), matStone, Vector3.zero);
+
+            // ---------- 绣球：公狮踩球 ----------
             Part(root, "Ball", PrimitiveType.Sphere,
-                new Vector3(0.09f, 0.07f, 0.13f), new Vector3(0.12f, 0.12f, 0.12f), matStone, Vector3.zero);
+                new Vector3(0.115f, 0.118f, 0.215f), new Vector3(0.125f, 0.125f, 0.125f), matStone, Vector3.zero);
+            Part(root, "Ribbon_A", PrimitiveType.Cube,
+                new Vector3(0.115f, 0.118f, 0.215f), new Vector3(0.135f, 0.020f, 0.135f),
+                matStone, new Vector3(24f, 0f, 32f));
+            Part(root, "Ribbon_B", PrimitiveType.Cube,
+                new Vector3(0.115f, 0.118f, 0.215f), new Vector3(0.135f, 0.020f, 0.135f),
+                matStone, new Vector3(-24f, 0f, -32f));
 
             FitCollider(root);
             var info = MakeInfo("Z3_13_StoneLion", "石狮", "清代", "闽南",
-                "守门镇宅，公狮踩球、母狮护幼，闽南石雕一刀下去不返工。",
-                "花岗岩", "整石圆雕，鬃毛与绣球分层打凿");
+                "守门镇宅，公狮踩球、母狮护幼。闽南石雕一刀下去不返工，先打粗坯再逐层收细。",
+                "花岗岩（泉州白）",
+                "整石圆雕：须弥座三段，鬃毛三圈共二十四颗卷螺，绣球带交叉绶带");
             WireExhibit(root, info, 2.0f);
             MakeGrabbable(root, info, inspect: true, anchorDistance: 0.5f);
         }
@@ -859,77 +1006,286 @@ namespace ShanhaiBamin.EditorTools
             }
         }
 
-        /// <summary>18 妈祖像：出海前先拜，船上供一尊小像随行。</summary>
+        /// <summary>
+        /// 18 妈祖像：出海前先拜，船上供一尊小像随行。
+        ///
+        /// 原版是两段圆柱 + 一颗球，读不出坐姿与冠服。
+        /// 这一版照湄洲妈祖坐像的形制重做：
+        /// - 莲座：圆座 + 八瓣莲瓣
+        /// - 红衣：裙摆五层递减，褶裥用八片薄板立起来
+        /// - 上身：胸、肩、两臂前伸，双手在膝上捧笏
+        /// - 凤冠：平顶冠身 + 两侧冠翅 + 十二旒（前后各三串、每串四颗珠）
+        /// - 披帛：两条从肩垂到膝的软带
+        /// </summary>
         static void BuildMazuStatue(Transform plinthRoot)
         {
             var root = MakeAt(plinthRoot, 17, 4, "Artifact_MazuStatue");
+            if (root == null)
+            {
+                return;
+            }
 
-            // 12/12 晚放大：妈祖是海厅的精神主角，0.66 m 的坐像在 7.5 m 高的
-            // 厅里像个摆件。整体放大 1.5 倍后像高约 1 m，加上展台 1.95 m，
-            // 进门视线正好落在冠上。要在 FitCollider 之前缩放，碰撞体才算得准。
+            EnsureCharacterMaterials();
+
+            // 保持 1.5 倍：海厅 7.5 m 高，原尺寸像太小。
+            // 必须在 FitCollider 之前缩放，碰撞体才算得准。
             root.localScale = new Vector3(1.5f, 1.5f, 1.5f);
 
-            Part(root, "Base", PrimitiveType.Cylinder,
-                new Vector3(0f, 0.035f, 0f), new Vector3(0.26f, 0.035f, 0.26f), matWood, Vector3.zero);
-            Part(root, "Pedestal", PrimitiveType.Cylinder,
-                new Vector3(0f, 0.09f, 0f), new Vector3(0.2f, 0.05f, 0.2f), matGold, Vector3.zero);
+            // 同石狮：转 180° 让妈祖正面朝通道
+            root.localRotation = Quaternion.Euler(0f, 180f, 0f);
 
-            // 身：下摆宽、上身窄，两段圆柱叠出来就是坐像的轮廓
-            Part(root, "Skirt", PrimitiveType.Cylinder,
-                new Vector3(0f, 0.2f, 0f), new Vector3(0.17f, 0.09f, 0.17f), matBrick, Vector3.zero);
+            // ---------- 莲座 ----------
+            Part(root, "Lotus", PrimitiveType.Cylinder,
+                new Vector3(0f, 0.015f, 0f), new Vector3(0.30f, 0.015f, 0.30f), matWood, Vector3.zero);
+            for (int i = 0; i < 8; i++)
+            {
+                float a = Mathf.PI * 2f * i / 8f;
+                Part(root, $"Petal_{i}", PrimitiveType.Cube,
+                    new Vector3(Mathf.Cos(a) * 0.135f, 0.035f, Mathf.Sin(a) * 0.135f),
+                    new Vector3(0.100f, 0.022f, 0.055f), matGold,
+                    new Vector3(0f, -a * Mathf.Rad2Deg, 18f));
+            }
+            Part(root, "Seat", PrimitiveType.Cylinder,
+                new Vector3(0f, 0.062f, 0f), new Vector3(0.20f, 0.020f, 0.20f), matGold, Vector3.zero);
+
+            // ---------- 裙摆：五层递减 + 八片褶裥 ----------
+            float[] skirtY = { 0.085f, 0.120f, 0.155f, 0.190f, 0.220f };
+            float[] skirtR = { 0.190f, 0.178f, 0.165f, 0.150f, 0.135f };
+            for (int i = 0; i < skirtY.Length; i++)
+            {
+                Part(root, $"Skirt_{i}", PrimitiveType.Cylinder,
+                    new Vector3(0f, skirtY[i], 0f),
+                    new Vector3(skirtR[i], 0.019f, skirtR[i]), matRobe, Vector3.zero);
+            }
+            for (int i = 0; i < 8; i++)
+            {
+                float a = Mathf.PI * 2f * i / 8f;
+                Part(root, $"Pleat_{i}", PrimitiveType.Cube,
+                    new Vector3(Mathf.Cos(a) * 0.175f, 0.145f, Mathf.Sin(a) * 0.175f),
+                    new Vector3(0.016f, 0.135f, 0.030f), matRobe,
+                    new Vector3(0f, -a * Mathf.Rad2Deg, 0f));
+            }
+
+            // 腰带与结
+            Part(root, "Belt", PrimitiveType.Cylinder,
+                new Vector3(0f, 0.238f, 0f), new Vector3(0.142f, 0.010f, 0.142f), matGold, Vector3.zero);
+            Part(root, "Knot", PrimitiveType.Cube,
+                new Vector3(0f, 0.232f, 0.135f), new Vector3(0.055f, 0.045f, 0.020f), matGold, Vector3.zero);
+
+            // ---------- 上身 ----------
             Part(root, "Torso", PrimitiveType.Cylinder,
-                new Vector3(0f, 0.33f, 0f), new Vector3(0.13f, 0.07f, 0.13f), matBrick, Vector3.zero);
+                new Vector3(0f, 0.300f, 0f), new Vector3(0.118f, 0.045f, 0.112f), matRobe, Vector3.zero);
+            Part(root, "Shoulder", PrimitiveType.Sphere,
+                new Vector3(0f, 0.352f, 0f), new Vector3(0.215f, 0.105f, 0.150f), matRobe, Vector3.zero);
+            Part(root, "Collar", PrimitiveType.Cube,
+                new Vector3(0f, 0.360f, 0.085f), new Vector3(0.115f, 0.030f, 0.020f), matGold, Vector3.zero);
+
+            // 两臂前伸，落在膝上
+            for (int s = -1; s <= 1; s += 2)
+            {
+                Part(root, s < 0 ? "UpperArm_L" : "UpperArm_R", PrimitiveType.Cube,
+                    new Vector3(s * 0.128f, 0.312f, 0.020f), new Vector3(0.058f, 0.110f, 0.058f),
+                    matRobe, new Vector3(0f, 0f, s * 18f));
+
+                Part(root, s < 0 ? "Forearm_L" : "Forearm_R", PrimitiveType.Cube,
+                    new Vector3(s * 0.100f, 0.248f, 0.090f), new Vector3(0.052f, 0.095f, 0.052f),
+                    matRobe, new Vector3(48f, 0f, s * 8f));
+
+                Part(root, s < 0 ? "Hand_L" : "Hand_R", PrimitiveType.Sphere,
+                    new Vector3(s * 0.055f, 0.215f, 0.135f), new Vector3(0.045f, 0.040f, 0.055f),
+                    matSkin, Vector3.zero);
+
+                // 袖口：宽袖外翻
+                Part(root, s < 0 ? "Cuff_L" : "Cuff_R", PrimitiveType.Cylinder,
+                    new Vector3(s * 0.088f, 0.228f, 0.118f), new Vector3(0.062f, 0.030f, 0.062f),
+                    matGold, new Vector3(48f, 0f, 0f));
+            }
+
+            // 笏板
+            Part(root, "Hu", PrimitiveType.Cube,
+                new Vector3(0f, 0.240f, 0.150f), new Vector3(0.035f, 0.130f, 0.012f),
+                matWood, new Vector3(16f, 0f, 0f));
+
+            // ---------- 头与凤冠 ----------
+            Part(root, "Neck", PrimitiveType.Cylinder,
+                new Vector3(0f, 0.398f, 0f), new Vector3(0.036f, 0.018f, 0.036f), matSkin, Vector3.zero);
             Part(root, "Head", PrimitiveType.Sphere,
-                new Vector3(0f, 0.46f, 0f), new Vector3(0.1f, 0.11f, 0.1f), matGold, Vector3.zero);
-            // 冕旒：妈祖的冠是平顶带垂珠，区别于一般佛像的螺髻
-            Part(root, "Crown", PrimitiveType.Cube,
-                new Vector3(0f, 0.53f, 0f), new Vector3(0.14f, 0.035f, 0.12f), matGold, Vector3.zero);
-            Part(root, "Board", PrimitiveType.Cube,
-                new Vector3(0f, 0.28f, 0.08f), new Vector3(0.09f, 0.16f, 0.015f), matWood, new Vector3(8f, 0f, 0f));
+                new Vector3(0f, 0.448f, 0f), new Vector3(0.098f, 0.108f, 0.096f), matSkin, Vector3.zero);
+
+            for (int s = -1; s <= 1; s += 2)
+            {
+                Part(root, s < 0 ? "Hair_L" : "Hair_R", PrimitiveType.Sphere,
+                    new Vector3(s * 0.070f, 0.470f, -0.020f), new Vector3(0.045f, 0.070f, 0.055f),
+                    matGlaze, Vector3.zero);
+            }
+            Part(root, "Hair_Back", PrimitiveType.Sphere,
+                new Vector3(0f, 0.478f, -0.055f), new Vector3(0.090f, 0.075f, 0.060f), matGlaze, Vector3.zero);
+
+            // 冠身：平顶 + 前檐
+            Part(root, "CrownBase", PrimitiveType.Cube,
+                new Vector3(0f, 0.505f, 0f), new Vector3(0.150f, 0.026f, 0.130f), matGold, Vector3.zero);
+            Part(root, "CrownTop", PrimitiveType.Cube,
+                new Vector3(0f, 0.530f, -0.006f), new Vector3(0.128f, 0.024f, 0.108f), matGold, Vector3.zero);
+            Part(root, "CrownFront", PrimitiveType.Cube,
+                new Vector3(0f, 0.500f, 0.062f), new Vector3(0.135f, 0.040f, 0.014f), matGold, Vector3.zero);
+
+            for (int s = -1; s <= 1; s += 2)
+            {
+                Part(root, s < 0 ? "Wing_L" : "Wing_R", PrimitiveType.Cube,
+                    new Vector3(s * 0.088f, 0.520f, -0.010f), new Vector3(0.020f, 0.055f, 0.080f),
+                    matGold, new Vector3(0f, 0f, s * 14f));
+            }
+
+            // 十二旒：前后各三串、每串四颗珠
+            for (int row = 0; row < 2; row++)
+            {
+                float z = row == 0 ? 0.058f : -0.058f;
+                for (int c = 0; c < 3; c++)
+                {
+                    float x = -0.045f + c * 0.045f;
+                    for (int b = 0; b < 4; b++)
+                    {
+                        Part(root, $"Bead_{row}_{c}_{b}", PrimitiveType.Sphere,
+                            new Vector3(x, 0.492f - b * 0.014f, z + (row == 0 ? 0.002f : -0.002f)),
+                            new Vector3(0.011f, 0.011f, 0.011f), matGold, Vector3.zero);
+                    }
+                }
+            }
+
+            // 披帛：从肩垂到膝的两条软带
+            for (int s = -1; s <= 1; s += 2)
+            {
+                Part(root, s < 0 ? "Shawl_A_L" : "Shawl_A_R", PrimitiveType.Cube,
+                    new Vector3(s * 0.150f, 0.300f, 0.045f), new Vector3(0.030f, 0.150f, 0.028f),
+                    matGold, new Vector3(0f, 0f, s * 12f));
+                Part(root, s < 0 ? "Shawl_B_L" : "Shawl_B_R", PrimitiveType.Cube,
+                    new Vector3(s * 0.175f, 0.165f, 0.010f), new Vector3(0.028f, 0.150f, 0.024f),
+                    matGold, new Vector3(0f, 0f, s * 22f));
+            }
 
             FitCollider(root);
             var info = MakeInfo("Z4_18_MazuStatue", "妈祖像", "清代", "湄洲",
-                "湄洲妈祖，出海前先拜，船上供一尊小像随行。",
-                "樟木", "整木雕成，彩绘贴金");
+                "湄洲妈祖坐像：头戴凤冠十二旒，红袍披帛，双手捧笏。出海前先拜，船上供一尊小像随行。",
+                "樟木·彩绘贴金",
+                "整木雕成，裙摆五层叠褶，冠上十二旒分前后两排、每排三串四珠");
             WireExhibit(root, info, 1.8f);
             MakeGrabbable(root, info, inspect: true, anchorDistance: 0.35f);
         }
 
-        /// <summary>19 蟳埔女头饰：簪花围，鲜花串成环，一年四季换着戴。</summary>
+        /// <summary>
+        /// 19 蟳埔女头饰：簪花围。
+        ///
+        /// 蟳埔女（泉州丰泽蟳埔村）成年累月头顶一圈鲜花，四季换花：
+        /// 春末茉莉、夏初素馨、秋冬玉兰。发髻盘得很高，外面套三四圈花环，
+        /// 斜插一支象牙簪，后脑一把银梳。
+        ///
+        /// 原来是一颗球 + 18 个小球，读不出"盘髻 + 花环"的结构。
+        /// 这一版把三层都做出来：螺旋髻（四层递减圆盘）、四圈花环（大小与花色错开）、
+        /// 六串垂花、象牙簪与银梳。
+        /// </summary>
         static void BuildXunpuHeaddress(Transform plinthRoot)
         {
             var root = MakeAt(plinthRoot, 18, 4, "Artifact_XunpuHeaddress");
-
-            // 发髻：蟳埔女的髻盘得很高，是整套头饰的基座
-            Part(root, "Bun", PrimitiveType.Sphere,
-                new Vector3(0f, 0.24f, 0f), new Vector3(0.2f, 0.24f, 0.2f), matGlaze, Vector3.zero);
-
-            // 两圈花：外圈大花、内圈小花，共 18 朵
-            for (int i = 0; i < 10; i++)
+            if (root == null)
             {
-                float a = i * Mathf.PI * 2f / 10f;
-                Part(root, $"FlowerA_{i}", PrimitiveType.Sphere,
-                    new Vector3(Mathf.Cos(a) * 0.16f, 0.2f, Mathf.Sin(a) * 0.16f),
-                    new Vector3(0.07f, 0.07f, 0.07f), i % 2 == 0 ? matBrick : matSail, Vector3.zero);
-            }
-            for (int i = 0; i < 8; i++)
-            {
-                float a = i * Mathf.PI * 2f / 8f + 0.2f;
-                Part(root, $"FlowerB_{i}", PrimitiveType.Sphere,
-                    new Vector3(Mathf.Cos(a) * 0.19f, 0.32f, Mathf.Sin(a) * 0.19f),
-                    new Vector3(0.055f, 0.055f, 0.055f), i % 2 == 0 ? matGold : matBrick, Vector3.zero);
+                return;
             }
 
-            // 金簪横插一支，簪头一颗珠
+            EnsureCharacterMaterials();
+
+            // 转 180°：象牙簪在左后、银梳在后，正面朝通道才对
+            root.localRotation = Quaternion.Euler(0f, 180f, 0f);
+
+            // ---------- 头模 ----------
+            // 簪花围是"戴在头上"的东西，直接摆一圈花看不出是什么。
+            // 加一个木制头模（颈托 + 头形），花环套在发髻外面，形体才成立。
+            Part(root, "Neck", PrimitiveType.Cylinder,
+                new Vector3(0f, 0.030f, 0f), new Vector3(0.048f, 0.030f, 0.048f), matWood, Vector3.zero);
+            Part(root, "Stand", PrimitiveType.Cylinder,
+                new Vector3(0f, 0.010f, 0f), new Vector3(0.090f, 0.010f, 0.090f), matWood, Vector3.zero);
+            Part(root, "HeadForm", PrimitiveType.Sphere,
+                new Vector3(0f, 0.118f, 0f), new Vector3(0.190f, 0.205f, 0.195f), matSkin, Vector3.zero);
+
+            // ---------- 发髻：四层递减的圆盘叠成螺旋 ----------
+            float[] bunY = { 0.205f, 0.245f, 0.285f, 0.320f };
+            float[] bunR = { 0.145f, 0.125f, 0.105f, 0.085f };
+            for (int i = 0; i < bunY.Length; i++)
+            {
+                Part(root, $"Bun_{i}", PrimitiveType.Cylinder,
+                    new Vector3(0f, bunY[i], 0f),
+                    new Vector3(bunR[i], 0.024f, bunR[i]),
+                    matGlaze, new Vector3(0f, i * 18f, 0f));
+            }
+            Part(root, "Bun_Top", PrimitiveType.Sphere,
+                new Vector3(0f, 0.338f, 0f), new Vector3(0.130f, 0.060f, 0.130f), matGlaze, Vector3.zero);
+
+            // ---------- 四圈花环 ----------
+            // 半径与高度都错开、花径递减，才有"一圈套一圈"的层次
+            float[] ringR = { 0.158f, 0.148f, 0.136f, 0.124f };
+            float[] ringY = { 0.215f, 0.265f, 0.310f, 0.348f };
+            int[] ringN = { 14, 13, 12, 11 };
+            float[] ringS = { 0.062f, 0.058f, 0.052f, 0.046f };
+
+            Material[] palette = { matFlowerPink, matFlowerWhite, matFlowerYellow, matFlowerPink };
+
+            for (int r = 0; r < 4; r++)
+            {
+                for (int i = 0; i < ringN[r]; i++)
+                {
+                    float a = Mathf.PI * 2f * i / ringN[r] + r * 0.22f;
+                    float rr = ringR[r] + Mathf.Sin(i * 2.4f) * 0.006f;
+
+                    Part(root, $"Ring{r}_{i}", PrimitiveType.Sphere,
+                        new Vector3(Mathf.Cos(a) * rr, ringY[r] + Mathf.Cos(a * 3f) * 0.006f, Mathf.Sin(a) * rr),
+                        new Vector3(ringS[r], ringS[r] * 0.85f, ringS[r]),
+                        palette[(i + r) % palette.Length], Vector3.zero);
+
+                    // 花心：每三朵点一颗金蕊。全点会变成一片亮片，反而不像花。
+                    if ((i + r) % 3 == 0)
+                    {
+                        Part(root, $"Heart{r}_{i}", PrimitiveType.Sphere,
+                            new Vector3(Mathf.Cos(a) * (rr + 0.012f), ringY[r] + 0.012f, Mathf.Sin(a) * (rr + 0.012f)),
+                            new Vector3(0.014f, 0.014f, 0.014f), matGold, Vector3.zero);
+                    }
+                }
+            }
+
+            // ---------- 六串垂花 ----------
+            for (int k = 0; k < 6; k++)
+            {
+                float a = Mathf.PI * 2f * k / 6f + 0.3f;
+                for (int j = 0; j < 3; j++)
+                {
+                    float rr = 0.185f + j * 0.004f;
+                    Part(root, $"Strand{k}_{j}", PrimitiveType.Sphere,
+                        new Vector3(Mathf.Cos(a) * rr, 0.400f - j * 0.032f, Mathf.Sin(a) * rr),
+                        new Vector3(0.040f, 0.036f, 0.040f),
+                        j % 2 == 0 ? matFlowerWhite : matFlowerPink, Vector3.zero);
+                }
+            }
+
+            // ---------- 象牙簪 + 银梳 ----------
             Part(root, "Pin", PrimitiveType.Cylinder,
-                new Vector3(0f, 0.33f, 0f), new Vector3(0.012f, 0.12f, 0.012f), matGold, new Vector3(0f, 0f, 90f));
+                new Vector3(0.02f, 0.336f, 0f), new Vector3(0.013f, 0.200f, 0.013f),
+                matSail, new Vector3(0f, 0f, 78f));
             Part(root, "PinHead", PrimitiveType.Sphere,
-                new Vector3(0.13f, 0.33f, 0f), new Vector3(0.05f, 0.05f, 0.05f), matGold, Vector3.zero);
+                new Vector3(0.200f, 0.362f, 0f), new Vector3(0.030f, 0.030f, 0.030f), matSail, Vector3.zero);
+
+            Part(root, "Comb", PrimitiveType.Cube,
+                new Vector3(-0.130f, 0.345f, -0.080f), new Vector3(0.100f, 0.035f, 0.018f),
+                matSilver, new Vector3(0f, -32f, 12f));
+            for (int i = 0; i < 5; i++)
+            {
+                Part(root, $"CombTooth_{i}", PrimitiveType.Cube,
+                    new Vector3(-0.160f + i * 0.015f, 0.325f, -0.075f), new Vector3(0.006f, 0.045f, 0.012f),
+                    matSilver, new Vector3(0f, -32f, 0f));
+            }
 
             FitCollider(root);
             var info = MakeInfo("Z4_19_XunpuHeaddress", "蟳埔女头饰", "当代", "泉州蟳埔",
-                "簪花围，鲜花串成环，一年四季换着戴，出海人家的女人。",
-                "鲜花·银簪", "鲜花串簪，顺时针盘髻");
+                "簪花围：发髻盘高，外面套三四圈鲜花，斜插象牙簪，后脑压一把银梳。四季换花，出海人家的女人从不重样。",
+                "鲜花·象牙·银",
+                "螺旋髻四层，花环由内向外四圈、花色交错，垂花六串");
             WireExhibit(root, info, 1.8f);
             MakeGrabbable(root, info, inspect: true, anchorDistance: 0.32f);
         }
