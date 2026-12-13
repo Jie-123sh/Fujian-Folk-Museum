@@ -55,20 +55,21 @@ namespace ShanhaiBamin.EditorTools
                     continue;
                 }
 
-                // 名字来源有两处：Unity 的 obj 导入有时按 g 段建网格（网格名=材质名），
-                // 有时按 o 段建网格、材质名留在 sharedMaterial 上。两处都试一遍。
-                var material = ScultaMaterial(meshFilter.sharedMesh, renderer.sharedMaterial);
-                if (material == null)
-                {
-                    continue;
-                }
-
-                var materials = new Material[meshFilter.sharedMesh.subMeshCount];
+                // 一个 obj 里可能有多段 usemtl（竹 + 木 + 铁），导入后就是一个网格带多个子网格，
+                // 材质名按子网格顺序留在 renderer.sharedMaterials 上，必须逐个子网格换，
+                // 不能整件套同一个颜色。
+                var mesh = meshFilter.sharedMesh;
+                var imported = renderer.sharedMaterials;
+                var materials = new Material[mesh.subMeshCount];
+                var used = string.Empty;
                 for (int i = 0; i < materials.Length; i++)
                 {
-                    materials[i] = material;
+                    var source = (imported != null && i < imported.Length) ? imported[i] : null;
+                    materials[i] = ScultaMaterial(mesh, source, i == 0);
+                    used += (i > 0 ? "/" : string.Empty) + materials[i].name;
                 }
                 renderer.sharedMaterials = materials;
+                Debug.Log($"[HallArtifacts] {name} 子网格 {materials.Length} → {used}");
 
                 // obj 导入时如果带了碰撞生成，会和下面 FitCollider 的盒子撞在一起
                 var meshCollider = renderer.GetComponent<MeshCollider>();
@@ -92,15 +93,15 @@ namespace ShanhaiBamin.EditorTools
         }
 
         /// <summary>把 obj 里的 M_Art* 名字映射到工程已有的材质实例，不新建。</summary>
-        static Material ScultaMaterial(Mesh mesh, Material imported)
+        static Material ScultaMaterial(Mesh mesh, Material imported, bool allowMeshName)
         {
-            if (mesh != null && TryMapScultaMaterial(mesh.name, out var fromMesh))
-            {
-                return fromMesh;
-            }
             if (imported != null && TryMapScultaMaterial(imported.name, out var fromImport))
             {
                 return fromImport;
+            }
+            if (allowMeshName && mesh != null && TryMapScultaMaterial(mesh.name, out var fromMesh))
+            {
+                return fromMesh;
             }
 
             Debug.LogWarning($"[HallArtifacts] 认不出模型的材质（网格 {mesh?.name} / 导入材质 {imported?.name}），按木色处理");
