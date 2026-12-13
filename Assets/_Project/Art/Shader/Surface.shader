@@ -77,10 +77,23 @@ Shader "ShanhaiBamin/Surface"
             return s;
         }
 
+        // 墙面水平坐标：取墙法线的水平切线，再投到世界 xz。
+        //
+        // 原来写的是 (|n.x| > |n.z|) ? wp.z : wp.x——方正墙没问题，但海厅、厝厅
+        // 四角是 45° 切角斜墙，|n.x| 与 |n.z| 几乎相等，逐像素在两条轴之间来回跳，
+        // 木柱与砖缝算出来的 u 一会儿是 x 一会儿是 z，整条墙渲成一片点状噪点
+        // （实机截图里那几道"虚线柱"）。
+        float WallU(float3 wp, float3 n)
+        {
+            // 水平面（地/顶）没有水平切线，退回 x 轴
+            float2 t = (abs(n.y) > 0.7) ? float2(1.0, 0.0) : normalize(float2(-n.z, n.x));
+            return dot(wp.xz, t);
+        }
+
         // 白灰墙 + 青灰墙裙 + 竖向木柱
         fixed3 WallColor(float3 wp, float3 n)
         {
-            float u = (abs(n.x) > abs(n.z)) ? wp.z : wp.x;
+            float u = WallU(wp, n);
             float v = wp.y;
 
             // 两种尺度的斑驳叠着走：大块（约 2.4 m）的墙面不均、小块的灰泥颗粒。
@@ -182,7 +195,7 @@ Shader "ShanhaiBamin/Surface"
         // 靠大尺度不均和草筋出质感。
         fixed3 EarthColor(float3 wp, float3 n)
         {
-            float u = (abs(n.x) > abs(n.z)) ? wp.z : wp.x;
+            float u = WallU(wp, n);
 
             float layerIdx = floor(wp.y / 0.34);
             float layer = frac(wp.y / 0.34);

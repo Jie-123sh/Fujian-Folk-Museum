@@ -165,6 +165,16 @@ namespace ShanhaiBamin.EditorTools
 
             Cube("Board", Vector3.zero, new Vector3(0.06f, 1.8f, 3.4f), matBoard, t);
 
+            // 木框：背板跟墙同色，不框一圈就是"几块黑片浮在白墙上"。
+            // 框压在板面上 2 cm，四边各留 10 cm 边距。
+            var wood = LoadSimple("M_GuideFrame", Palette.Hex("#4A3826"), 0.12f);
+            const float fw = 0.09f;
+            float fxx = 0.034f;
+            Cube("Guide_Frame_T", new Vector3(fxx, 0.9f + fw * 0.5f, 0f), new Vector3(0.035f, fw, 3.4f + fw * 2f), wood, t);
+            Cube("Guide_Frame_B", new Vector3(fxx, -0.9f - fw * 0.5f, 0f), new Vector3(0.035f, fw, 3.4f + fw * 2f), wood, t);
+            Cube("Guide_Frame_S", new Vector3(fxx, 0f, -1.7f - fw * 0.5f), new Vector3(0.035f, 1.8f, fw), wood, t);
+            Cube("Guide_Frame_N", new Vector3(fxx, 0f, 1.7f + fw * 0.5f), new Vector3(0.035f, 1.8f, fw), wood, t);
+
             // 平面图：一块厅一个深色片，走廊一条细带。局部坐标：+Z 北、+Y 上。
             // 注意朝向：屋内在局部 +X 一侧，板厚 6 厘米，图块一律凸出板面再让半个厚度。
             const float face = 0.04f;
@@ -222,10 +232,12 @@ namespace ShanhaiBamin.EditorTools
 
             var panel = root.gameObject.AddComponent<InfoPanel>();
             var soPanel = new SerializedObject(panel);
-            soPanel.FindProperty("sizeMeters").vector2Value = new Vector2(0.72f, 0.5f);
-            soPanel.FindProperty("offset").vector3Value = new Vector3(1.15f, 0.45f, 0f);   // 朝走道一侧浮出
-            soPanel.FindProperty("titleFontSize").intValue = 32;
-            soPanel.FindProperty("bodyFontSize").intValue = 20;
+            soPanel.FindProperty("sizeMeters").vector2Value = new Vector2(0.62f, 0.44f);
+            // 卡片原来浮在图正前方 1.15 m，把整幅导览图挡掉一半。
+            // 挪到图幅上缘、离墙 0.95 m——抬头看匾、低头看图的视线上方，不压图。
+            soPanel.FindProperty("offset").vector3Value = new Vector3(0.95f, 0.95f, 0.6f);
+            soPanel.FindProperty("titleFontSize").intValue = 30;
+            soPanel.FindProperty("bodyFontSize").intValue = 19;
             soPanel.ApplyModifiedPropertiesWithoutUndo();
 
             var exhibit = root.gameObject.AddComponent<ExhibitPoint>();

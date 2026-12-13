@@ -46,8 +46,15 @@ namespace ShanhaiBamin.UI
         Transform cam;
         float alpha;
         float targetAlpha;
+        float nearFade = 1f;
 
         const float UiToMeter = 0.001f;
+
+        // 卡片保持"恒定视角大小"：2.2 m 以外按原尺寸（0.85 m 宽），
+        // 走近了按距离等比缩小。之前固定尺寸在 0.6 m 处会占满大半个视野，
+        // 把展品整个盖住——VR 里最难受的就是这个。
+        const float RefDistance = 2.2f;
+        const float MinScale = 0.30f;
 
         void Awake()
         {
@@ -191,17 +198,29 @@ namespace ShanhaiBamin.UI
                 look *= Quaternion.Euler(0f, 180f, 0f);
             }
             canvas.transform.rotation = look;
+
+            // 按距离等比缩放：远近看到的视角尺寸基本一致
+            float dist = dir.magnitude;
+            float scale = Mathf.Clamp(dist / RefDistance, MinScale, 1.15f);
+            canvas.transform.localScale = Vector3.one * (UiToMeter * scale);
+
+            // 贴到器物跟前（<1 m）时卡片让位，让观众看清东西本身。
+            // 卡片挂在器物前方 0.85 m，再走近它就转到身后去了，
+            // 不淡出会突然"翻到背后"，看着像 bug。
+            nearFade = Mathf.InverseLerp(0.55f, 1.05f, dist);
+            ApplyAlpha();
         }
 
         void ApplyAlpha()
         {
+            float a = alpha * nearFade;
             if (group != null)
             {
-                group.alpha = alpha;
+                group.alpha = a;
             }
             if (canvas != null)
             {
-                canvas.enabled = alpha > 0.005f;
+                canvas.enabled = a > 0.005f;
             }
         }
     }

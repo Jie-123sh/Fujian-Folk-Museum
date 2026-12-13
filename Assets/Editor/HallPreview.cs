@@ -47,8 +47,8 @@ namespace ShanhaiBamin.EditorTools
             // 铭牌近检：1 号展台正南 1.2 m，验铭牌文字方向与可读性
             // 铭牌近检：展台已转向厅心，从厅内那条环形通路往回看东南位。
             // 站位在台子正面 1.6 m，视线落到铭牌中心（0.9 m 高、上仰 18°）
-            // 单元说明牌近检：山厅入口 3.7 m 外，验编号/单元名/导言是否读得出
-            new Shot { name = "z1_chapter", eye = new Vector3(-0.6f, 1.6f, 8.0f), look = new Vector3(2.2f, 1.45f, 10.4f), zone = 1 },
+            // 单元说明牌近检：牌已改贴门洞右侧、面朝西，从厅内斜看正面
+            new Shot { name = "z1_chapter", eye = new Vector3(-0.9f, 1.6f, 10.7f), look = new Vector3(2.15f, 1.5f, 9.95f), zone = 1 },
             new Shot { name = "z1_plate", eye = new Vector3(2.2f, 1.45f, 16.9f), look = new Vector3(2.97f, 0.95f, 17.5f), zone = 1 },
             // 蓝衫在西北位 (-3.37, 17.83)，从南侧近看
             new Shot { name = "z1_indigo_shirt", eye = new Vector3(-2.3f, 1.6f, 16.0f), look = new Vector3(-3.37f, 1.5f, 17.83f), zone = 1 },
@@ -74,11 +74,25 @@ namespace ShanhaiBamin.EditorTools
             new Shot { name = "hall_z4_sea", eye = new Vector3(0f, 1.7f, 64.4f), look = new Vector3(0f, 1.6f, 76f), zone = 4 },
             // 福船大件近景：从西南舷侧、略高处看整船，避开船台的正面大平面
             // 茶厅单元牌：窄厅，牌紧贴入口，走近即读
-            new Shot { name = "z2_chapter", eye = new Vector3(0f, 1.6f, 25.3f), look = new Vector3(1.7f, 1.5f, 26.3f), zone = 2 },
+            new Shot { name = "z2_chapter", eye = new Vector3(-1.1f, 1.6f, 26.9f), look = new Vector3(2.15f, 1.5f, 25.95f), zone = 2 },
 
             // 海厅单元牌：站门内往东看，走廊机位会被门垛挡住
-            new Shot { name = "z4_chapter", eye = new Vector3(0.2f, 1.6f, 64.0f), look = new Vector3(4.5f, 1.5f, 64.5f), zone = 4 },
+            new Shot { name = "z4_chapter", eye = new Vector3(-1.2f, 1.6f, 64.9f), look = new Vector3(2.15f, 1.5f, 63.95f), zone = 4 },
             new Shot { name = "z4_fuchuan", eye = new Vector3(2.6f, 1.9f, 71.9f), look = new Vector3(0f, 1.2f, 75.5f), zone = 4 },
+            // 尾厅：从厅心西南望西北斜角上的结语墙、留言台与望海凳
+            new Shot { name = "z4_finale", eye = new Vector3(-1.9f, 1.65f, 72.6f), look = new Vector3(-7.6f, 1.7f, 77.2f), zone = 4 },
+            // 尾厅近读：站到留言台前 1.6 m，验结语文字可读
+            new Shot { name = "z4_finale_text", eye = new Vector3(-5.4f, 1.6f, 74.4f), look = new Vector3(-7.6f, 1.55f, 76.6f), zone = 4 },
+
+            // 墙图版：茶厅西墙制茶工序（六块），从通道斜看
+            new Shot { name = "z2_wall", eye = new Vector3(1.5f, 1.62f, 27.4f), look = new Vector3(-4.3f, 1.75f, 31.0f), zone = 2 },
+            // 墙图版：厝厅西墙红砖/燕尾脊/木雕（三块）
+            new Shot { name = "z3_wall", eye = new Vector3(-5.6f, 1.68f, 52.9f), look = new Vector3(-7.82f, 1.95f, 53.0f), zone = 3 },
+            // 墙图版近读：茶厅西墙一块，验字号与行距
+            new Shot { name = "z2_wall_close", eye = new Vector3(-1.7f, 1.68f, 29.1f), look = new Vector3(-4.34f, 1.95f, 29.1f), zone = 2 },
+            // 厝厅新展线：站南门内，看两列展台夹着中央通道
+            new Shot { name = "z3_layout", eye = new Vector3(0f, 1.68f, 48.0f), look = new Vector3(0f, 1.4f, 56.5f), zone = 3 },
+
             // 走廊挂展：二号走廊，看东壁的世系图
             new Shot { name = "corr_art", eye = new Vector3(-0.9f, 1.62f, 24.6f), look = new Vector3(1.35f, 1.55f, 22.6f), zone = 1 },
             // 三号走廊东壁的漆线雕挂屏（图案 2，浓色），用来对照画芯渲染

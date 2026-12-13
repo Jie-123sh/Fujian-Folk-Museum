@@ -18,12 +18,21 @@ namespace ShanhaiBamin.EditorTools
     /// 结果四个厅变成四堆器物，动线只剩"走过"，没有"读下去"。
     ///
     /// 所以每厅门口立一块牌：编号 + 单元名 + 副题 + 导言 + 器物清单。
-    /// 牌面朝西南迎着从南门进来的观众，位置都在进门右手 1.5–2 m，
-    /// 不占主通道，也不落在展台之间。
+    ///
+    /// 12/13 实机改位：原来四块牌都放在进门右手 1.5–2 m 的空地上，
+    /// 四面都不靠——厝厅那块离中轴 4 m，观众沿中轴直走根本不会经过它，
+    /// 从厅里看就是大厅正中间杵着一块黑板。真实馆的单元说明要么上墙、
+    /// 要么顺着动线立：牌面**平行于参观方向**，贴在门洞右侧 0.6 m，
+    /// 进门侧头就是正面，走过路过不会撞上，也不占厅心。
     /// </summary>
     public static class HallChapter
     {
         const string MaterialDir = "Assets/_Project/Materials";
+
+        // 四块牌的落点：门洞右边（x=+2.15，门宽 3、右门垛 x=1.5），
+        // 进厅 0.95 m。牌面法线朝西偏北 10°——正对进门的人，也让
+        // 已经走到厅里的观众回头看得到。
+        static readonly Vector3 FaceNormal = new Vector3(-0.985f, 0f, 0.17f);
 
         static Material matBoard;
         static Material matPost;
@@ -36,25 +45,25 @@ namespace ShanhaiBamin.EditorTools
                 "夯土墙、竹木骨，一座圆楼住下整个宗族。门朝一个方向开，天井在正中——" +
                 "山里人把防御、聚居和祭祖，砌进了同一圈墙里。圆楼一圈都是房，间间朝里，站在天井抬头，看见的是整族人的屋顶。",
                 "土楼剖面 · 夯杵 · 蓝衫 · 族谱",
-                new Vector3(2.2f, 0f, 10.4f));
+                new Vector3(2.15f, 0f, 9.95f));
 
             Build(museumRoot, "Z2", "贰", "一叶山海", "闽南茶事 · 从茶山到码头",
                 "山这头采青、焙火，海那头装船外销。一泡茶从茶山走到码头，中间是炒、揉、焙、拣四道手，" +
                 "和一套只属于闽南的吃茶规矩。工夫茶三只杯摆成品字，冲的人不喝，喝的人不冲。",
                 "焙笼 · 茶盏 · 茶则 · 茶担",
-                new Vector3(1.7f, 0f, 26.3f));
+                new Vector3(2.15f, 0f, 25.95f));
 
             Build(museumRoot, "Z3", "叁", "天井里的日子", "红砖古厝 · 聚族而居",
                 "燕尾脊翘起来，红砖墙围起来，天井把光、雨和风收进屋里。一厝之内，正厅待客、" +
                 "厢房住人、灶间煮饭，日子围着一方天井转。落雨时四水归堂，水聚天心，闽南人说这是聚财。",
                 "燕尾脊 · 红砖 · 木雕 · 眠床",
-                new Vector3(4.0f, 0f, 48.6f));
+                new Vector3(2.15f, 0f, 47.95f));
 
             Build(museumRoot, "Z4", "肆", "向海而生", "福船与下南洋",
                 "船造得比浪高，舱隔得比命密。从月港解缆，一船瓷器、茶叶和一封侨批，" +
                 "把闽南人的生计铺到了南洋。海不是边界，是路。船回来时，带的是银元和一句平安。",
                 "福船 · 送王船 · 妈祖 · 侨批",
-                new Vector3(4.5f, 0f, 64.5f));
+                new Vector3(2.15f, 0f, 63.95f));
         }
 
         static void Build(Transform root, string id, string numeral, string title, string subtitle,
@@ -64,14 +73,15 @@ namespace ShanhaiBamin.EditorTools
             go.transform.SetParent(root, false);
             go.transform.position = pos;
 
-            // 牌面朝西南（观众从南门进来往北走，正好迎着）；
+            // 牌面平行于参观方向（+Z），可读面朝西。
+            // 画布的可读面在局部 -Z 一侧，所以 +Z 要背对 FaceNormal；
             // 再上仰 8°——展牌略仰，站着看不用低头。
-            go.transform.rotation = Quaternion.LookRotation(new Vector3(0.6f, 0f, 1f), Vector3.up)
+            go.transform.rotation = Quaternion.LookRotation(-FaceNormal, Vector3.up)
                                     * Quaternion.Euler(8f, 0f, 0f);
             var t = go.transform;
 
             // 落地立牌：石基座 + 方柱 + 牌面。立柱在牌后，不挡正面。
-            Box("Base", new Vector3(0f, 0.06f, 0f), new Vector3(0.58f, 0.12f, 0.36f), matPost, t);
+            Box("Base", new Vector3(0f, 0.06f, 0f), new Vector3(0.62f, 0.12f, 0.40f), matPost, t);
             Box("Post", new Vector3(0f, 0.72f, 0.06f), new Vector3(0.09f, 1.32f, 0.09f), matPost, t);
 
             var board = Box("Board", new Vector3(0f, 1.55f, 0.04f),

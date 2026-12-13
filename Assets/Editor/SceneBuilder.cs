@@ -141,6 +141,12 @@ namespace ShanhaiBamin.EditorTools
             // 四厅入口的单元说明牌：展览的第一个叙事层级
             HallChapter.BuildAll(root);
 
+            // 展厅墙面图版：茶厅制茶工序/茶路、厝厅材料讲究
+            HallWallPanels.BuildAll(root);
+
+            // 尾厅：海厅西北斜角墙的结语墙 + 留言台 + 望海凳
+            HallFinale.BuildAll(root);
+
             // 灯光
             var sun = BuildMainLight(root);
             BuildZoneSpots(root);
@@ -208,7 +214,7 @@ namespace ShanhaiBamin.EditorTools
 
             // 展柜玻璃 + 黄铜边框。玻璃必须在 SceneBuilder 里建：
             // 它的尺寸由台面决定，等 HallArtifacts 摆完器物再包围就晚了。
-            matGlass = LoadOrCreateGlass("M_GlassCase", new Color(0.70f, 0.80f, 0.85f, 0.05f), 0.95f);
+            matGlass = LoadOrCreateGlass("M_GlassCase", new Color(0.72f, 0.80f, 0.84f, 0.05f), 0.45f);
             matFrame = LoadOrCreate("M_FrameBrass", Palette.Hex("#B08A4A"), 0.65f);
             if (matFrame.HasProperty("_Metallic"))
             {
@@ -806,6 +812,44 @@ namespace ShanhaiBamin.EditorTools
             blocker.transform.position = new Vector3(0f, 3f, 79.1f);
             var blockerBox = blocker.AddComponent<BoxCollider>();
             blockerBox.size = new Vector3(12.2f, 6f, 0.4f);
+
+            // 远岛：海面一大片纯蓝，视线没有落点，海天交界也只是一条硬度线。
+            // 三块压扁的长方体搁在 30 米外的海面上，色压得比海浅、比天深，
+            // 一眼就是"远处的山"，海就有了远近。不做碰撞、不投影。
+            var farMat = AssetDatabase.LoadAssetAtPath<Material>($"{MaterialDir}/M_SeaFar.mat");
+            if (farMat == null)
+            {
+                var shader = Shader.Find("ShanhaiBamin/Gallery") ?? Shader.Find("Standard");
+                farMat = new Material(shader) { name = "M_SeaFar" };
+                if (farMat.HasProperty("_Color"))
+                {
+                    farMat.SetColor("_Color", Palette.Hex("#8FA3AC"));
+                }
+                if (farMat.HasProperty("_Glossiness"))
+                {
+                    farMat.SetFloat("_Glossiness", 0.15f);
+                }
+                AssetDatabase.CreateAsset(farMat, $"{MaterialDir}/M_SeaFar.mat");
+            }
+
+            float[,] islands =
+            {
+                { -22f, 108f, 26f, 2.6f },
+                { 9f, 114f, 18f, 1.7f },
+                { 30f, 104f, 12f, 1.2f },
+            };
+            for (int i = 0; i < 3; i++)
+            {
+                var igo = Cube($"FarIsland_{i}",
+                    new Vector3(islands[i, 0], -0.6f + islands[i, 3] * 0.5f, islands[i, 1]),
+                    new Vector3(islands[i, 2], islands[i, 3], 3f), farMat, seaRoot);
+                var imr = igo.GetComponent<MeshRenderer>();
+                if (imr != null)
+                {
+                    imr.shadowCastingMode = ShadowCastingMode.Off;
+                    imr.receiveShadows = false;
+                }
+            }
         }
 
         // ---------- 展位 ----------
@@ -824,28 +868,32 @@ namespace ShanhaiBamin.EditorTools
                     continue; // 门厅只放地图墙，不放展台
                 }
 
-                float offsetX = r.width / 3f;
+                bool longHall = r.depth > r.width * 1.4f;
+
+                // 横向间距：宽厅不再贴着四角摆。原来 offsetX = 宽/3，厝厅到了 5.3、
+                // 海厅 6.7，展台散在四角，观众沿中轴直走一个都碰不到——"不在动线上"。
+                // 改成宽/5.5（厝厅 2.9、海厅 3.6），展台分成东西两列夹着中央通道，
+                // 走一步一件，跟茶厅画廊式一个道理。
+                float offsetX = longHall ? r.width / 3f : r.width * 0.18f;
                 float offsetZ = r.depth / 3f;
 
                 // 本厅实际摆下的展台，最后统一转向用
                 var roomPlinths = new List<Transform>();
 
-                // 5 个展位：四角 + 一个偏东的中位。
-                // 中位不能放在 x=0：南北门都在 x=0，正中摆一个 0.8 米的台子
-                // 会把唯一通道堵死，玩家进门就顶住。
+                // 5 个展位：东西两列（西二东三），中路留空走人。
                 Vector2[] slots =
                 {
                     new Vector2(-1f, -1f),
                     new Vector2(1f, -1f),
                     new Vector2(-1f, 1f),
                     new Vector2(1f, 1f),
-                    new Vector2(0.55f, 0f),
+                    new Vector2(1f, 0f),
                 };
 
                 // 长厅（茶厅 9×18）用画廊式排布：沿长轴左右交替、贴两边墙，
                 // 中间留 3 米通道。四角摆法在 18 米进深里会显得空，观众站在门口
                 // 只看得到两个台子，剩下三个被墙角的暗处吃掉。
-                if (r.depth > r.width * 1.4f)
+                if (longHall)
                 {
                     slots = new Vector2[]
                     {
@@ -854,6 +902,22 @@ namespace ShanhaiBamin.EditorTools
                         new Vector2(-0.86f, 0.00f),
                         new Vector2(0.86f, 0.42f),
                         new Vector2(-0.86f, 0.84f),
+                    };
+                }
+
+                // 海厅：北段整片让给福船、尾厅和望海，器物全挤在南段，
+                // 而且主要排在东侧——西侧北端是尾厅结语墙，摆一件台子就挡住
+                // 从南门望过去的那条视线（实机截图里那块玻璃正好糊在结语墙上）。
+                // 0 号位是福船船台（下面跳过不建）。
+                if (r.index == 4)
+                {
+                    slots = new Vector2[]
+                    {
+                        new Vector2(0f, -1f),
+                        new Vector2(1f, -1f),
+                        new Vector2(1f, -0.45f),
+                        new Vector2(1f, 0f),
+                        new Vector2(-1f, -0.9f),
                     };
                 }
 
@@ -916,7 +980,7 @@ namespace ShanhaiBamin.EditorTools
                 // 每座台子都被转成朝长廊轴线，铭牌侧对通道——从南门走进来只看到牌的边。
                 // 长厅改成“朝中间通道、同时朝南门（进厅方向）各偏 45°”：
                 // 进门一路都是正面，站到台边侧头也读得到。
-                bool longHall = r.depth > r.width * 1.4f;
+                // （longHall 在上面算间距时已经定过，这里不再重复声明）
 
                 foreach (var p in roomPlinths)
                 {
@@ -1086,21 +1150,41 @@ namespace ShanhaiBamin.EditorTools
                 {
                     Object.DestroyImmediate(caseRoot.gameObject);
 
+                    // 台高从 1.1 降到 0.32：2.9 m 的燕尾脊摆在 1.1 m 的方墩上，
+                    // 墩体本身就是一面挡路的墙（实机截图里占了半个画面）。
+                    // 建筑构件在馆里本来就是"低地台"摆法——构件贴近地面，
+                    // 观众绕一圈看它的起翘，不必仰视。
+                    const float dais = 0.32f;
+
                     var body = plinth.Find("Body");
                     float w = Mathf.Max(1.0f, hx * 2f + 0.3f);
                     float d = Mathf.Max(1.0f, hz * 2f + 0.3f);
                     if (body != null)
                     {
-                        body.localScale = new Vector3(w, 1.1f, d);
+                        body.localScale = new Vector3(w, dais, d);
+                        body.localPosition = new Vector3(0f, dais * 0.5f, 0f);
+
                         var plate = plinth.Find("Plate");
                         if (plate != null)
                         {
-                            plate.localPosition = new Vector3(0f, 0.9f, -(d * 0.5f + 0.01f));
+                            plate.localPosition = new Vector3(0f, dais * 0.55f, -(d * 0.5f + 0.011f));
                         }
                     }
 
+                    // 器物根跟着降下来（它原本摆在 1.1 m 台面上）
+                    foreach (Transform child in plinth)
+                    {
+                        if (child.name == "Body" || child.name == "Plate" || child.name.StartsWith("Spot"))
+                        {
+                            continue;
+                        }
+                        var cp = child.localPosition;
+                        cp.y -= 1.1f - dais;
+                        child.localPosition = cp;
+                    }
+
                     cardZ = -(d * 0.5f + 0.42f);
-                    Debug.Log($"[SceneBuilder] 展台 {plinth.name}：器物 {hx * 2f:0.00}×{hz * 2f:0.00} 过大，改敞开大展台 {w:0.00}×{d:0.00}");
+                    Debug.Log($"[SceneBuilder] 展台 {plinth.name}：器物 {hx * 2f:0.00}×{hz * 2f:0.00} 过大，改低地台 {w:0.00}×{d:0.00}×{dais:0.00}");
                     refit++;
                 }
                 else if (!defaultSize)

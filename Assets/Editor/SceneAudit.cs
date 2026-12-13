@@ -499,6 +499,44 @@ namespace ShanhaiBamin.EditorTools
                 sb.AppendLine($"  ✗ 单元说明牌缺失：{string.Join("、", missingChapters)}");
             }
 
+            // 墙面图版 13 块：茶厅工序 6 / 茶路 4 / 厝厅材料 3。
+            // 少一块就是一面墙退回空白——12/13 之前正是"地面满、墙上空"。
+            int wallPanels = 0;
+            foreach (var go in all)
+            {
+                if (go.name.StartsWith("TeaCraft_") || go.name.StartsWith("TeaRoad_") ||
+                    go.name.StartsWith("HouseCraft_"))
+                {
+                    if (go.transform.Find("Canvas") != null)
+                    {
+                        wallPanels++;
+                    }
+                }
+            }
+            if (wallPanels < 13)
+            {
+                bad++;
+                sb.AppendLine($"  ✗ 墙面图版 {wallPanels}/13（茶厅工序 6 + 茶路 4 + 厝厅材料 3）");
+            }
+
+            // 尾厅：结语墙 + 留言台 + 望海凳。动线靠它收住，缺了就又是"看完海原路退回"。
+            var finale = GameObject.Find("FinalePanel");
+            if (finale == null || finale.transform.Find("FinaleCanvas") == null)
+            {
+                bad++;
+                sb.AppendLine("  ✗ 尾厅结语墙 FinalePanel / FinaleCanvas 缺失");
+            }
+            else
+            {
+                bool desk = GameObject.Find("FinaleDesk") != null;
+                bool bench = GameObject.Find("FinaleBench") != null;
+                if (!desk || !bench)
+                {
+                    bad++;
+                    sb.AppendLine($"  ✗ 尾厅缺件：留言台 {(desk ? "有" : "缺")}、望海凳 {(bench ? "有" : "缺")}");
+                }
+            }
+
             return bad;
         }
 
