@@ -124,8 +124,9 @@ namespace ShanhaiBamin.EditorTools
                 var soPanel = new SerializedObject(panel);
                 soPanel.FindProperty("sizeMeters").vector2Value = new Vector2(0.85f, 0.56f);
                 // 12/13 实机：卡片挂在 2.2 m，站在画前一抬头才看得到，像挂在梁上。
-                // 压到 1.55 m 平视高度、离墙 0.6 m（走廊净宽 2.7，不挡人走）。
-                soPanel.FindProperty("offset").vector3Value = new Vector3(0f, 1.55f, 0.6f);
+                // 压到 1.6 m 平视高度；离墙 0.6 m 又太靠外、走到画前糊一脸，
+                // 收回 0.3 m——刚好浮在画框前一掌，走廊里侧身也过得去。
+                soPanel.FindProperty("offset").vector3Value = new Vector3(0f, 1.6f, 0.3f);
                 soPanel.FindProperty("titleFontSize").intValue = 44;
                 soPanel.FindProperty("bodyFontSize").intValue = 26;
                 soPanel.ApplyModifiedPropertiesWithoutUndo();

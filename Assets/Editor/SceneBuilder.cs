@@ -129,6 +129,9 @@ namespace ShanhaiBamin.EditorTools
             // 四条走廊的挂展（年画/剪纸/图谱/漆线雕/航线图/侨批）
             HallArtifacts.BuildCorridorArt(root);
 
+            // 器物都建完了才量得出尺寸：展柜按实物重做，别让桅杆从玻璃顶上扎出来
+            FitGlassCases(root.Find("Plinths"));
+
             // 门厅入馆序：馆名匾、导览图墙、开馆磬
             IntroBuilder.BuildAll(root);
 
@@ -987,11 +990,156 @@ namespace ShanhaiBamin.EditorTools
         /// 玻璃不带碰撞体：器物自己的 Collider 在台面上，
         /// 玻璃若带碰撞会挡住抓取射线，表现是"隔着玻璃抓不到展品"。
         /// </summary>
-        static void BuildGlassCase(Transform plinth)
+        /// <summary>
+        /// 按器物实际尺寸重做玻璃罩。
+        ///
+        /// 原来所有展柜都是固定的 0.92 × 0.92 × 0.64。器物是分批加的，
+        /// 一旦高过罩顶或宽过半米（送王船的桅杆、船身就从玻璃里扎出来），
+        /// 玻璃罩被模型穿过去，比没有罩子还难看。
+        /// 这里在器物建完之后统一量一遍：罩子按器物包围盒加 6 cm 余量重做，
+        /// 台体跟着长一圈、铭牌挪到新的台沿，信息卡片推到罩子前方并压到 1.6 m 平视高度。
+        ///
+        /// 于是展柜不再全是同一个方盒子：长条船得长柜，高花瓶得高柜，尺寸跟着器物走。
+        /// </summary>
+        static void FitGlassCases(Transform plinthRoot)
+        {
+            if (plinthRoot == null)
+            {
+                return;
+            }
+
+            int refit = 0;
+            foreach (Transform plinth in plinthRoot)
+            {
+                var caseRoot = plinth.Find("GlassCase");
+                if (caseRoot == null)
+                {
+                    continue; // 福船船台没有玻璃罩
+                }
+
+                bool has = false;
+                Bounds b = default;
+                foreach (var r in plinth.GetComponentsInChildren<Renderer>())
+                {
+                    if (r.transform.IsChildOf(caseRoot))
+                    {
+                        continue;
+                    }
+
+                    var n = r.transform.name;
+                    if (n == "Body" || n == "Plate" || n.StartsWith("Spot"))
+                    {
+                        continue;
+                    }
+
+                    if (!has)
+                    {
+                        b = r.bounds;
+                        has = true;
+                    }
+                    else
+                    {
+                        b.Encapsulate(r.bounds);
+                    }
+                }
+
+                if (!has)
+                {
+                    continue;
+                }
+
+                // 包围盒八角点转到展台局部，取水平半宽与最高点（展台可能已被转向）
+                float hx = 0f, hz = 0f, topY = 0f;
+                Vector3 c = b.center, e = b.extents;
+                for (int i = 0; i < 8; i++)
+                {
+                    var p = new Vector3(
+                        c.x + (((i & 1) == 0) ? -e.x : e.x),
+                        c.y + (((i & 2) == 0) ? -e.y : e.y),
+                        c.z + (((i & 4) == 0) ? -e.z : e.z));
+                    var lp = plinth.InverseTransformPoint(p);
+                    hx = Mathf.Max(hx, Mathf.Abs(lp.x));
+                    hz = Mathf.Max(hz, Mathf.Abs(lp.z));
+                    topY = Mathf.Max(topY, lp.y);
+                }
+
+                const float top = 1.1f;
+                float halfX = Mathf.Max(0.46f, hx + 0.06f);
+                float halfZ = Mathf.Max(0.46f, hz + 0.06f);
+                float h = Mathf.Max(0.64f, topY - top + 0.08f);
+
+                // 两米以上的建筑构件（燕尾脊 2.95 m）塞不进柜子：硬套一个三米玻璃盒
+                // 只会变成一个鱼缸。这类改成敞开的低展台——台面按构件放宽，
+                // 不加玻璃罩，本来也是博物馆里大木构件的常规摆法。
+                bool oversized = hx * 2f > 1.6f || hz * 2f > 1.6f;
+
+                bool defaultSize = halfX <= 0.465f && halfZ <= 0.465f && h <= 0.645f;
+                float cardZ;
+
+                if (oversized)
+                {
+                    Object.DestroyImmediate(caseRoot.gameObject);
+
+                    var body = plinth.Find("Body");
+                    float w = Mathf.Max(1.0f, hx * 2f + 0.3f);
+                    float d = Mathf.Max(1.0f, hz * 2f + 0.3f);
+                    if (body != null)
+                    {
+                        body.localScale = new Vector3(w, 1.1f, d);
+                        var plate = plinth.Find("Plate");
+                        if (plate != null)
+                        {
+                            plate.localPosition = new Vector3(0f, 0.9f, -(d * 0.5f + 0.01f));
+                        }
+                    }
+
+                    cardZ = -(d * 0.5f + 0.42f);
+                    Debug.Log($"[SceneBuilder] 展台 {plinth.name}：器物 {hx * 2f:0.00}×{hz * 2f:0.00} 过大，改敞开大展台 {w:0.00}×{d:0.00}");
+                    refit++;
+                }
+                else if (!defaultSize)
+                {
+                    Object.DestroyImmediate(caseRoot.gameObject);
+                    BuildGlassCase(plinth, halfX, halfZ, h);
+
+                    // 罩子比台面大时，台体跟着长——不然罩子悬在半空
+                    var body = plinth.Find("Body");
+                    if (body != null)
+                    {
+                        body.localScale = new Vector3(halfX * 2f + 0.08f, 1.1f, halfZ * 2f + 0.08f);
+                        var plate = plinth.Find("Plate");
+                        if (plate != null)
+                        {
+                            plate.localPosition = new Vector3(0f, 0.9f, -(halfZ + 0.05f));
+                        }
+                    }
+
+                    cardZ = -(halfZ + 0.4f);
+                    Debug.Log($"[SceneBuilder] 展柜 {plinth.name}：器物 {hx * 2f:0.00}×{hz * 2f:0.00}、高 {topY - top:0.00} → 罩 {halfX * 2f:0.00}×{halfZ * 2f:0.00}×{h:0.00}");
+                    refit++;
+                }
+                else
+                {
+                    cardZ = -0.86f;
+                }
+
+                // 卡片：1.6 m 平视高度，推到罩子前方 0.4 m。
+                // 罩子加宽后原来的 -0.85 会插进玻璃里；加高的大件也不用仰头看字。
+                var panel = plinth.GetComponentInChildren<ShanhaiBamin.UI.InfoPanel>(true);
+                if (panel != null)
+                {
+                    var soP = new SerializedObject(panel);
+                    soP.FindProperty("offset").vector3Value = new Vector3(0f, 0.5f, cardZ);
+                    soP.ApplyModifiedPropertiesWithoutUndo();
+                }
+            }
+
+            Debug.Log($"[SceneBuilder] 展柜按器物尺寸放大 {refit} 个");
+        }
+
+        static void BuildGlassCase(Transform plinth, float halfX = 0.46f, float halfZ = 0.46f, float height = 0.64f)
         {
             const float top = 1.1f;       // 台面高度，与 Body 的 1.1 一致
-            const float half = 0.46f;     // 半宽（外侧 0.92，台面 1.0，留 0.04 边）
-            const float height = 0.64f;
             const float pane = 0.008f;    // 玻璃厚度
             const float bar = 0.022f;     // 黄铜边框截面
 
@@ -999,23 +1147,23 @@ namespace ShanhaiBamin.EditorTools
             caseRoot.transform.SetParent(plinth, false);
             caseRoot.transform.localPosition = new Vector3(0f, top, 0f);
 
-            Pane(caseRoot.transform, "Glass_Front", new Vector3(0f, height * 0.5f, -half + pane * 0.5f),
-                new Vector3(half * 2f, height, pane));
-            Pane(caseRoot.transform, "Glass_Back", new Vector3(0f, height * 0.5f, half - pane * 0.5f),
-                new Vector3(half * 2f, height, pane));
-            Pane(caseRoot.transform, "Glass_Left", new Vector3(-half + pane * 0.5f, height * 0.5f, 0f),
-                new Vector3(pane, height, half * 2f - pane * 2f));
-            Pane(caseRoot.transform, "Glass_Right", new Vector3(half - pane * 0.5f, height * 0.5f, 0f),
-                new Vector3(pane, height, half * 2f - pane * 2f));
+            Pane(caseRoot.transform, "Glass_Front", new Vector3(0f, height * 0.5f, -halfZ + pane * 0.5f),
+                new Vector3(halfX * 2f, height, pane));
+            Pane(caseRoot.transform, "Glass_Back", new Vector3(0f, height * 0.5f, halfZ - pane * 0.5f),
+                new Vector3(halfX * 2f, height, pane));
+            Pane(caseRoot.transform, "Glass_Left", new Vector3(-halfX + pane * 0.5f, height * 0.5f, 0f),
+                new Vector3(pane, height, halfZ * 2f - pane * 2f));
+            Pane(caseRoot.transform, "Glass_Right", new Vector3(halfX - pane * 0.5f, height * 0.5f, 0f),
+                new Vector3(pane, height, halfZ * 2f - pane * 2f));
             Pane(caseRoot.transform, "Glass_Top", new Vector3(0f, height - pane * 0.5f, 0f),
-                new Vector3(half * 2f, pane, half * 2f));
+                new Vector3(halfX * 2f, pane, halfZ * 2f));
 
             for (int i = 0; i < 4; i++)
             {
                 float sx = (i == 0 || i == 2) ? -1f : 1f;
                 float sz = (i < 2) ? -1f : 1f;
                 var post = Cube($"Frame_Post_{i}", Vector3.zero, new Vector3(bar, height, bar), matFrame, caseRoot.transform);
-                post.transform.localPosition = new Vector3(sx * (half - bar * 0.5f), height * 0.5f, sz * (half - bar * 0.5f));
+                post.transform.localPosition = new Vector3(sx * (halfX - bar * 0.5f), height * 0.5f, sz * (halfZ - bar * 0.5f));
             }
 
             // 柜内补光：展台射灯被顶盖挡掉一部分，器物在玻璃里会发闷。
@@ -1035,10 +1183,10 @@ namespace ShanhaiBamin.EditorTools
                 bool alongX = i < 2;
                 float sign = (i % 2 == 0) ? -1f : 1f;
                 var size = alongX
-                    ? new Vector3(half * 2f, bar, bar)
-                    : new Vector3(bar, bar, half * 2f);
-                float ox = alongX ? 0f : sign * (half - bar * 0.5f);
-                float oz = alongX ? sign * (half - bar * 0.5f) : 0f;
+                    ? new Vector3(halfX * 2f, bar, bar)
+                    : new Vector3(bar, bar, halfZ * 2f);
+                float ox = alongX ? 0f : sign * (halfX - bar * 0.5f);
+                float oz = alongX ? sign * (halfZ - bar * 0.5f) : 0f;
 
                 var bottom = Cube($"Frame_Bottom_{i}", Vector3.zero, size, matFrame, caseRoot.transform);
                 bottom.transform.localPosition = new Vector3(ox, bar * 0.5f, oz);
