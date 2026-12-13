@@ -447,7 +447,7 @@ namespace ShanhaiBamin.EditorTools
             // 放大到 0.85×0.56，字号 44/26——站在 2 m 外的观展距离刚好舒适可读。
             // panelZ：大件（福船）卡片不能悬在器物中心正上方——玩家站在台边，
             // 水平隔着一个船身读不清；把卡片挪到朝观众一侧的台沿。
-            soPanel.FindProperty("offset").vector3Value = new Vector3(0f, panelY, panelZ);
+            soPanel.FindProperty("offset").vector3Value = new Vector3(0f, 1.55f, 0.95f);
             soPanel.ApplyModifiedPropertiesWithoutUndo();
 
             var exhibit = root.gameObject.AddComponent<ExhibitPoint>();

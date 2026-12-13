@@ -7,14 +7,17 @@ namespace ShanhaiBamin.UI
     /// <summary>
     /// 展品介绍卡。注视展台铭牌按 F 时展开，再按一次收起——对应教程 A7「点击出介绍」。
     ///
-    /// 走近时只浮 NameTag 那条名称，不弹这张卡：大卡把器物挡掉大半，
-    /// 一进范围眼前就糊住，得等它淡出才能看东西。
+    /// 位置固定在世界里：挂在展台前方 offset（默认 0.95 m）处，走到台前它就在
+    /// 器物/展品前面，后退、转头都留在原处。不要改成每帧钉在相机前——那样走到
+    /// 哪挡到哪，站进展位范围视野正中就糊住一块，12/13 连着两轮实机反馈都是这个。
     ///
-    /// 位置每帧钉在相机前 panelDistance（1.5 m，教程给的 World Space 距离 1.5~2.5 m），
-    /// 与相机同姿态：视线落在哪儿卡片就在哪儿，从任何角度按 F 都不会跑到画面外。
-    /// 为什么用世界空间画布而不是 Screen Space Overlay：
-    /// 这个项目最后要出 Quest APK，Overlay 画布在头显里根本不参与双眼渲染，
-    /// 桌面能看、戴上就没了。世界空间画布挂在相机前，桌面和 VR 用同一套表现。
+    /// 朝向只取水平：绕 Y 轴对着观众，抬头低头不跟。竖直方向跟着相机翻，在
+    /// 头显里会像贴在人脸上。世界画布的可读面在局部 -Z，所以 forward 指向
+    /// 背离观众一侧。
+    ///
+    /// 尺寸按观看距离等比缩放（不是固定屏幕占比）：站在 1.2 m 处是基准大小，
+    /// 退到三米外字样跟着变小，与挂在墙上的实物牌一致；走近封顶 1.15 倍，
+    /// 不会糊到脸上。
     ///
     /// 画布生成后脱离展台层级：展台有的被拉到 2.8 倍宽（燕尾脊那台），
     /// 留在父级下面 localScale 会被带歪，卡片跟着变形。
@@ -23,24 +26,27 @@ namespace ShanhaiBamin.UI
     {
         [Header("尺寸")]
         [Tooltip("卡片宽度与最小高度，单位米。高度按文字实高自适应，不足最小高度时补足。")]
-        [SerializeField] Vector2 sizeMeters = new Vector2(2.40f, 1.68f);
+        [SerializeField] Vector2 sizeMeters = new Vector2(1.40f, 0.95f);
 
-        [Tooltip("卡片到相机的距离（米）。1.5 m 处 2.4 m 宽的卡片约占屏宽 65%。")]
-        [SerializeField] float panelDistance = 1.5f;
+        [Header("位置")]
+        [Tooltip("相对展台 root 的挂点（米）：x/z 沿展台自身朝向平移，y 取世界绝对高度。"
+                 + "0.95 的前移量让卡片落在器物前面，而不是压在器物身上。")]
+        [SerializeField] Vector3 offset = new Vector3(0f, 1.55f, 0.95f);
 
-        // 旧版把卡片当世界物件挂在器物旁，是相对器物而言的偏移。
-        // 现在卡片跟着视线走，这个偏移不再参与布局；字段留着是为了构建脚本
-        // 里那些 SerializedObject.FindProperty("offset") 不至于拿到 null。
-        [SerializeField, HideInInspector] Vector3 offset = Vector3.zero;
+        [Tooltip("参考观看距离。站在这个距离上卡片保持基准大小。")]
+        [SerializeField] float refDistance = 1.20f;
+
+        [SerializeField, Range(0.4f, 1.5f)] float minScale = 0.70f;
+        [SerializeField, Range(0.8f, 2f)] float maxScale = 1.15f;
 
         [Header("文字")]
-        [SerializeField] int titleFontSize = 170;
-        [SerializeField] int bodyFontSize = 82;
-        [Tooltip("正文行距倍数。中文字形挤在一起读不动，1.28 是 44 号下试出来的。")]
+        [SerializeField] int titleFontSize = 78;
+        [SerializeField] int bodyFontSize = 48;
+        [Tooltip("正文行距倍数。中文字形挤在一起读不动，1.30 是这类字号下试出来的。")]
         [SerializeField, Range(1f, 2f)] float lineSpacing = 1.30f;
 
         [Header("配色")]
-        [SerializeField] Color backgroundColor = new Color(0.07f, 0.06f, 0.05f, 0.88f);
+        [SerializeField] Color backgroundColor = new Color(0.07f, 0.06f, 0.05f, 0.86f);
         [SerializeField] Color titleColor = new Color(1f, 0.84f, 0.45f, 1f);
         [SerializeField] Color bodyColor = new Color(0.93f, 0.92f, 0.89f, 1f);
 
@@ -62,13 +68,12 @@ namespace ShanhaiBamin.UI
         // 内边距与标题带，单位是画布像素（1 px = 1 mm）。
         // 标题带用固定像素而不用比例锚点：比例分界在加高的卡片上会被拉开，
         // 表现是标题贴顶、正文悬在卡片中段、中间一大块空白。
-        const float PadX = 210f;
-        const float PadTop = 94f;
-        const float PadBottom = 195f;
-        const float BandGap = 168f;
+        const float PadX = 46f;
+        const float PadTop = 38f;
+        const float PadBottom = 64f;
+        const float BandGap = 34f;
 
-        // 同时站在两个展位范围内时，两张卡片会完全重叠（都钉在视线前），
-        // 只留离玩家最近的那张。
+        // 两个展位范围重叠时两张卡都亮着会挡住走道，只留离玩家最近的那张。
         static readonly List<InfoPanel> Shown = new List<InfoPanel>();
 
         void Awake()
@@ -189,6 +194,14 @@ namespace ShanhaiBamin.UI
 
         public bool IsShowing => targetAlpha > 0.5f;
 
+        /// <summary>卡片在世界里的落点。y 直接取 offset.y（世界绝对高度），不乘展台缩放。</summary>
+        public Vector3 Anchor()
+        {
+            Vector3 p = transform.position + transform.rotation * new Vector3(offset.x, 0f, offset.z);
+            p.y = offset.y;
+            return p;
+        }
+
         public void Show(string title, string body)
         {
             if (!Shown.Contains(this))
@@ -227,8 +240,17 @@ namespace ShanhaiBamin.UI
                 return;
             }
 
+            if (cam == null && Camera.main != null)
+            {
+                cam = Camera.main.transform;
+            }
+            // 批处理里 Camera.main 可能为空（预览工具手动调 LateUpdate），
+            // 位置先按挂点摆好，别让画布留在原点。
+            Vector3 anchor = Anchor();
+            CanvasPose(anchor);
+
             float want = targetAlpha;
-            if (want > 0f && !IsNearestShown())
+            if (want > 0f && (!IsNearestShown() || !InFront(anchor)))
             {
                 want = 0f;
             }
@@ -238,21 +260,49 @@ namespace ShanhaiBamin.UI
                 alpha = Mathf.MoveTowards(alpha, want, Time.deltaTime / Mathf.Max(0.02f, fadeSeconds));
                 ApplyAlpha();
             }
+        }
 
-            if (cam == null && Camera.main != null)
-            {
-                cam = Camera.main.transform;
-            }
+        /// <summary>摆到挂点、按距离缩放、水平朝向观众。</summary>
+        void CanvasPose(Vector3 anchor)
+        {
+            canvas.transform.position = anchor;
+
             if (cam == null)
             {
+                canvas.transform.rotation = transform.rotation * Quaternion.Euler(0f, 180f, 0f);
+                canvas.transform.localScale = Vector3.one * UiToMeter;
                 return;
             }
 
-            // 钉在视线正前方，与相机同姿态。VR 里头部有侧倾时卡片跟着歪一点，
-            // 比固定竖直看着更稳——头一歪卡片还正着，反而像贴在墙上。
-            canvas.transform.position = cam.position + cam.rotation * new Vector3(0f, 0f, panelDistance);
-            canvas.transform.rotation = cam.rotation;
-            canvas.transform.localScale = Vector3.one * UiToMeter;
+            Vector3 toCam = cam.position - anchor;
+            Vector3 flat = new Vector3(toCam.x, 0f, toCam.z);
+
+            // 可读面在局部 -Z：forward 指向背离观众的一侧
+            canvas.transform.rotation = flat.sqrMagnitude > 0.0001f
+                ? Quaternion.LookRotation(-flat.normalized, Vector3.up)
+                : transform.rotation * Quaternion.Euler(0f, 180f, 0f);
+
+            float dist = Mathf.Max(0.2f, toCam.magnitude);
+            float s = Mathf.Clamp(dist / Mathf.Max(0.1f, refDistance), minScale, maxScale);
+            canvas.transform.localScale = Vector3.one * (UiToMeter * s);
+        }
+
+        /// <summary>
+        /// 人是不是还在卡片正面。绕过卡片贴到展台边时人站到了卡片背后，
+        /// 正对着的是背面的镜像字，还离脸二三十厘米，这种时候收起。
+        /// </summary>
+        bool InFront(Vector3 anchor)
+        {
+            if (cam == null)
+            {
+                return true;
+            }
+            Vector3 toCam = cam.position - anchor;
+            if (toCam.sqrMagnitude < 0.0001f)
+            {
+                return true;
+            }
+            return Vector3.Dot(canvas.transform.forward, toCam.normalized) > 0.15f;
         }
 
         bool IsNearestShown()
@@ -263,7 +313,7 @@ namespace ShanhaiBamin.UI
             }
 
             Vector3 eye = cam != null ? cam.position : Vector3.zero;
-            float mine = (transform.position - eye).sqrMagnitude;
+            float mine = (Anchor() - eye).sqrMagnitude;
             for (int i = 0; i < Shown.Count; i++)
             {
                 var other = Shown[i];
@@ -271,7 +321,7 @@ namespace ShanhaiBamin.UI
                 {
                     continue;
                 }
-                if ((other.transform.position - eye).sqrMagnitude < mine)
+                if ((other.Anchor() - eye).sqrMagnitude < mine)
                 {
                     return false;
                 }

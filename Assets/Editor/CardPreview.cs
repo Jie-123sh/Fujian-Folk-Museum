@@ -79,12 +79,20 @@ namespace ShanhaiBamin.EditorTools
                 SetFloat(panel, "targetAlpha", 1f);
                 Invoke(panel, "ApplyAlpha");
 
-                // 站到茶厅展台前，视线平视；卡片由 LateUpdate 钉到相机前 1.5 m
-                var eye = new Vector3(0f, 1.65f, 32.2f);
-                var look = new Vector3(0f, 1.40f, 34.4f);
-                cam.transform.position = eye;
-                cam.transform.rotation = Quaternion.LookRotation((look - eye).normalized, Vector3.up);
+                // 卡片固定挂在展台前方，先让 LateUpdate 把它摆好，再站到卡片正面 1.2 m
+                // 处看它——这个距离正好是 refDistance，拍出来的屏占比就是玩家在台前的观感。
+                var eye0 = new Vector3(0f, 1.65f, 32.2f);
+                cam.transform.position = eye0;
+                cam.transform.rotation = Quaternion.LookRotation(new Vector3(0f, 1.55f, 33.6f) - eye0, Vector3.up);
+                Invoke(panel, "LateUpdate");
 
+                var anchor = panel.Anchor();
+                var cv = (Canvas)typeof(InfoPanel)
+                    .GetField("canvas", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .GetValue(panel);
+                var eye = anchor - cv.transform.forward * 1.2f + new Vector3(0f, 0.10f, 0f);
+                cam.transform.position = eye;
+                cam.transform.rotation = Quaternion.LookRotation((anchor - eye).normalized, Vector3.up);
                 Invoke(panel, "LateUpdate");
                 if (Render(cam, "card_preview.png"))
                 {
