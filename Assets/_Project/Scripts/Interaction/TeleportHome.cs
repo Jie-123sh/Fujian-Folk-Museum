@@ -61,8 +61,18 @@ namespace ShanhaiBamin.Interaction
 
         bool ResolveRig()
         {
-            if (rig != null)
+            if (rig != null && rig.gameObject.activeInHierarchy)
             {
+                return true;
+            }
+
+            // 场景里两套 rig 都躺着（桌面 PlayerPreview、头显 XR Origin），
+            // 按名字找会撞上被关掉的那套，人送回门厅、眼前的画面却还在原处。
+            // 先问切换器当前用的是哪一套。
+            var switcher = ShanhaiBamin.Player.PlayerRigSwitcher.Instance;
+            if (switcher != null && switcher.ActiveRig != null)
+            {
+                rig = switcher.ActiveRig;
                 return true;
             }
 
@@ -73,13 +83,21 @@ namespace ShanhaiBamin.Interaction
                 return true;
             }
 
-            // XR 场景没有 PlayerPreview：XR Origin 菜单生成的根物体叫这两个名字，
-            // 再不行就找光杆 CharacterController 兜底。
+            // XR 场景没有 PlayerPreview：XR Origin 菜单生成的根物体名字带 "(XR Rig)"，
+            // 按前缀找，再不行就找光杆 CharacterController 兜底。
             // 不直接引 XROrigin 类型：它的命名空间随 XRI 版本变动，引用不上反而编译失败。
-            var xrOrigin = GameObject.Find("XR Origin (VR)") ?? GameObject.Find("XR Origin");
+            Transform xrOrigin = null;
+            foreach (var t in Object.FindObjectsOfType<Transform>())
+            {
+                if (t.gameObject.activeInHierarchy && t.name.StartsWith("XR Origin"))
+                {
+                    xrOrigin = t;
+                    break;
+                }
+            }
             if (xrOrigin != null)
             {
-                rig = xrOrigin.transform;
+                rig = xrOrigin;
                 return true;
             }
 

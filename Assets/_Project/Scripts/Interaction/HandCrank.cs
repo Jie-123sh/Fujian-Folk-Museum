@@ -117,6 +117,24 @@ namespace ShanhaiBamin.Interaction
         }
 
         /// <summary>
+        /// 转过一步，给「不能抓」的输入用：头显里手柄没配对时靠视线停留或扳机，
+        /// 每按一次推进固定角度，仍然走同一套 Accumulated / Rotated，下游表现不用区分来源。
+        /// </summary>
+        public void TurnStep(float degrees)
+        {
+            localAxis = axis.sqrMagnitude < 0.0001f ? Vector3.up : axis.normalized;
+            Accumulated = Mathf.Clamp(Accumulated + degrees, -maxAngle, maxAngle);
+            ApplyRotation();
+            Rotated?.Invoke(Accumulated);
+        }
+
+        /// <summary>UnityEvent 用的无参入口：接在视线交互的 onActivate 上，一次一步。</summary>
+        public void TurnStepDefault()
+        {
+            TurnStep(60f);
+        }
+
+        /// <summary>
         /// 把手的世界坐标换算到器物本地空间，投影到转轴的垂面上，取角度。
         /// 除以轴的分量是为了让 Up / Right / Forward 都能用同一套公式。
         /// </summary>

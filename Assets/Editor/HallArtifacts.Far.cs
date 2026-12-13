@@ -232,59 +232,267 @@ namespace ShanhaiBamin.EditorTools
             Debug.Log("[HallArtifacts] 厝厅 5 件器物已就位");
         }
 
-        /// <summary>11 燕尾脊：屋脊两头上翘分叉，脊越高中举人越多。</summary>
+        /// <summary>
+        /// 11 燕尾脊：屋脊两头上翘分叉，形似燕尾。
+        ///
+        /// 12/13 之前是五块 Cube 拼的示意件，放大到 1.6 倍还顶穿了玻璃罩，
+        /// 最后被 FitGlassCases 判成"过大件"，连罩子都删了。
+        ///
+        /// 这一版照闽南"鼎盖脊"实构重做，全长控制在 1.55 m 以内，
+        /// 由 FitGlassCases 配一个 1.65 × 0.6 的大玻璃柜。
+        ///
+        /// 形体依据（闽南红砖厝实构）：
+        /// - 正脊断面呈「工」字：下枋、束腰（脊堵）、上枋三层叠砌，脊顶压白灰
+        /// - 脊堵正面贴剪瓷雕（剪黏）花卉卷草，中央置风狮爷
+        /// - 屋面红板瓦，檐口有瓦当（圆头）与滴水（尖头）
+        /// - 尾端不是折角上去，而是一段弧：瓦作一层层叠出弧度，末端再分叉成燕尾
+        /// </summary>
         static void BuildSwallowRidge(Transform plinthRoot)
         {
             var root = MakeAt(plinthRoot, 10, 3, "Artifact_SwallowRidge");
-
-            // 12/12 晚放大 1.6 倍：燕尾脊是厝厅的视觉主角，原尺寸在 6.5 m 高的
-            // 厅里不明显。放大后构件长 1.9 m，脊尾上翘到展台上 1.4 m 处。
-            root.localScale = new Vector3(1.6f, 1.6f, 1.6f);
-
-            // 台面与玻璃罩沿脊的长轴一起加宽：脊全长约 2.6 m，1 m 的标准台
-            // 罩不住，两端构件悬在台外半空、还顶穿了玻璃罩——12/13 实机
-            // 就是为此把玻璃罩删掉的。台加宽到 2.8，构件全部落回台面里。
-            var homePlinth = root.parent;
-            var wideBody = homePlinth.Find("Body");
-            if (wideBody != null)
+            if (root == null)
             {
-                var bs = wideBody.localScale;
-                bs.x = 2.8f;
-                wideBody.localScale = bs;
-            }
-            var wideGlass = homePlinth.Find("GlassCase");
-            if (wideGlass != null)
-            {
-                var gs = wideGlass.localScale;
-                gs.x = 2.8f;
-                wideGlass.localScale = gs;
+                return;
             }
 
-            // 垫一个小台把脊抬高，不然贴地摆像一根横放的棍子
-            Part(root, "Stand", PrimitiveType.Cube,
-                new Vector3(0f, 0.05f, 0f), new Vector3(1.1f, 0.1f, 0.3f), matStone, Vector3.zero);
-            Part(root, "Spine", PrimitiveType.Cube,
-                new Vector3(0f, 0.16f, 0f), new Vector3(1.2f, 0.12f, 0.16f), matBrick, Vector3.zero);
+            EnsureCeramicMaterials();
 
+            // 脊身直段 0.92 + 两端各 0.26 的圆弧 = 全长约 1.5 m。
+            // FitGlassCases 的"过大件"线是 2.0 m，这件仍能配玻璃柜。
+            const float span = 0.92f;
+            const float half = span * 0.5f;
+            const float roofDrop = 0.26f;   // 单坡进深
+            const float slopeDeg = 20f;
+
+            // ---------- 1) 石座 ----------
+            Part(root, "Base", PrimitiveType.Cube,
+                new Vector3(0f, 0.035f, 0f), new Vector3(span + 0.34f, 0.07f, 0.46f),
+                matStone, Vector3.zero);
+
+            var upper = new GameObject("Upper").transform;
+            upper.SetParent(root, false);
+            upper.localPosition = new Vector3(0f, 0.07f, 0f);
+
+            // ---------- 2) 两坡屋面 ----------
             for (int s = -1; s <= 1; s += 2)
             {
-                Part(root, s < 0 ? "Tip_L" : "Tip_R", PrimitiveType.Cube,
-                    new Vector3(0.6f * s, 0.25f, 0f), new Vector3(0.34f, 0.09f, 0.14f),
-                    matBrick, new Vector3(0f, 0f, -22f * s));
+                var slope = new GameObject(s < 0 ? "Roof_South" : "Roof_North").transform;
+                slope.SetParent(upper, false);
+                slope.localPosition = new Vector3(0f, 0.13f, s * 0.04f);
+                slope.localRotation = Quaternion.Euler(s * slopeDeg, 0f, 0f);
 
-                // 末端再外翻一小片，就是"燕尾"分叉的那一刀
-                Part(root, s < 0 ? "Fork_L" : "Fork_R", PrimitiveType.Cube,
-                    new Vector3(0.79f * s, 0.32f, 0f), new Vector3(0.16f, 0.06f, 0.12f),
-                    matBrick, new Vector3(0f, 0f, -52f * s));
+                Part(slope, "Deck", PrimitiveType.Cube,
+                    new Vector3(0f, 0f, s * roofDrop * 0.5f),
+                    new Vector3(span + 0.20f, 0.022f, roofDrop),
+                    matTileRed, Vector3.zero);
+
+                // 筒瓦垄
+                for (int i = 0; i < 7; i++)
+                {
+                    float x = -0.45f + i * 0.15f;
+                    Part(slope, $"Tile_{i}", PrimitiveType.Cube,
+                        new Vector3(x, 0.020f, s * roofDrop * 0.5f),
+                        new Vector3(0.05f, 0.020f, roofDrop - 0.02f),
+                        matTileRed, new Vector3(s * 4f, 0f, 0f));
+                }
+
+                // 檐口瓦当（圆片）+ 滴水（菱形，转 45°）
+                for (int i = 0; i < 6; i++)
+                {
+                    float x = -0.42f + i * 0.17f;
+                    Part(slope, $"Wadang_{i}", PrimitiveType.Cylinder,
+                        new Vector3(x, 0.004f, s * (roofDrop - 0.006f)),
+                        new Vector3(0.055f, 0.004f, 0.055f),
+                        matTileRed, new Vector3(90f, 0f, 0f));
+
+                    Part(slope, $"Dishui_{i}", PrimitiveType.Cube,
+                        new Vector3(x + 0.085f, -0.004f, s * (roofDrop + 0.012f)),
+                        new Vector3(0.05f, 0.05f, 0.008f),
+                        matTileRed, new Vector3(0f, 0f, 45f));
+                }
             }
 
+            // ---------- 3) 正脊：工字断面 ----------
+            const float ridgeBase = 0.30f;
+
+            Part(upper, "Ridge_Lower", PrimitiveType.Cube,
+                new Vector3(0f, ridgeBase, 0f), new Vector3(span, 0.05f, 0.26f),
+                matBrick, Vector3.zero);
+
+            // 束腰（脊堵）：窄一圈，正面贴剪瓷雕
+            Part(upper, "Ridge_Waist", PrimitiveType.Cube,
+                new Vector3(0f, ridgeBase + 0.048f, 0f), new Vector3(span - 0.06f, 0.058f, 0.19f),
+                matBrick, Vector3.zero);
+
+            Part(upper, "Ridge_Upper", PrimitiveType.Cube,
+                new Vector3(0f, ridgeBase + 0.10f, 0f), new Vector3(span, 0.046f, 0.25f),
+                matBrick, Vector3.zero);
+
+            // 脊顶白灰压条
+            Part(upper, "Ridge_Cap", PrimitiveType.Cube,
+                new Vector3(0f, ridgeBase + 0.128f, 0f), new Vector3(span, 0.012f, 0.27f),
+                matStone, Vector3.zero);
+
+            // ---------- 4) 脊堵剪瓷雕 ----------
+            BuildRidgeOrnaments(upper, ridgeBase + 0.048f);
+
+            // ---------- 5) 燕尾：圆弧起翘 + 分叉 ----------
+            BuildSwallowTails(upper, ridgeBase + 0.08f, half);
+
             FitCollider(root);
+
             var info = MakeInfo("Z3_11_SwallowRidge", "燕尾脊构件", "清代", "闽南",
-                "屋脊两端上翘分叉，像燕子尾，脊越高中举人越多。",
-                "陶土·琉璃", "分段模制，接缝灰浆勾填");
+                "屋脊两端上翘分叉，像燕子尾；脊越高，说明这家人出的举人越多。",
+                "红砖·板瓦·剪瓷",
+                "工字脊三层叠砌，束腰贴剪瓷雕，尾端起翘约 80° 后分叉成燕尾");
             WireExhibit(root, info, 2.2f);
             MakeGrabbable(root, info, inspect: true, anchorDistance: 0.55f);
         }
+
+        /// <summary>
+        /// 脊堵上的剪瓷雕：中央风狮爷，两侧卷草。
+        /// 剪黏是把彩瓷碗敲成小片贴上去，所以用大小不一、深浅错落的小块拼，
+        /// 不做规整等距的圆球——等距排一排会看成"led 灯条"。
+        /// </summary>
+        static void BuildRidgeOrnaments(Transform upper, float y)
+        {
+            // 中央风狮爷：身 + 头 + 耳 + 尾，坐在脊堵正面上
+            Part(upper, "Lion_Body", PrimitiveType.Cube,
+                new Vector3(0f, y + 0.022f, -0.085f), new Vector3(0.085f, 0.062f, 0.055f),
+                matCeramicGreen, Vector3.zero);
+            Part(upper, "Lion_Head", PrimitiveType.Sphere,
+                new Vector3(0f, y + 0.072f, -0.088f), new Vector3(0.070f, 0.065f, 0.058f),
+                matCeramicGreen, Vector3.zero);
+            Part(upper, "Lion_EarL", PrimitiveType.Cube,
+                new Vector3(-0.032f, y + 0.098f, -0.088f), new Vector3(0.020f, 0.026f, 0.016f),
+                matCeramicGreen, new Vector3(0f, 0f, 20f));
+            Part(upper, "Lion_EarR", PrimitiveType.Cube,
+                new Vector3(0.032f, y + 0.098f, -0.088f), new Vector3(0.020f, 0.026f, 0.016f),
+                matCeramicGreen, new Vector3(0f, 0f, -20f));
+            Part(upper, "Lion_Tail", PrimitiveType.Cube,
+                new Vector3(0f, y + 0.070f, -0.062f), new Vector3(0.018f, 0.05f, 0.018f),
+                matCeramicGreen, new Vector3(-30f, 0f, 0f));
+
+            // 两侧卷草：一列错落小块，越靠外越小，深浅不一
+            for (int s = -1; s <= 1; s += 2)
+            {
+                for (int i = 0; i < 4; i++)
+                {
+                    float t = i / 3f;
+                    float x = s * (0.09f + t * 0.30f);
+                    float size = 0.072f - t * 0.026f;
+                    float lift = Mathf.Sin(t * Mathf.PI) * 0.016f;
+                    Part(upper, $"Scroll_{s}_{i}", PrimitiveType.Sphere,
+                        new Vector3(x, y + 0.014f + lift, -0.082f - t * 0.004f),
+                        new Vector3(size, size * 0.85f, size * 0.55f),
+                        i % 2 == 0 ? matCeramicBlue : matGold,
+                        new Vector3(0f, 0f, (i % 2 == 0 ? 1f : -1f) * (18f + t * 20f)));
+                }
+
+                // 卷草下的白灰线脚
+                Part(upper, $"Filigree_{s}", PrimitiveType.Cube,
+                    new Vector3(s * 0.22f, y - 0.022f, -0.088f), new Vector3(0.40f, 0.009f, 0.012f),
+                    matStone, Vector3.zero);
+            }
+        }
+
+        /// <summary>
+        /// 燕尾：以脊端为圆心、半径 0.26 m 的圆弧，8 段等分走到 80°，
+        /// 末端再分叉成两片。
+        ///
+        /// 为什么用圆弧而不是几段折线：
+        /// 折线会露出棱角（第一版实机截图里就是三段错开的方块，像摔断的砖），
+        /// 而燕尾的"飞"恰恰来自那条连续上翘的弧。分段之间用 1.3 倍段长互相压住，
+        /// 接缝不可见。
+        /// </summary>
+        static void BuildSwallowTails(Transform upper, float y, float half)
+        {
+            const int steps = 14;
+            const float radius = 0.26f;
+            const float sweep = 80f;    // 从水平起翘到 80°
+
+            for (int s = -1; s <= 1; s += 2)
+            {
+                // 脊端收头块：把直段与圆弧接上，避免端头是个尖角
+                Part(upper, $"TailBase_{s}", PrimitiveType.Cube,
+                    new Vector3(s * (half - 0.01f), y + 0.02f, 0f),
+                    new Vector3(0.09f, 0.19f, 0.25f),
+                    matBrick, Vector3.zero);
+
+                float cx = s * half;
+                float cy = y;
+
+                for (int i = 0; i < steps; i++)
+                {
+                    float t0 = sweep * i / steps;
+                    float t1 = sweep * (i + 1) / steps;
+                    float mid = (t0 + t1) * 0.5f;
+                    float rad = mid * Mathf.Deg2Rad;
+                    float segLen = radius * (t1 - t0) * Mathf.Deg2Rad * 1.6f;
+
+                    // 圆心在脊端内侧，弧点从圆心沿半径方向量出去
+                    float px = s * half + s * radius * Mathf.Sin(rad);
+                    float py = y + radius * (1f - Mathf.Cos(rad));
+
+                    float taper = 1f - i / (float)steps * 0.55f;
+
+                    Part(upper, $"Tail_{s}_{i}", PrimitiveType.Cube,
+                        new Vector3(px, py, 0f),
+                        new Vector3(segLen, 0.11f * taper, 0.23f * taper),
+                        matBrick, new Vector3(0f, 0f, -mid * s));
+
+                    // 段上的瓦线
+                    Part(upper, $"TailTile_{s}_{i}", PrimitiveType.Cube,
+                        new Vector3(px + s * 0.006f, py + 0.055f * taper, 0f),
+                        new Vector3(segLen * 0.95f, 0.012f, 0.235f * taper),
+                        matTileRed, new Vector3(0f, 0f, -mid * s));
+                }
+
+                // 分叉：从弧末端向两侧张开的两片燕尾
+                float endRad = sweep * Mathf.Deg2Rad;
+                float ex = s * half + s * radius * Mathf.Sin(endRad);
+                float ey = y + radius * (1f - Mathf.Cos(endRad));
+
+                for (int fork = -1; fork <= 1; fork += 2)
+                {
+                    // 分叉不是从竖直方向张开，而是顺着弧的切线再各偏 14°：
+                    // 这样两片燕尾是"从弧上甩出去"的，不会像两根插在角上的棍子。
+                    float forkDeg = sweep + fork * 14f;
+                    float fr = forkDeg * Mathf.Deg2Rad;
+                    float len = 0.14f;
+
+                    float fx = ex + s * Mathf.Cos(fr) * len * 0.5f;
+                    float fy = ey + Mathf.Sin(fr) * len * 0.5f;
+
+                    Part(upper, $"Fork_{s}_{fork}", PrimitiveType.Cube,
+                        new Vector3(fx, fy, 0f), new Vector3(len, 0.042f, 0.13f),
+                        matBrick, new Vector3(0f, 0f, -forkDeg * s));
+
+                    // 尾尖收头：深色琉璃
+                    Part(upper, $"Tip_{s}_{fork}", PrimitiveType.Cube,
+                        new Vector3(fx + s * Mathf.Cos(fr) * len * 0.60f,
+                                    fy + Mathf.Sin(fr) * len * 0.60f, 0f),
+                        new Vector3(0.055f, 0.032f, 0.10f),
+                        matGlaze, new Vector3(0f, 0f, -forkDeg * s));
+                }
+            }
+        }
+
+        /// <summary>剪瓷雕用的彩色瓷片：青花蓝、釉绿、红瓦。</summary>
+        static void EnsureCeramicMaterials()
+        {
+            if (matCeramicBlue != null)
+            {
+                return;
+            }
+
+            matCeramicBlue = LoadOrCreate("M_ArtCeramicBlue", Palette.Hex("#3E6D9C"));
+            matCeramicGreen = LoadOrCreate("M_ArtCeramicGreen", Palette.Hex("#4E7A52"));
+            matTileRed = LoadOrCreate("M_ArtTileRed", Palette.Hex("#B0553E"));
+        }
+
+        static Material matCeramicBlue, matCeramicGreen, matTileRed;
+
 
         /// <summary>12 红砖：烟炙砖，砖面烧出斜纹，砌法叫「出砖入石」。</summary>
         static void BuildRedBrick(Transform plinthRoot)
@@ -538,35 +746,117 @@ namespace ShanhaiBamin.EditorTools
             WireExhibit(root, info, 4.5f, 1.3f, -1.75f);
         }
 
-        /// <summary>17 渔网：近海张网，网眼大小定鱼获。</summary>
+        /// <summary>17 抄网：近岸捞鱼虾的手网，圆口网兜，柄长一丈。</summary>
+        /// 几何体不再是 Primitive 拼的。原先两根立柱 + 5×5 细条拼一面平网，
+        /// 远看像铁栅栏：每条线一样粗、网面完全平、没有垂坠。改由 Sculta 生成
+        /// （24 根经线收口成兜 + 4 圈纬线 + 钢圈 + 杉木柄，约 5.9k 面）。
+        /// obj 分三份导出是因为 Unity 的 obj 导入不保留节点分组，十件合成一个
+        /// 网格、没有 usemtl，材质只能整件一个——木柄和钢圈会一起变白。
         static void BuildFishingNet(Transform plinthRoot)
         {
             var root = MakeAt(plinthRoot, 16, 4, "Artifact_FishingNet");
+            // 台体（Body）缩放 1.1、中心 0.55，顶面实在 1.1 m；MakeAt 用的 PlinthTop=0.95
+            // 比台面低 15 cm。0.3 m 以上的高件看不出来，抄网整件只有 0.14 m，
+            // 按 0.95 摆会连玻璃罩内都进不去——直接抬到罩内底面。
+            root.localPosition = new Vector3(0f, 1.102f, 0f);
 
-            Part(root, "Post_L", PrimitiveType.Cylinder,
-                new Vector3(-0.42f, 0.45f, 0f), new Vector3(0.045f, 0.45f, 0.045f), matWood, Vector3.zero);
-            Part(root, "Post_R", PrimitiveType.Cylinder,
-                new Vector3(0.42f, 0.45f, 0f), new Vector3(0.045f, 0.45f, 0.045f), matWood, Vector3.zero);
-            Part(root, "Bar", PrimitiveType.Cylinder,
-                new Vector3(0f, 0.88f, 0f), new Vector3(0.04f, 0.42f, 0.04f), matWood, new Vector3(0f, 0f, 90f));
+            var body = new GameObject("ScoopNet_Body");
+            body.transform.SetParent(root, false);
 
-            // 网面用细条拼，横五竖五。真贴一张网格图在纯色展厅里会显得脏，
-            // 用几何条既能看出网眼，又跟全馆的低多边形风格对上
-            for (int i = 0; i < 5; i++)
+            // 姿态用世界方向反推，不看展台自己的朝向。
+            // 展台整体朝厅心转 90°，在它的局部系里推俯角、偏航极易差一次旋转
+            // （试过两版：一版柄朝天翘，一版柄朝里缩成木棍影子）。
+            // 这里只声明世界系里要什么：柄放平、只朝观众侧低 18°，
+            // 网口就势朝上偏观众——网兜摊在台面上，不是立着也不是全靠。
+            // 柄的朝向在水平面里整体转了 −90°：原来正对镜头（−X），柄被透视缩成
+            // 一根短棍、网兜前后叠在一起看不出菱形目；转成沿台面横躺（−Z），
+            // 侧向看得到柄的真实长度，网口也摊开成侧面可见的椭圆。
+            // 只转正交 90°、不转 45°：斜放时世界 AABB 会被方形化放大 √2 倍，
+            // FitGlassCases 按它建罩，这一台的罩就比旁边大一整圈。
+            var wantDir = (Quaternion.AngleAxis(-90f, Vector3.up) *
+                           new Vector3(-0.93f, -0.31f, 0.20f)).normalized;
+            var invParent = Quaternion.Inverse(root.rotation);
+            body.transform.localRotation = Quaternion.LookRotation(invParent * wantDir, invParent * Vector3.forward);
+
+            var flipHandleToZ = Quaternion.Euler(0f, -90f, 0f);
+
+            // 先把三片挂到原点，再量顶点定位置——尺寸和居中量都靠实测，不手填偏移。
+            // 前两次都因为「柄朝哪个方向」的符号猜反，一端顶到 0.51 m 罩壁外。
+            body.transform.localPosition = Vector3.zero;
+            AttachScultaMesh(body.transform, "Z4_17_ScoopNet_rope", matSail, flipHandleToZ);
+            AttachScultaMesh(body.transform, "Z4_17_ScoopNet_metal", matIron, flipHandleToZ);
+            AttachScultaMesh(body.transform, "Z4_17_ScoopNet_wood", matWood, flipHandleToZ);
+
+            // 量一遍顶点（展台局部）：水平取中心、竖直把最低点压到台面（1.102）。
+            // 不用 Renderer.bounds——批处理里刚 Instantiate 的 obj 还没走渲染，
+            // bounds 是过期值（量出来长轴 1.15，实际只有 0.61），据此摆位会摆错。
+            var plinthT = root.parent;
+            float xmin = float.MaxValue, xmax = float.MinValue;
+            float zmin = float.MaxValue, zmax = float.MinValue;
+            float ymin = float.MaxValue, ymax = float.MinValue;
+            int vcount = 0;
+            foreach (var mf in root.GetComponentsInChildren<MeshFilter>())
             {
-                float t = i / 4f;
-                Part(root, $"NetH_{i}", PrimitiveType.Cube,
-                    new Vector3(0f, 0.86f - t * 0.72f, 0f), new Vector3(0.82f, 0.008f, 0.008f), matSail, Vector3.zero);
-                Part(root, $"NetV_{i}", PrimitiveType.Cube,
-                    new Vector3(-0.4f + t * 0.8f, 0.5f, 0f), new Vector3(0.008f, 0.72f, 0.008f), matSail, Vector3.zero);
+                var mesh = mf.sharedMesh;
+                if (mesh == null) continue;
+                var mtx = mf.transform.localToWorldMatrix;
+                foreach (var v in mesh.vertices)
+                {
+                    var lp = plinthT.InverseTransformPoint(mtx.MultiplyPoint3x4(v));
+                    xmin = Mathf.Min(xmin, lp.x); xmax = Mathf.Max(xmax, lp.x);
+                    zmin = Mathf.Min(zmin, lp.z); zmax = Mathf.Max(zmax, lp.z);
+                    ymin = Mathf.Min(ymin, lp.y); ymax = Mathf.Max(ymax, lp.y);
+                    vcount++;
+                }
             }
 
+            const float tableTop = 1.102f;          // 台面顶（Body 1.1 + 2 mm 余量）
+            float dy = tableTop - ymin;             // 抬到最低点贴台面
+            body.transform.localPosition = new Vector3(-(xmin + xmax) * 0.5f, dy, -(zmin + zmax) * 0.5f);
+
+            // 判据：默认罩 0.92×0.92×0.64 扣 2 cm 玻璃厚 → 半宽 0.44、罩高 0.56。
+            // 只有两条都过，FitGlassCases 才不会为了包住它把罩子放大成 1.27×0.92。
+            float bhx = (xmax - xmin) * 0.5f;
+            float bhz = (zmax - zmin) * 0.5f;
+            // 最低点已贴台面，所以罩内净高就等于顶点总高
+            float bTop = ymax - ymin;
             FitCollider(root);
-            var info = MakeInfo("Z4_17_FishingNet", "渔网", "民国", "闽南沿海",
-                "近海张网，网眼大小定鱼获，网眼太小连鱼苗一起捞。",
-                "麻线·木浮子", "手工打结，网目按鱼种分号");
+            var verdict = (bhx <= 0.44f && bhz <= 0.44f && bTop <= 0.56f) ? "罩内" : "越界，需再收";
+            Debug.Log($"[ScoopNet] 顶点包络 x±{bhx:F3} z±{bhz:F3} 高出台面 {bTop:F3}（{vcount} 顶点）→ {verdict}（上限 0.44 / 0.44 / 0.56）");
+
+            var info = MakeInfo("Z4_17_FishingNet", "手抄网", "民国", "闽南沿海",
+                "圆口网兜配长柄，站岸边一捞一提。网眼大小按鱼种换，太小连鱼苗一起兜上来。",
+                "麻线·杉木柄", "手工打结，钢圈绷口，兜底收成一撮");
             WireExhibit(root, info, 2.2f);
             MakeGrabbable(root, info, inspect: true, anchorDistance: 0.75f);
+        }
+
+        /// <summary>
+        /// 把 Sculta 导出的 obj 挂到父节点下，统一套一个调色板材质。
+        /// 三分件共用同一原点，所以只需整体摆位一次，三片自然叠成一把抄网。
+        /// </summary>
+        static void AttachScultaMesh(Transform parent, string fileName, Material mat, Quaternion localRot)
+        {
+            var path = $"Assets/_Project/Art/Models/Sculta/{fileName}.obj";
+            AssetDatabase.ImportAsset(path);
+
+            var src = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if (src == null)
+            {
+                Debug.LogError($"[HallArtifacts] 读不到 Sculta 导出件：{path}");
+                return;
+            }
+
+            var go = (GameObject)Object.Instantiate(src, parent);
+            go.name = fileName;
+            go.transform.localPosition = Vector3.zero;
+            go.transform.localRotation = localRot;
+            go.transform.localScale = Vector3.one;
+
+            foreach (var mr in go.GetComponentsInChildren<MeshRenderer>())
+            {
+                mr.sharedMaterial = mat;
+            }
         }
 
         /// <summary>18 妈祖像：出海前先拜，船上供一尊小像随行。</summary>

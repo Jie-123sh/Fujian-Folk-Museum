@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.XR;
 using ShanhaiBamin.Interaction;
 
 namespace ShanhaiBamin.UI
@@ -37,6 +38,19 @@ namespace ShanhaiBamin.UI
         [Tooltip("交互键。VR 里换成手柄触发器时改这里或用 XR 的 Select 事件。")]
         [SerializeField] KeyCode fallbackKey = KeyCode.F;
 
+        [Header("VR 输入")]
+        [Tooltip("头显里没有键盘，靠手柄扳机触发。两只手任意一只按下即可。")]
+        [SerializeField] bool useControllerTrigger = true;
+
+        [Tooltip("手柄扳机对应 CommonUsages.triggerButton；摇杆按下对应 primary2DAxisClick（收藏用）。")]
+        [SerializeField] float triggerThreshold = 0.6f;
+
+        [Tooltip("注视停留多少秒自动触发一次。头显里手柄没配对时这是唯一能用的路。")]
+        [SerializeField] float dwellSeconds = 1.1f;
+
+        [Tooltip("自动触发后的冷却，防止盯着开关反复切换。")]
+        [SerializeField] float dwellCooldown = 0.8f;
+
         const float UnitToMeter = 0.001f;
 
         Camera cam;
@@ -50,6 +64,11 @@ namespace ShanhaiBamin.UI
 
         GazeInteractable current;
         float promptAlpha;
+
+        GazeInteractable dwellTarget;
+        float dwellTimer;
+        float dwellCooldownLeft;
+        float lastActivateTime = -10f;
 
         void Awake()
         {
@@ -202,7 +221,13 @@ namespace ShanhaiBamin.UI
             if (current != null && InputPressed())
             {
                 current.Activate();
+                ResetDwell();
             }
+
+            // 注视停留：头显里手柄没有配对或摇杆没映射时，盯着看也能触发。
+            // 只在真正接了头显时启用，桌面按 F 就够了，否则在编辑器里盯久一点
+            // 会把开关反复切换，很难判断是脚本坏了还是停留判定太灵敏。
+            TickDwell(current);
 
             // G = 收藏 / 取消收藏。挂在这里而不是铭牌上：提示条只认准星命中的物件，
             // 收藏跟着同一套命中判定走，两套射线容易不同步。
@@ -241,13 +266,115 @@ namespace ShanhaiBamin.UI
                     case KeyCode.Space: return keyboard.spaceKey.wasPressedThisFrame;
                 }
             }
-            return false;
+            return ControllerTriggerPressed();
         }
 
         bool FavoritePressed()
         {
             var keyboard = UnityEngine.InputSystem.Keyboard.current;
-            return keyboard != null && keyboard.gKey.wasPressedThisFrame;
+            if (keyboard != null && keyboard.gKey.wasPressedThisFrame)
+            {
+                return true;
+            }
+            return ControllerStickPressed();
+        }
+
+        /// <summary>
+        /// 手柄扳机。走 UnityEngine.XR.InputDevices 的通用 usage，不依赖
+        /// XRI 的 Input Action Asset——那种资产在本工程里没有，缺了会静默失效，
+        /// 头显里按扳机什么都不发生，而场景自检照样全绿。
+        /// </summary>
+        bool ControllerTriggerPressed()
+        {
+            if (!useControllerTrigger)
+            {
+                return false;
+            }
+
+            return ReadButton(XRNode.RightHand, CommonUsages.triggerButton)
+                || ReadButton(XRNode.LeftHand, CommonUsages.triggerButton);
+        }
+
+        /// <summary>左摇杆按下＝收藏。右摇杆按下留给以后的转向，不抢。</summary>
+        bool ControllerStickPressed()
+        {
+            if (!useControllerTrigger)
+            {
+                return false;
+            }
+
+            return ReadButton(XRNode.LeftHand, CommonUsages.primary2DAxisClick);
+        }
+
+        bool ReadButton(XRNode node, InputFeatureUsage<bool> usage)
+        {
+            var device = InputDevices.GetDeviceAtXRNode(node);
+            if (!device.isValid)
+            {
+                return false;
+            }
+
+            // 有的运行时装的是 float 扳机而不是布尔按键，两条都试。
+            bool pressed;
+            if (device.TryGetFeatureValue(usage, out pressed) && pressed)
+            {
+                return true;
+            }
+
+            float axis;
+            if (device.TryGetFeatureValue(CommonUsages.trigger, out axis) && axis > triggerThreshold)
+            {
+                return true;
+            }
+
+            return false;
+        }
+
+        void TickDwell(GazeInteractable target)
+        {
+            if (!XRSettings.isDeviceActive || target == null || target != dwellTarget)
+            {
+                dwellTarget = target;
+                dwellTimer = 0f;
+                return;
+            }
+
+            if (dwellCooldownLeft > 0f)
+            {
+                dwellCooldownLeft -= Time.deltaTime;
+                return;
+            }
+
+            // 点按的同一帧不要被停留判定再触发一次
+            if (Time.time - lastActivateTime < 0.25f)
+            {
+                return;
+            }
+
+            dwellTimer += Time.deltaTime;
+            if (dwellTimer >= dwellSeconds)
+            {
+                target.Activate();
+                ResetDwell();
+            }
+        }
+
+        void ResetDwell()
+        {
+            dwellTimer = 0f;
+            dwellCooldownLeft = dwellCooldown;
+            lastActivateTime = Time.time;
+        }
+
+        /// <summary>头显里没有 F 键，提示条上的按键名要换成人能按到的东西。</summary>
+        string AdaptPrompt(string raw)
+        {
+            if (string.IsNullOrEmpty(raw) || !XRSettings.isDeviceActive)
+            {
+                return raw;
+            }
+
+            return raw.Replace("[F]", "[扳机]").Replace("[G]", "[左摇杆按]");
         }
 
         void UpdateReticle(bool active)
@@ -282,7 +409,7 @@ namespace ShanhaiBamin.UI
             }
 
             promptGroup.alpha = promptAlpha;
-            promptText.text = target.prompt;
+            promptText.text = AdaptPrompt(target.prompt);
 
             // 提示条浮在物件上方，朝相机
             Vector3 anchor = target.transform.position + Vector3.up * target.promptHeight;
