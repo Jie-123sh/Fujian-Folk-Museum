@@ -25,11 +25,11 @@ namespace ShanhaiBamin.EditorTools
             Directory.CreateDirectory("../../03_Submission/screenshots");
 
             // 名称 / 所在厅中心 z / 机位高度 / 相机距离比
-            string[] names = { "Artifact_StoneLion", "Artifact_MazuStatue", "Artifact_XunpuHeaddress" };
-            float[] hallZ = { 53f, 71f, 71f };
-            float[] camY = { 1.52f, 1.62f, 1.46f };
-            float[] approach = { 0.55f, 0.50f, 0.62f };
-            string[] files = { "lion_detail", "mazu_detail", "xunpu_detail" };
+            string[] names = { "Artifact_StoneLion", "Artifact_MazuStatue", "Artifact_XunpuHeaddress", "Artifact_IndigoShirt", "Artifact_RedBrick" };
+            float[] hallZ = { 53f, 71f, 71f, 15f, 53f };
+            float[] camY = { 1.52f, 1.62f, 1.46f, 1.52f, 1.46f };
+            float[] approach = { 0.55f, 0.50f, 0.62f, 0.55f, 0.55f };
+            string[] files = { "lion_detail", "mazu_detail", "xunpu_detail", "indigo_detail", "brick_detail" };
 
             var rt = new RenderTexture(1600, 900, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB)
             {

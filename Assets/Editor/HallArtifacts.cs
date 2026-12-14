@@ -156,18 +156,19 @@ namespace ShanhaiBamin.EditorTools
         /// <summary>3 客家蓝衫：衣服连衣架一起拿起来看，不做摇转。</summary>
         static void BuildIndigoShirt(Transform plinthRoot, int index)
         {
+            EnsureTexturedMaterials();
             var root = MakeArtifact(plinthRoot, index, "Artifact_IndigoShirt");
 
             Part(root, "Body", PrimitiveType.Cube,
-                new Vector3(0f, 0.40f, 0f), new Vector3(0.58f, 0.8f, 0.04f), matIndigo, new Vector3(-8f, 0f, 0f));
+                new Vector3(0f, 0.40f, 0f), new Vector3(0.58f, 0.8f, 0.04f), matDenimTex, new Vector3(-8f, 0f, 0f));
             // 袖子往衣身里收了 3 厘米、外翻角从 12° 收到 8°：
             // 原来两个袖只跟衣身叠 2 厘米，插肩处留出一条缝，正视像两片布浮在衣服两边
             Part(root, "Sleeve_L", PrimitiveType.Cube,
-                new Vector3(-0.32f, 0.58f, 0.03f), new Vector3(0.16f, 0.42f, 0.04f), matIndigo, new Vector3(-8f, 0f, 8f));
+                new Vector3(-0.32f, 0.58f, 0.03f), new Vector3(0.16f, 0.42f, 0.04f), matDenimTex, new Vector3(-8f, 0f, 8f));
             Part(root, "Sleeve_R", PrimitiveType.Cube,
-                new Vector3(0.32f, 0.58f, 0.03f), new Vector3(0.16f, 0.42f, 0.04f), matIndigo, new Vector3(-8f, 0f, -8f));
+                new Vector3(0.32f, 0.58f, 0.03f), new Vector3(0.16f, 0.42f, 0.04f), matDenimTex, new Vector3(-8f, 0f, -8f));
             Part(root, "Collar", PrimitiveType.Cube,
-                new Vector3(0f, 0.83f, 0.04f), new Vector3(0.14f, 0.05f, 0.05f), matIndigo, Vector3.zero);
+                new Vector3(0f, 0.83f, 0.04f), new Vector3(0.14f, 0.05f, 0.05f), matDenimTex, Vector3.zero);
 
             // 衣架横杆：没有它蓝衫像一块悬空的布
             Part(root, "Hanger", PrimitiveType.Cylinder,
