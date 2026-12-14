@@ -55,6 +55,7 @@ namespace ShanhaiBamin.EditorTools
             BuildBell(museumRoot);
             BuildTitlePlaque(museumRoot);
             BuildGuideBoard(museumRoot);
+            BuildLanguagePlaque(museumRoot);
         }
 
         static void EnsureMaterials()
@@ -151,7 +152,11 @@ namespace ShanhaiBamin.EditorTools
             titleRect.anchorMax = new Vector2(1f, 1f);
             titleRect.offsetMin = new Vector2(40f, 0f);
             titleRect.offsetMax = new Vector2(-40f, 0f);
-            title.text = "山海八闽民俗馆";
+            // 匾宽 5 m：中文六字 430 号占 2.58 m，英文全称同号要 5.6 m，降到 300 才收得进板内。
+            // 双语态保持中文大字不动——馆名匾是门厅的脸面，缩到一百来号只为挤一行英文不值；
+            // 馆名的英文由下面那行副题说出来，观众读到的是同一件事。
+            LocalizedText.Attach(title, "山海八闽民俗馆", "Shanhai Bamin Folk Museum",
+                300, 1.05f, BothLayout.ChineseOnly);
 
             var sub = MakeText(canvas.transform, "Sub", 88, Palette.Hex("#C9B48A"), TextAnchor.MiddleCenter);
             var subRect = sub.rectTransform;
@@ -159,7 +164,10 @@ namespace ShanhaiBamin.EditorTools
             subRect.anchorMax = new Vector2(1f, 0.30f);
             subRect.offsetMin = new Vector2(40f, 8f);
             subRect.offsetMax = new Vector2(-40f, 0f);
-            sub.text = "靠山吃山 · 向海而生";
+            // 副题行在双语态兼作英文馆名，一句读两件事：这是哪儿、这馆讲什么。
+            LocalizedText.Attach(sub, "靠山吃山 · 向海而生", "Live off the mountain, live off the sea",
+                76, 1.05f, BothLayout.ChineseOnly,
+                bothOverride: "Shanhai Bamin Folk Museum · Live off the mountain, live off the sea");
         }
 
         // ---------- 导览图墙 ----------
@@ -219,19 +227,21 @@ namespace ShanhaiBamin.EditorTools
                 new Vector3(0.03f, 0.07f, 0.07f), matAccent, t);
 
             // 厅名直接印在深色厅块上（浅字深底才读得出）
-            PlanLabel(t, "门厅", PH(0f), PV(0f), new Vector2(0.19f, 0.10f), 54);
-            PlanLabel(t, "山厅", PH(15f), PV(0f), new Vector2(0.19f, 0.10f), 54);
-            PlanLabel(t, "茶厅", PH(34f), PV(0f), new Vector2(0.22f, 0.10f), 58);
-            PlanLabel(t, "厝厅", PH(53f), PV(0f), new Vector2(0.20f, 0.10f), 54);
-            PlanLabel(t, "海厅", PH(53f), PV(30f), new Vector2(0.24f, 0.12f), 62);
-            PlanLabel(t, "尾厅", PH(35f), PV(30f), new Vector2(0.19f, 0.10f), 54);
-            PlanLabel(t, "海", PH(68f), PV(30f), new Vector2(0.16f, 0.10f), 56);
+            // 图上每块厅只有一两厘米，英文用短词而不是全称：长词会把厅块撑破，
+            // 观众也不需要在这张 2.7 m 的图前面读 "Mountain Hall"。
+            PlanLabel(t, "门厅", "Entry", PH(0f), PV(0f), new Vector2(0.19f, 0.10f), 54, 32);
+            PlanLabel(t, "山厅", "Hills", PH(15f), PV(0f), new Vector2(0.19f, 0.10f), 54, 32);
+            PlanLabel(t, "茶厅", "Tea", PH(34f), PV(0f), new Vector2(0.22f, 0.10f), 58, 40);
+            PlanLabel(t, "厝厅", "House", PH(53f), PV(0f), new Vector2(0.20f, 0.10f), 54, 32);
+            PlanLabel(t, "海厅", "Sea Hall", PH(53f), PV(30f), new Vector2(0.24f, 0.12f), 62, 34);
+            PlanLabel(t, "尾厅", "End", PH(35f), PV(30f), new Vector2(0.19f, 0.10f), 54, 34);
+            PlanLabel(t, "海", "Sea", PH(68f), PV(30f), new Vector2(0.16f, 0.10f), 56, 40);
 
             // "出馆"：门斗本身只有 4×4 m，图上是 10 厘米的小方块，字写不进去，
             // 另起一块闽红底牌贴在它左侧——浅字压在浅色背板上根本看不见。
             Cube("Plan_ExitPlate", new Vector3(PlanFace, PV(30f), -0.282f),
                 new Vector3(0.02f, 0.10f, 0.30f), matAccent, t);
-            PlanLabel(t, "出馆", -0.282f, PV(30f), new Vector2(0.30f, 0.10f), 48);
+            PlanLabel(t, "出馆", "Exit", -0.282f, PV(30f), new Vector2(0.30f, 0.10f), 48, 34);
 
             // 右上角"北"：一条方向条 + 一个字，说明这张图是横着放的
             Cube("PlanNorthBar", new Vector3(PlanFace, 0.86f, 0.95f), new Vector3(0.02f, 0.024f, 0.28f), matPlate, t);
@@ -243,7 +253,7 @@ namespace ShanhaiBamin.EditorTools
             northRect.anchorMax = Vector2.one;
             northRect.offsetMin = Vector2.zero;
             northRect.offsetMax = Vector2.zero;
-            northTxt.text = "北";
+            LocalizedText.Attach(northTxt, "北", "N", 56, 0f, BothLayout.ChineseOnly);
 
             // 下半的文字带
             var canvas = MakeCanvas(t, "GuideCanvas", new Vector2(2.40f, 0.60f),
@@ -255,7 +265,8 @@ namespace ShanhaiBamin.EditorTools
             titleRect.anchorMax = new Vector2(1f, 1f);
             titleRect.offsetMin = new Vector2(16f, 0f);
             titleRect.offsetMax = new Vector2(-16f, -4f);
-            title.text = "参观导览 · 由山入海，一圈走完";
+            LocalizedText.Attach(title, "参观导览 · 由山入海，一圈走完", "Guide · mountain to sea, one loop",
+                62, 1.0f, BothLayout.ChineseOnly);
 
             var body = MakeText(canvas.transform, "Body", 50, Palette.Hex("#2E2C28"), TextAnchor.UpperLeft);
             var bodyRect = body.rectTransform;
@@ -263,13 +274,21 @@ namespace ShanhaiBamin.EditorTools
             bodyRect.anchorMax = new Vector2(1f, 0.74f);
             bodyRect.offsetMin = new Vector2(16f, 4f);
             bodyRect.offsetMax = new Vector2(-16f, -2f);
-            body.text =
+            // 六行中文换成英文会涨到九行，字带只有 0.44 m 高，双语态就不叠了。
+            LocalizedText.Attach(body,
                 "顺序：门厅、山厅、茶厅、厝厅，东折过海厅，尾厅出来就是出馆门。\n" +
                 "山厅 · 闽西客家 —— 土楼、夯杵、蓝衫\n" +
                 "茶厅 · 闽南茶事 —— 做茶、焙茶、吃茶\n" +
                 "厝厅 · 红砖古厝 —— 一座天井里的家\n" +
                 "海厅 · 向海而生 —— 福船、妈祖、送王船\n" +
-                "器物可拿起细看；带摇柄的，抓住转一转。";
+                "器物可拿起细看；带摇柄的，抓住转一转。",
+                "Order: Entry, Hills, Tea, House, east to the Sea Hall, out by the End.\n" +
+                "Hills · Hakka of West Fujian — tulou, rammed-earth pestle, indigo shirt\n" +
+                "Tea · Minnan tea — making, firing, drinking\n" +
+                "House · red-brick courtyard house — one family round a skywell\n" +
+                "Sea · born to the sea — junk, Mazu, wangchuan boat\n" +
+                "Pick up any object to look closer; those with a crank will turn.",
+                42, 1.55f, BothLayout.ChineseOnly);
 
             // 走近出欢迎卡
             var trigger = root.gameObject.AddComponent<ProximityTrigger>();
@@ -295,6 +314,92 @@ namespace ShanhaiBamin.EditorTools
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
+        // ---------- 语言牌 ----------
+
+        /// <summary>
+        /// 门厅东墙的「语言」牌：站近两秒切一次语言态。
+        ///
+        /// 头显里没有键盘，L 键等于没有入口；把键位换成"站定两秒"是最不依赖手柄的做法
+        /// （不用射线、不用扳机、不用点 UI）。牌面画布在构建期生成，理由同馆名匾：
+        /// 批处理截图不跑 Awake，运行时建的画布在巡场图里永远是空板。
+        /// </summary>
+        static void BuildLanguagePlaque(Transform museumRoot)
+        {
+            const float pw = 1.15f;      // 牌面宽（local X）
+            const float ph = 0.78f;      // 牌面高（local Y）
+
+            var root = new GameObject("IntroLanguagePlaque");
+            root.transform.SetParent(museumRoot, false);
+            // 门厅东墙内皮 x=5.85，板厚 4 cm 心放 5.81；z 取门厅正中。
+            // 转 90° 后 local +Z = 世界 +X，画布可读面在局部 -Z，正好朝西对着出生点。
+            root.transform.position = new Vector3(5.829f, 1.58f, 0f);
+            root.transform.rotation = Quaternion.Euler(0f, 90f, 0f);
+            var t = root.transform;
+
+            Cube("Lang_Board", Vector3.zero, new Vector3(pw, ph, 0.04f), matPlate, t);
+
+            var wood = LoadSimple("M_GuideFrame", Palette.Hex("#4A3826"), 0.12f);
+            const float f = 0.035f;
+            const float fd = 0.032f;
+            Cube("Lang_Frame_T", new Vector3(0f, ph * 0.5f + f * 0.5f, -0.008f), new Vector3(pw + f * 2f, f, fd), wood, t);
+            Cube("Lang_Frame_B", new Vector3(0f, -ph * 0.5f - f * 0.5f, -0.008f), new Vector3(pw + f * 2f, f, fd), wood, t);
+            Cube("Lang_Frame_W", new Vector3(-pw * 0.5f - f * 0.5f, 0f, -0.008f), new Vector3(f, ph, fd), wood, t);
+            Cube("Lang_Frame_E", new Vector3(pw * 0.5f + f * 0.5f, 0f, -0.008f), new Vector3(f, ph, fd), wood, t);
+
+            var canvas = MakeCanvas(t, "LangCanvas", new Vector2(pw, ph),
+                new Vector3(0f, 0f, -0.025f), Quaternion.identity);
+
+            // 字号按"站在牌前 1.2~2.2 m 读得清"定：50 号 = 牌面上 5 cm 高的字，
+            // 2.2 m 外约 1.3°，小字在头显里会糊，24 号的提示行更是看不见，所以底行给到 30。
+            var title = MakeText(canvas.transform, "LangTitle", 54, Palette.Hex("#C9B48A"), TextAnchor.MiddleLeft);
+            var tr = title.rectTransform;
+            tr.anchorMin = new Vector2(0f, 0.78f);
+            tr.anchorMax = new Vector2(1f, 1f);
+            tr.offsetMin = new Vector2(60f, 0f);
+            tr.offsetMax = new Vector2(-24f, -10f);
+            title.text = "语 言 · LANGUAGE";
+
+            // 构建期先把"当前态"画成金色：批处理不跑 Awake，LanguagePlaque.Refresh
+            // 在巡场截图里不会执行，三行都灰着就看不出这块牌是干什么的。
+            var zh = MakeText(canvas.transform, "LangZh", 50, Palette.Hex("#FFD673"), TextAnchor.MiddleLeft);
+            Band(zh.rectTransform, 0.56f, 0.79f, 60f);
+            zh.text = "中 文  CHINESE";
+
+            var en = MakeText(canvas.transform, "LangEn", 50, Palette.Hex("#9E9789"), TextAnchor.MiddleLeft);
+            Band(en.rectTransform, 0.38f, 0.57f, 60f);
+            en.text = "ENGLISH";
+
+            var both = MakeText(canvas.transform, "LangBoth", 50, Palette.Hex("#9E9789"), TextAnchor.MiddleLeft);
+            Band(both.rectTransform, 0.20f, 0.39f, 60f);
+            both.text = "双 语  BOTH";
+
+            var hint = MakeText(canvas.transform, "LangHint", 34, Palette.Hex("#B7AF9E"), TextAnchor.MiddleLeft);
+            Band(hint.rectTransform, 0.02f, 0.21f, 60f);
+            hint.text = "站近两秒切换  ·  桌面按 L";
+
+            var trigger = root.gameObject.AddComponent<ProximityTrigger>();
+            var soTrigger = new SerializedObject(trigger);
+            // 牌子贴墙，人只能站在它前面 1 m 左右；2.2 m 让"走到门厅中间停一下"也够得着
+            soTrigger.FindProperty("radius").floatValue = 2.2f;
+            soTrigger.ApplyModifiedPropertiesWithoutUndo();
+
+            var plaque = root.gameObject.AddComponent<LanguagePlaque>();
+            plaque.optionZh = zh;
+            plaque.optionEn = en;
+            plaque.optionBoth = both;
+            plaque.hintText = hint;
+            EditorUtility.SetDirty(plaque);
+        }
+
+        /// <summary>语言牌上的一行：左右贴边、上下按比例给带高。</summary>
+        static void Band(RectTransform rect, float bottom, float top, float left)
+        {
+            rect.anchorMin = new Vector2(0f, bottom);
+            rect.anchorMax = new Vector2(1f, top);
+            rect.offsetMin = new Vector2(left, 0f);
+            rect.offsetMax = new Vector2(-24f, 0f);
+        }
+
         static InspectableInfo MakeWelcomeInfo()
         {
             Directory.CreateDirectory(InfoDir);
@@ -306,16 +411,18 @@ namespace ShanhaiBamin.EditorTools
                 AssetDatabase.CreateAsset(info, path);
             }
 
-            info.displayName = "入馆导览";
-            info.period = "山海八闽民俗馆";
-            info.region = "门厅";
-            info.description =
-                "欢迎来到山海八闽民俗馆。全馆一条动线，由山入海：先上山厅看客家的土楼与蓝衫，" +
-                "再到茶厅闻焙茶火气，进厝厅站一站天井底下，东折进海厅登福船、望妈祖，" +
-                "最后在尾厅看一句话，从南门出馆。\n\n" +
-                "展台上的器物可以拿起来细看；带摇柄的，抓住转一转。" +
-                "导览图墙就在旁边，出发前先看一眼。";
-            info.isReplica = false;
+            // 只在空白时不填。12/14 起文案统一由 ExhibitCopyImport 从
+            // 01_Docs/卡片文案_双语稿写进 asset，这里若每次都赋一遍，
+            // 重建场景会把改好的中英文案冲回旧值——这正是"改了文字一重建就没了"的原因。
+            if (string.IsNullOrEmpty(info.displayName))
+            {
+                info.displayName = "入馆导览";
+                info.period = "山海八闽民俗馆";
+                info.region = "门厅";
+                info.description =
+                    "全馆一条动线，由山入海：山厅看客家土楼与蓝衫，茶厅闻炭焙火气，" +
+                    "厝厅站到天井底下，折进海厅登福船、望妈祖，尾厅收一句话，从南门出馆。";
+            }
             EditorUtility.SetDirty(info);
             return info;
         }
@@ -364,8 +471,8 @@ namespace ShanhaiBamin.EditorTools
             }
         }
 
-        static void PlanLabel(Transform parent, string text, float h, float v,
-            Vector2 size, int fontSize)
+        static void PlanLabel(Transform parent, string text, string textEn, float h, float v,
+            Vector2 size, int fontSize, int fontSizeEn)
         {
             // 画布转 -90°：局部 +X 变成图上的"北"（板面横向），与文字阅读方向一致
             var canvas = MakeCanvas(parent, $"Tag_{text}", size,
@@ -377,7 +484,8 @@ namespace ShanhaiBamin.EditorTools
             r.anchorMax = Vector2.one;
             r.offsetMin = new Vector2(2f, 0f);
             r.offsetMax = new Vector2(-2f, 0f);
-            txt.text = text;
+            // 厅块在图上只有十几厘米，英文名比中文长一倍，字号要单给，不然挤出方块。
+            LocalizedText.Attach(txt, text, textEn, fontSizeEn, 1.0f, BothLayout.ChineseOnly);
         }
 
         // ---------- 通用小件 ----------

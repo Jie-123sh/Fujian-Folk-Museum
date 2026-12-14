@@ -103,9 +103,12 @@ Shader "ShanhaiBamin/Surface"
             // 越靠地面越脏：扫地、潮气、人蹭，都在下段
             c *= lerp(0.93, 1.0, saturate(v / 2.2));
 
-            // 竖向木柱：每 3.2 m 一根，净宽 16 cm，从地面直通顶
+            // 竖向木柱：每 3.2 m 一根，净宽 16 cm，从地面直通顶。
+            // 只在竖直面上画——门楣底面、门洞顶这些水平朝下的面，
+            // 竖柱会横过来变成一道木条，仰视看就是"贴图贴歪了/叠了一条"。
             float pu = frac(u / 3.2) * 3.2;
             float post = 1.0 - smoothstep(0.070, 0.090, min(pu, 3.2 - pu));
+            post *= 1.0 - smoothstep(0.55, 0.85, abs(n.y));
             fixed3 postC = _Tint2.rgb * (0.88 + fbm(float2(u * 22.0, v * 1.6)) * 0.22);
             c = lerp(c, postC, post);
 
@@ -179,10 +182,13 @@ Shader "ShanhaiBamin/Surface"
         // 用 flat 因子把梁、椽条一起淡掉，只剩望板的木纹。
         fixed3 CeilingColor(float3 wp, float aa, float flat)
         {
-            float bz = min(frac(wp.z / 3.0), 1.0 - frac(wp.z / 3.0)) * 3.0;
+            // 12/14 实机：门厅 4.55 m 高、抬头看满是一排排细线，像帘子不像梁。
+            // 主梁 3.0 → 4.5 m 一道、椽条 0.30 → 0.55 m 一道，是闽南穿斗
+            // 民居的常规料路；间距拉开后每根梁、每根椽的宽度不变，只是不再挤。
+            float bz = min(frac(wp.z / 4.5), 1.0 - frac(wp.z / 4.5)) * 4.5;
             float beam = 1.0 - smoothstep(0.098, 0.118, bz);
 
-            float rx = min(frac(wp.x / 0.30), 1.0 - frac(wp.x / 0.30)) * 0.30;
+            float rx = min(frac(wp.x / 0.55), 1.0 - frac(wp.x / 0.55)) * 0.55;
             float rW = clamp(aa * 0.9, 0.005, 0.034);
             float rafter = (1.0 - smoothstep(rW * 0.6, rW * 2.2, rx)) * saturate(1.0 - aa * 22.0);
             rafter *= flat;

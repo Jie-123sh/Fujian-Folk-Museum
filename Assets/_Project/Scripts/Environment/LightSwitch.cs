@@ -29,7 +29,11 @@ namespace ShanhaiBamin.Environment
         [SerializeField] float leverOffAngle = 28f;
 
         [Header("过渡")]
-        [SerializeField] float fadeSeconds = 0.55f;
+        [SerializeField] float fadeSeconds = 0.35f;
+
+        [Tooltip("关灯后每盏灯保留的一点点亮度（占初始强度的比例）。全关到底会剩一片纯黑，" +
+                 "观感上像程序卡死；留 4% 的余光，既看得出灯确实关了，也还看得见路。")]
+        [SerializeField, Range(0f, 0.15f)] float keepLit = 0.04f;
 
         [Header("状态")]
         [SerializeField] bool isOn = true;
@@ -62,7 +66,21 @@ namespace ShanhaiBamin.Environment
         /// <summary>接在 GazeInteractable 的 onActivate 上。</summary>
         public void Toggle()
         {
+            // 12/14 实机：按一下开关整个画面卡住。先把耗时打出来，
+            // 下次卡的时候能分清是这一次调用慢、还是后续每帧都慢。
+            float t0 = Time.realtimeSinceStartup;
+            int lamps = 0;
+            for (int i = 0; i < controlled.Length; i++)
+            {
+                if (controlled[i] != null)
+                {
+                    lamps++;
+                }
+            }
+
             Set(!isOn);
+            float ms = (Time.realtimeSinceStartup - t0) * 1000f;
+            Debug.Log($"[LightSwitch] {(isOn ? "开" : "关")}灯 · {lamps} 盏 · 调用耗时 {ms:F1} ms");
         }
 
         public void Set(bool value)
@@ -89,8 +107,12 @@ namespace ShanhaiBamin.Environment
                 {
                     continue;
                 }
-                controlled[i].intensity = on ? baseline[i] : 0f;
-                controlled[i].enabled = on ? true : controlled[i].intensity > 0.001f;
+
+                // 12/14：不再把灯具 enabled 置 false。灯一灭，渲染器要从"逐像素光照"
+                // 退回"逐顶点光照"，编辑器里首次切换得现场编译变体，按一下要顿好几秒。
+                // 只把强度压到 keepLit 的余光，灯位不变，渲染路径也不变。
+                controlled[i].intensity = on ? baseline[i] : baseline[i] * keepLit;
+                controlled[i].enabled = true;
             }
         }
 
@@ -107,7 +129,7 @@ namespace ShanhaiBamin.Environment
             float t = 0f;
             while (t < fadeSeconds)
             {
-                t += Time.deltaTime;
+                t += Mathf.Max(Time.deltaTime, 1e-4f);   // 暂停时 deltaTime 为 0，别原地空转
                 float k = Mathf.Clamp01(t / fadeSeconds);
                 k = k * k * (3f - 2f * k);   // smoothstep，起止都不生硬
 
@@ -117,18 +139,8 @@ namespace ShanhaiBamin.Environment
                     {
                         continue;
                     }
-                    float to = baseline[i] * target;
+                    float to = Mathf.Lerp(baseline[i] * keepLit, baseline[i], target);
                     controlled[i].intensity = Mathf.Lerp(from[i], to, k);
-
-                    // 全灭时把灯关掉，省掉渲染里的灯位计算
-                    if (target <= 0f && k >= 1f)
-                    {
-                        controlled[i].enabled = false;
-                    }
-                    else
-                    {
-                        controlled[i].enabled = true;
-                    }
                 }
                 yield return null;
             }

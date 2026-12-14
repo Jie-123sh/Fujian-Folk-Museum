@@ -15,7 +15,16 @@ MonoBehaviour:
   displayName: "\u6728\u7248\u5E74\u753B\xB7\u95E8\u795E"
   period: "\u6E05\u672B"
   region: "\u95FD\u5357"
-  description: "\u95E8\u795E\u6210\u5BF9\u8D34\u95E8\uFF0C\u79E6\u743C\u656C\u5FB7\u6301\u950F\u6267\u97AD\uFF0C\u9A71\u90AA\u7EB3\u798F\u3002"
+  description: "\u79E6\u743C\u6301\u53CC\u950F\u3001\u5C09\u8FDF\u606D\u63E1\u5355\u97AD\uFF0C\u4E00\u5BF9\u5206\u8D34\u4E24\u6247\u95E8\uFF1B\u7532\u80C4\u9760\u65D7\uFF0C\u6321\u90AA\u7EB3\u798F\u3002\u6F33\u5DDE\u5E74\u753B\u5206\u7248\u5957\u8272\u3001\u6700\u540E\u538B\u4E00\u9053\u58A8\u7EBF\uFF0C\u7EA2\u7EB8\u4E3A\u5E95\uFF0C\u8FDC\u770B\u624D\u7ACB\u5F97\u4F4F\u3002"
   material: 
   craft: 
   isReplica: 0
+  displayNameEn: 'New Year print: door gods'
+  periodEn: Late Qing
+  regionEn: Minnan
+  descriptionEn: 'Qin Qiong with paired maces, Yuchi Jingde with a single whip, printed
+    as a pair for the two leaves of a door. Separate colour blocks, a black outline
+    struck last, red paper underneath: the picture is built to be read from across
+    a courtyard.'
+  materialEn: 
+  craftEn: 

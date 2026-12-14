@@ -406,7 +406,8 @@ namespace ShanhaiBamin.EditorTools
         /// 负 z 偏移跟着转向走，二十个台子自然都朝着中间通道。
         /// </summary>
         static void WireExhibit(Transform root, InspectableInfo info, float radius,
-            float panelY = 0.72f, float panelZ = -0.85f, int surround = 0, float surroundR = 2.05f)
+            float panelY = 0.72f, float panelZ = -0.85f, int surround = 0, float surroundR = 2.05f,
+            bool withCard = true)
         {
             // 环绕陈列：土楼这类能绕着走一圈的大件，四面各挂一张卡片。
             // 每张卡片自带一个小半径触发器——走到哪一面，只有那一面亮，
@@ -451,19 +452,20 @@ namespace ShanhaiBamin.EditorTools
             soTrigger.FindProperty("radius").floatValue = Mathf.Max(radius, 2.6f);
             soTrigger.ApplyModifiedPropertiesWithoutUndo();
 
-            var panel = root.gameObject.AddComponent<InfoPanel>();
-            var tag = root.gameObject.AddComponent<NameTag>();
-            var soPanel = new SerializedObject(panel);
+            var panel = withCard ? root.gameObject.AddComponent<InfoPanel>() : null;
+            var tag = withCard ? root.gameObject.AddComponent<NameTag>() : null;
+            var soPanel = withCard ? new SerializedObject(panel) : null;
             // 12/13 实机反馈字太小：卡片 0.45×0.30 里 20px 正文在 2 m 外读不动。
             // 放大到 0.85×0.56，字号 44/26——站在 2 m 外的观展距离刚好舒适可读。
             // panelZ：大件（福船）卡片不能悬在器物中心正上方——玩家站在台边，
             // 水平隔着一个船身读不清；把卡片挪到朝观众一侧的台沿。
-            soPanel.ApplyModifiedPropertiesWithoutUndo();
+            soPanel?.ApplyModifiedPropertiesWithoutUndo();
 
             var exhibit = root.gameObject.AddComponent<ExhibitPoint>();
             var so = new SerializedObject(exhibit);
             so.FindProperty("info").objectReferenceValue = info;
             so.FindProperty("nameTag").objectReferenceValue = tag;
+            so.FindProperty("cardless").boolValue = !withCard;
             so.ApplyModifiedPropertiesWithoutUndo();
 
             AddPlateLabel(root, info);
@@ -657,19 +659,27 @@ namespace ShanhaiBamin.EditorTools
         {
             string path = $"{InfoDir}/{assetName}.asset";
             var info = AssetDatabase.LoadAssetAtPath<InspectableInfo>(path);
-            if (info == null)
+            bool fresh = info == null;
+            if (fresh)
             {
                 info = ScriptableObject.CreateInstance<InspectableInfo>();
                 AssetDatabase.CreateAsset(info, path);
             }
 
-            info.displayName = display;
-            info.period = period;
-            info.region = region;
-            info.description = description;
-            info.material = material;
-            info.craft = craft;
-            info.isReplica = false;
+            // 已有资产不再覆盖：文案自 12/14 起统一从 01_Docs/卡片文案_双语稿
+            // 经 ExhibitCopyImport 写进 asset（中英一并），构建期若每次都把这里
+            // 的中文旧稿赋一遍，重建场景等于把改好的文案推回原点。
+            // 只有全新创建、或字段确实是空的，才用这里的默认值兜底。
+            if (fresh || string.IsNullOrEmpty(info.displayName))
+            {
+                info.displayName = display;
+                info.period = period;
+                info.region = region;
+                info.description = description;
+                info.material = material;
+                info.craft = craft;
+                info.isReplica = false;
+            }
             EditorUtility.SetDirty(info);
             return info;
         }

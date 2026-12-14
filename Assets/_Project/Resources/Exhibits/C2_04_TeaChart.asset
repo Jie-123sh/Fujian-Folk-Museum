@@ -15,7 +15,15 @@ MonoBehaviour:
   displayName: "\u5CA9\u8336\u7119\u706B\u5DE5\u5E8F\u56FE"
   period: "\u6E05\u672B"
   region: "\u95FD\u5317\u6B66\u5937"
-  description: "\u4ECE\u91C7\u9752\u5230\u8DB3\u706B\u5341\u4E00\u9053\u5DE5\u5E8F\u753B\u6210\u4E00\u5377\uFF0C\u53CC\u7092\u53CC\u63C9\u5199\u5728\u6700\u4E2D\u95F4\u4E00\u680F\u3002"
+  description: "\u91C7\u9752\u3001\u840E\u51CB\u3001\u505A\u9752\u3001\u53CC\u7092\u53CC\u63C9\u3001\u521D\u7119\u3001\u626C\u7C38\u3001\u667E\u7D22\u3001\u62E3\u5254\u3001\u8DB3\u706B\uFF0C\u4E00\u73AF\u6263\u4E00\u73AF\u753B\u6210\u4E00\u5377\u3002\u53CC\u7092\u53CC\u63C9\u5728\u6B63\u4E2D\u95F4\u2014\u2014\u5CA9\u8336\u7684\u9999\u6C14\u5728\u8FD9\u4E00\u73AF\u5B9A\u4E0B\u6765\u3002"
   material: 
   craft: 
   isReplica: 0
+  displayNameEn: Rock tea firing chart
+  periodEn: Late Qing
+  regionEn: Wuyi, North Fujian
+  descriptionEn: 'Picking, withering, shaking, double-fry and double-roll, first
+    firing, winnowing, resting, sorting, full firing, unrolled as one scroll. Double-fry
+    and double-roll sits at the centre: that is where the aroma is decided.'
+  materialEn: 
+  craftEn: 

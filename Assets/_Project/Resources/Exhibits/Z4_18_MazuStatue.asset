@@ -15,7 +15,15 @@ MonoBehaviour:
   displayName: "\u5988\u7956\u50CF"
   period: "\u6E05\u4EE3"
   region: "\u6E44\u6D32"
-  description: "\u6E44\u6D32\u5988\u7956\u5750\u50CF\uFF1A\u5934\u6234\u51E4\u51A0\u5341\u4E8C\u65D2\uFF0C\u7EA2\u888D\u62AB\u5E1B\uFF0C\u53CC\u624B\u6367\u7B0F\u3002\u51FA\u6D77\u524D\u5148\u62DC\uFF0C\u8239\u4E0A\u4F9B\u4E00\u5C0A\u5C0F\u50CF\u968F\u884C\u3002"
+  description: "\u6E44\u6D32\u5988\u7956\uFF0C\u6574\u6728\u96D5\u6210\uFF0C\u5F69\u7ED8\u8D34\u91D1\u3002\u51FA\u6D77\u524D\u5148\u62DC\uFF0C\u8239\u4E0A\u518D\u4F9B\u4E00\u5C0A\u5C0F\u7684\u968F\u884C\u2014\u2014\u6D77\u4E0A\u51FA\u4E8B\uFF0C\u558A\u7684\u662F\u5979\u3002"
   material: "\u6A1F\u6728\xB7\u5F69\u7ED8\u8D34\u91D1"
   craft: "\u6574\u6728\u96D5\u6210\uFF0C\u88D9\u6446\u4E94\u5C42\u53E0\u8936\uFF0C\u51A0\u4E0A\u5341\u4E8C\u65D2\u5206\u524D\u540E\u4E24\u6392\u3001\u6BCF\u6392\u4E09\u4E32\u56DB\u73E0"
   isReplica: 0
+  displayNameEn: Mazu
+  periodEn: Qing
+  regionEn: Meizhou
+  descriptionEn: 'Mazu of Meizhou, carved from one block, painted and gilded. Prayed
+    to before a boat leaves, and carried aboard as a small image: hers is the name
+    called when something goes wrong at sea.'
+  materialEn: Camphor
+  craftEn: One block, painted and gilded

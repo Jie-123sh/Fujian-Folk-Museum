@@ -15,7 +15,15 @@ MonoBehaviour:
   displayName: "\u6728\u96D5\u95E8\u795E"
   period: "\u6E05\u672B"
   region: "\u95FD\u5357"
-  description: "\u95E8\u677F\u5F69\u7ED8\uFF0C\u79E6\u743C\u5C09\u8FDF\u606D\u5206\u7ACB\u5DE6\u53F3\uFF0C\u5E74\u5E74\u91CD\u63CF\u3002"
+  description: "\u6A1F\u6728\u677F\u6D6E\u96D5\u518D\u4E0A\u5F69\uFF0C\u79E6\u743C\u3001\u5C09\u8FDF\u606D\u5206\u7ACB\u5DE6\u53F3\uFF0C\u5E74\u5E74\u91CD\u63CF\u4E00\u904D\u3002\u95FD\u5357\u7684\u95E8\u9762\uFF0C\u4E00\u534A\u4F53\u9762\u662F\u95E8\u795E\u6491\u7684\u3002"
   material: "\u6A1F\u6728"
   craft: "\u6D6E\u96D5\u52A0\u5F69\u7ED8\uFF0C\u8D34\u91D1\u63CF\u7EBF"
   isReplica: 0
+  displayNameEn: Carved door gods
+  periodEn: Late Qing
+  regionEn: Minnan
+  descriptionEn: Carved in relief on camphor boards and painted, Qin Qiong on one
+    leaf, Yuchi Jingde on the other, retouched every year. Half the dignity of a
+    Minnan house front is carried by its door gods.
+  materialEn: Camphor
+  craftEn: Relief carving, paint and gold

@@ -15,7 +15,14 @@ MonoBehaviour:
   displayName: "\u592F\u6775"
   period: "\u6E05\u672B\u81F3\u6C11\u56FD"
   region: "\u95FD\u897F\u5BA2\u5BB6"
-  description: "\u571F\u697C\u751F\u571F\u592F\u7B51\uFF0C\u4E00\u6775\u4E00\u6775\u6253\u5B9E\uFF0C\u4E00\u5929\u53EA\u8D77\u4E00\u5C42\u3002\u79CB\u540E\u571F\u534A\u5E72\u6700\u9ECF\uFF0C\u5168\u6751\u8F6E\u5DE5\u3002"
-  material: "\u786C\u6728\u6775\u5934\xB7\u77F3\u8D28\u6775\u8EAB"
-  craft: "\u6574\u6728\u524A\u5236\uFF0C\u6775\u5934\u5305\u94C1\u7B8D"
+  description: "\u571F\u697C\u7684\u5916\u5899\u662F\u592F\u51FA\u6765\u7684\uFF1A\u6E7F\u571F\u5012\u8FDB\u6728\u6A21\u677F\uFF0C\u4E24\u4EBA\u4E00\u6775\u4E00\u6775\u6253\u5B9E\uFF0C\u4E00\u5929\u53EA\u8D77\u4E00\u5C42\uFF0C\u5E72\u900F\u4E86\u624D\u5F80\u4E0A\u52A0\u3002"
+  material: "\u786C\u6728\uFF0C\u6775\u5934\u5305\u94C1\u7B8D"
+  craft: 
   isReplica: 0
+  displayNameEn: Rammed-earth pestle
+  periodEn: Late Qing-Republic
+  regionEn: Hakka, West Fujian
+  descriptionEn: 'A tulou''s outer wall is rammed earth: wet soil tipped into timber
+    formwork and pounded solid, one lift a day, the next only once the last has dried.'
+  materialEn: Hardwood head, iron-banded
+  craftEn: 

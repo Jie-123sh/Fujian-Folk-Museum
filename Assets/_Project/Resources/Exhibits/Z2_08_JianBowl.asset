@@ -15,7 +15,16 @@ MonoBehaviour:
   displayName: "\u5EFA\u76CF"
   period: "\u5B8B\u4EE3"
   region: "\u95FD\u5317\u5EFA\u9633"
-  description: "\u5B8B\u4EE3\u6597\u8336\u9996\u9009\uFF0C\u5154\u6BEB\u3001\u6CB9\u6EF4\u90FD\u662F\u7A91\u53D8\uFF0C\u4E00\u7A91\u96BE\u5F97\u51E0\u53EA\u597D\u76CF\u3002"
+  description: "\u94C1\u80CE\u539A\u91C9\uFF0C\u9F99\u7A91\u67F4\u706B\u70E7\u6210\u3002\u91C9\u5728\u9AD8\u6E29\u91CC\u5F80\u4E0B\u6D41\uFF0C\u6790\u51FA\u5154\u6BEB\uFF0C\u6216\u8005\u805A\u6210\u6CB9\u6EF4\uFF0C\u7A91\u53D8\u4E0D\u7531\u4EBA\uFF0C\u4E00\u7A91\u6311\u4E0D\u51FA\u51E0\u53EA\u6B63\u54C1\u3002\u5B8B\u4EE3\u6597\u8336\u70B9\u7684\u5C31\u662F\u5B83\u3002"
   material: "\u94C1\u80CE\u9ED1\u91C9"
   craft: "\u9F99\u7A91\u67F4\u70E7\uFF0C\u7A91\u53D8\u51FA\u5154\u6BEB\u6CB9\u6EF4"
   isReplica: 0
+  displayNameEn: Jian tea bowl
+  periodEn: Song
+  regionEn: Jianyang, North Fujian
+  descriptionEn: 'An iron-rich body under a thick black glaze, fired on pine in a
+    dragon kiln. The glaze runs at temperature and crystallises: hare''s fur, or
+    oil spots. Nobody controls it; a firing yields a handful of good bowls. This
+    is the bowl Song tea contests were fought in.'
+  materialEn: Iron body, black glaze
+  craftEn: Pine-fired dragon kiln, hare's fur and oil spot

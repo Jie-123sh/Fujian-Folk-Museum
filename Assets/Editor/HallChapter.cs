@@ -37,6 +37,16 @@ namespace ShanhaiBamin.EditorTools
         static Material matBoard;
         static Material matPost;
 
+        /// <summary>一块立牌上的全部文字，中英各一条。</summary>
+        public struct BoardCopy
+        {
+            public string numeral, numeralEn;
+            public string title, titleEn;
+            public string subtitle, subtitleEn;
+            public string lead, leadEn;
+            public string inventory, inventoryEn;
+        }
+
         public static void BuildAll(Transform museumRoot)
         {
             EnsureMaterials();
@@ -46,40 +56,86 @@ namespace ShanhaiBamin.EditorTools
             // 那块，走到模型跟前又被同一件事讲一遍，反而不知道哪块才是这一厅的说明。
             // 合并成一块：留在门口，把土楼那块独有的夯土版筑、墙厚、守御写进导言，
             // 西侧那块撤掉（模型本身另有四张环绕卡片）。
-            Build(museumRoot, "Z1", "壹", "山中的家", "闽西客家 · 土楼 · 夯土版筑",
-                "夯土墙、竹木骨，一座圆楼住下整个宗族。墙厚近一米，门只开一处，遇匪能守；" +
-                "落雨四水归堂，天井把光、雨、风收进楼心。一圈都是房，间间朝里，三四层叠上去——" +
-                "客家人迁到闽西，先筑楼再修谱，人、粮、谱都在同一圈墙里。",
-                "土楼剖面 · 夯杵 · 蓝衫 · 族谱",
-                new Vector3(2.60f, 0f, 10.90f));
+            Build(museumRoot, "Z1", new BoardCopy
+            {
+                numeral = "壹", numeralEn = "I",
+                title = "山中的家", titleEn = "Home in the Mountains",
+                subtitle = "闽西客家 · 土楼 · 夯土版筑",
+                subtitleEn = "Hakka, West Fujian · Tulou · Rammed earth",
+                lead = "夯土墙、竹木骨，一座圆楼住下整个宗族。墙厚近一米，门只开一处，遇匪能守；" +
+                       "落雨四水归堂，天井把光、雨、风收进楼心。一圈都是房，间间朝里，三四层叠上去——" +
+                       "客家人迁到闽西，先筑楼再修谱，人、粮、谱都在同一圈墙里。",
+                leadEn = "Rammed earth over a bamboo frame: one round house for a whole clan. " +
+                         "Walls near a metre thick, a single gate that can be held. Rain falls inward " +
+                         "to the skywell at the heart of the ring. Rooms all the way round, every door " +
+                         "facing in, three or four storeys stacked. The Hakka built the tulou first and " +
+                         "compiled the register second: people, grain and genealogy inside one wall.",
+                inventory = "土楼剖面 · 夯杵 · 蓝衫 · 族谱",
+                inventoryEn = "Tulou model · Rammed pestle · Blue shirt · Register",
+            }, new Vector3(2.60f, 0f, 10.90f));
 
-            Build(museumRoot, "Z2", "贰", "一叶山海", "闽南茶事 · 从茶山到码头",
-                "山这头采青、焙火，海那头装船外销。一泡茶从茶山走到码头，中间是炒、揉、焙、拣四道手，" +
-                "和一套只属于闽南的吃茶规矩。工夫茶三只杯摆成品字，冲的人不喝，喝的人不冲。",
-                "焙笼 · 茶盏 · 茶则 · 茶担",
+            Build(museumRoot, "Z2", new BoardCopy
+            {
+                numeral = "贰", numeralEn = "II",
+                title = "一叶山海", titleEn = "Leaf, Mountain, Sea",
+                subtitle = "闽南茶事 · 从茶山到码头",
+                subtitleEn = "Minnan tea · from the hills to the wharf",
+                lead = "山这头采青、焙火，海那头装船外销。一泡茶从茶山走到码头，中间是炒、揉、焙、拣四道手，" +
+                       "和一套只属于闽南的吃茶规矩。工夫茶三只杯摆成品字，冲的人不喝，喝的人不冲。",
+                leadEn = "Picked and fired on this side of the hills, crated and shipped on the other. " +
+                         "Between the tea hill and the wharf lie four hand processes — fry, roll, fire, sort — " +
+                         "and a set of drinking rules found nowhere else. In gongfu tea three cups stand in " +
+                         "a triangle: whoever pours does not drink, whoever drinks does not pour.",
+                inventory = "焙笼 · 茶盏 · 茶则 · 茶担",
+                inventoryEn = "Roasting basket · Tea bowl · Tea scoop · Tea chest",
+            },
                 // 12/13 深夜：牌原先贴在门垛正前 (x=2.15)，观众从走廊过来时
                 // 牌面压住门洞右沿，进门要先偏一下头。往西挪 0.43，退到门垛侧面。
                 new Vector3(1.72f, 0f, 25.95f), 0f, new Vector3(-0.915f, 0f, -0.404f));
 
-            Build(museumRoot, "Z3", "叁", "天井里的日子", "红砖古厝 · 聚族而居",
-                "燕尾脊翘起来，红砖墙围起来，天井把光、雨和风收进屋里。一厝之内，正厅待客、" +
-                "厢房住人、灶间煮饭，日子围着一方天井转。落雨时四水归堂，水聚天心，闽南人说这是聚财。",
-                "燕尾脊 · 红砖 · 木雕 · 眠床",
-                new Vector3(2.15f, 0f, 47.95f));
+            Build(museumRoot, "Z3", new BoardCopy
+            {
+                numeral = "叁", numeralEn = "III",
+                title = "天井里的日子", titleEn = "Days by the Skywell",
+                subtitle = "红砖古厝 · 聚族而居",
+                subtitleEn = "Red-brick house · One clan, one roof",
+                lead = "燕尾脊翘起来，红砖墙围起来，天井把光、雨和风收进屋里。一厝之内，正厅待客、" +
+                       "厢房住人、灶间煮饭，日子围着一方天井转。落雨时四水归堂，水聚天心，闽南人说这是聚财。",
+                leadEn = "Swallowtail ridges lift, red-brick walls close in, and the skywell gathers light, " +
+                         "rain and air. Inside one courtyard house the main hall receives guests, the side " +
+                         "rooms sleep the family, the kitchen feeds it; the day turns around that open square. " +
+                         "When it rains four roofs pour into one centre: water at the heart of the house, " +
+                         "which Minnan people read as wealth.",
+                inventory = "燕尾脊 · 红砖 · 木雕 · 眠床",
+                inventoryEn = "Swallowtail ridge · Red brick · Woodcarving · Bed",
+            }, new Vector3(2.15f, 0f, 47.95f));
 
-            Build(museumRoot, "Z4", "肆", "向海而生", "福船与下南洋",
-                "船造得比浪高，舱隔得比命密。从月港解缆，一船瓷器、茶叶和一封侨批，" +
-                "把闽南人的生计铺到了南洋。海不是边界，是路。船回来时，带的是银元和一句平安。",
-                "福船 · 送王船 · 妈祖 · 侨批",
+            Build(museumRoot, "Z4", new BoardCopy
+            {
+                numeral = "肆", numeralEn = "IV",
+                title = "向海而生", titleEn = "Born to the Sea",
+                subtitle = "福船与下南洋",
+                subtitleEn = "Junks and the voyage south",
+                lead = "船造得比浪高，舱隔得比命密。从月港解缆，一船瓷器、茶叶和一封侨批，" +
+                       "把闽南人的生计铺到了南洋。海不是边界，是路。船回来时，带的是银元和一句平安。",
+                leadEn = "Hulls built higher than the swell, holds sealed tighter than fate. Casting off " +
+                         "from Yuegang with porcelain, tea and a qiaopi letter, Minnan people laid their " +
+                         "living across the South Seas. The sea was never a border; it was a road. " +
+                         "A ship came home carrying silver dollars and one line saying all is well.",
+                inventory = "福船 · 送王船 · 妈祖 · 侨批",
+                inventoryEn = "Junk · Wangchuan boat · Mazu · Qiaopi",
+            },
                 // U 形平面：海厅入口从南门换成西门，牌跟着贴到西门内侧南墙边。
                 // 12/13 深夜：原来朝北（yaw 90），站在走廊里看到的是牌子的背面；
                 // 改成正对西门——法线朝西偏北，进门第一眼就是正面。
-                new Vector3(20.95f, 0f, 50.9f), 0f, new Vector3(-0.90f, 0f, 0.44f));
+                // 12/14：用户在编辑器里把这块牌挪到了海厅西侧靠玻璃罩的位置。
+                // 位置与朝向按他挪完的实测值折算（原 20.95/50.9，法线朝西北 -0.90/0.44）；
+                // 底座抬了 21 cm，立牌不合悬空，y 归 0 落地。
+                new Vector3(22.54f, 0f, 50.63f), 0f, new Vector3(-0.705f, 0f, 0.710f));
         }
 
         /// <summary>别的模块要立一块同款说明牌时走这里（土楼、福船各一块）。</summary>
-        public static void BuildStandingBoard(Transform root, string id, string numeral, string title,
-            string subtitle, string lead, string inventory, Vector3 pos,
+        public static void BuildStandingBoard(Transform root, string id, BoardCopy copy, Vector3 pos,
             float yaw = 0f, Vector3? faceNormal = null)
         {
             // 材质必须在这里再建一次：本方法会被 HallArtifacts 先调，
@@ -89,11 +145,11 @@ namespace ShanhaiBamin.EditorTools
             {
                 EnsureMaterials();
             }
-            Build(root, id, numeral, title, subtitle, lead, inventory, pos, yaw, faceNormal);
+            Build(root, id, copy, pos, yaw, faceNormal);
         }
 
-        static void Build(Transform root, string id, string numeral, string title, string subtitle,
-            string lead, string inventory, Vector3 pos, float yaw = 0f, Vector3? faceNormal = null)
+        static void Build(Transform root, string id, BoardCopy copy, Vector3 pos,
+            float yaw = 0f, Vector3? faceNormal = null)
         {
             var go = new GameObject($"HallChapter_{id}");
             go.transform.SetParent(root, false);
@@ -125,21 +181,24 @@ namespace ShanhaiBamin.EditorTools
             var ct = canvas.transform;
 
             // ---- 第一行：编号 + 单元名 ----
+            // 编号是「壹贰叁肆」的版面元素，英文态给 I/II/III/IV，双语态仍用中文——
+            // 一行字号 140 的罗马数字摞在「壹」下面，只会把标题挤下去。
             var num = MakeText(ct, "Numeral", 140, Palette.Hex("#C9B48A"), TextAnchor.MiddleLeft);
             var nr = num.rectTransform;
             nr.anchorMin = new Vector2(0f, 0.82f);
             nr.anchorMax = new Vector2(0.21f, 1f);
             nr.offsetMin = new Vector2(26f, 0f);
             nr.offsetMax = new Vector2(0f, -6f);
-            num.text = numeral;
+            LocalizedText.Attach(num, copy.numeral, copy.numeralEn, 126, 0f, BothLayout.ChineseOnly);
 
+            // 单元名：104 号中文 4–6 字占 0.44–0.66 m；英文同号要 1.0 m 以上，缩到 68。
             var name = MakeText(ct, "Title", 104, Palette.Hex("#EDE6D6"), TextAnchor.MiddleLeft);
             var tr = name.rectTransform;
             tr.anchorMin = new Vector2(0.21f, 0.82f);
             tr.anchorMax = new Vector2(1f, 1f);
             tr.offsetMin = new Vector2(0f, 0f);
             tr.offsetMax = new Vector2(-22f, -6f);
-            name.text = title;
+            LocalizedText.Attach(name, copy.title, copy.titleEn, 68, 0f, BothLayout.Stack, 0.62f, 2.0f);
 
             // ---- 分隔线：一条 3 毫米的细金线，压在牌面上（不挂画布，画布缩放会吃掉它）----
             Box("Rule", new Vector3(0f, 1.900f, 0.019f),
@@ -152,9 +211,11 @@ namespace ShanhaiBamin.EditorTools
             sr.anchorMax = new Vector2(1f, 0.79f);
             sr.offsetMin = new Vector2(26f, 0f);
             sr.offsetMax = new Vector2(-22f, 0f);
-            sub.text = subtitle;
+            LocalizedText.Attach(sub, copy.subtitle, copy.subtitleEn, 34, 1.2f, BothLayout.Stack, 0.74f, 1.95f);
 
             // ---- 导言：这一单元要说的事 ----
+            // 英文比中文长三到五成，36 号 + 1.5 行距刚好落在 8 行内；
+            // 双语态不叠英文（叠了必然压到下面的器物清单），只切英文态看全文。
             var body = MakeText(ct, "Lead", 44, Palette.Hex("#DDD5C4"), TextAnchor.UpperLeft);
             body.lineSpacing = 1.7f;
             var br = body.rectTransform;
@@ -162,7 +223,7 @@ namespace ShanhaiBamin.EditorTools
             br.anchorMax = new Vector2(1f, 0.68f);
             br.offsetMin = new Vector2(26f, 0f);
             br.offsetMax = new Vector2(-22f, 0f);
-            body.text = lead;
+            LocalizedText.Attach(body, copy.lead, copy.leadEn, 36, 1.72f, BothLayout.ChineseOnly);
 
             // ---- 器物清单：这一单元看什么 ----
             var inv = MakeText(ct, "Inventory", 30, Palette.Hex("#AEA695"), TextAnchor.LowerLeft);
@@ -171,7 +232,7 @@ namespace ShanhaiBamin.EditorTools
             ir.anchorMax = new Vector2(1f, 0.24f);
             ir.offsetMin = new Vector2(26f, 0f);
             ir.offsetMax = new Vector2(-22f, 0f);
-            inv.text = inventory;
+            LocalizedText.Attach(inv, copy.inventory, copy.inventoryEn, 24, 1.35f, BothLayout.Stack, 0.8f, 1.95f);
 
             // 牌不参与走近判定，也不要碰撞：观众能贴到跟前读，不会卡在牌上
             var col = board.GetComponent<Collider>();

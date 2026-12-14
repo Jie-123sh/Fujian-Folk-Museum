@@ -79,8 +79,10 @@ namespace ShanhaiBamin.EditorTools
                     if (go.GetComponent<Collider>() == null) heroProblems.Add("缺 Collider");
                     // 环绕件（土楼）把触发器与卡片挂在子物体上，按整棵子树找
                     if (go.GetComponentInChildren<ProximityTrigger>(true) == null) heroProblems.Add("缺 ProximityTrigger");
-                    if (go.GetComponentInChildren<ExhibitPoint>(true) == null) heroProblems.Add("缺 ExhibitPoint");
-                    if (go.GetComponentInChildren<NameTag>(true) == null) heroProblems.Add("缺 NameTag");
+                    // 福船这类改成"旁边立牌讲解"的（ExhibitPoint.cardless），走近不弹任何东西
+                    var heroPoint = go.GetComponentInChildren<ExhibitPoint>(true);
+                    if (heroPoint == null) heroProblems.Add("缺 ExhibitPoint");
+                    else if (!heroPoint.cardless && go.GetComponentInChildren<NameTag>(true) == null) heroProblems.Add("缺 NameTag");
                     if (go.GetComponent<XRGrabInteractable>() != null) heroProblems.Add("大件不该可抓取");
                     if (Find<Rigidbody>(go) != null) heroProblems.Add("大件不该有 Rigidbody");
 
@@ -116,8 +118,9 @@ namespace ShanhaiBamin.EditorTools
                 if (rb == null) problems.Add("缺 Rigidbody");
                 if (grab == null) problems.Add("缺 XRGrabInteractable");
                 if (go.GetComponent<ProximityTrigger>() == null) problems.Add("缺 ProximityTrigger");
-                if (go.GetComponent<ExhibitPoint>() == null) problems.Add("缺 ExhibitPoint");
-                if (go.GetComponent<NameTag>() == null) problems.Add("缺 NameTag");
+                var exhibit = go.GetComponent<ExhibitPoint>();
+                if (exhibit == null) problems.Add("缺 ExhibitPoint");
+                else if (!exhibit.cardless && go.GetComponent<NameTag>() == null) problems.Add("缺 NameTag");
                 if (inspect == null && handCrank == null) problems.Add("既不可检视也不可摇转");
 
                 if (inspect != null)
@@ -182,6 +185,12 @@ namespace ShanhaiBamin.EditorTools
                 sb.AppendLine("  ✗ 场景里没有 InspectLabel，拿起器物不会出铭牌");
             }
 
+            // —— 双语链路 ——
+            // 三个条件少一个，英文态就是"按钮在、卡不变"或"卡翻了一半"。
+            // 这几条不在旧判据里，靠人进 Play 按 L 才发现太慢。
+            int langBad = AuditLanguage(all, sb);
+            missing += langBad;
+
             string body = sb.ToString();
             if (missing == 0 && extra == 0 && plinths == 20 && labelHost > 0)
             {
@@ -193,6 +202,103 @@ namespace ShanhaiBamin.EditorTools
             }
 
             return body;
+        }
+
+        /// <summary>
+        /// 双语链路：总控在、门厅有牌、每个展位的卡都有成句的英文。
+        /// 缺英文的卡不会报错，只会在英文态静默退回中文——这种"看起来没事"的缺口
+        /// 必须由自检点出来，否则演示当天才发现一半的卡还是中文。
+        /// </summary>
+        static int AuditLanguage(List<GameObject> all, StringBuilder sb)
+        {
+            int bad = 0;
+            int points = 0, withEn = 0;
+            LanguageDirector director = null;
+            LanguagePlaque plaque = null;
+
+            foreach (var go in all)
+            {
+                if (director == null)
+                {
+                    director = go.GetComponent<LanguageDirector>();
+                }
+                if (plaque == null)
+                {
+                    plaque = go.GetComponent<LanguagePlaque>();
+                }
+            }
+
+            if (director == null)
+            {
+                sb.AppendLine("  ✗ 没有 LanguageDirector：L 键与语言牌都改不动语言态");
+                bad++;
+            }
+            if (plaque == null)
+            {
+                sb.AppendLine("  ✗ 门厅没有 LanguagePlaque：头显里无法切语言（键盘在头显里按不到）");
+                bad++;
+            }
+            else if (plaque.optionZh == null || plaque.optionEn == null || plaque.optionBoth == null)
+            {
+                sb.AppendLine("  ✗ 语言牌的三行选项没绑全，牌面不会高亮当前态");
+                bad++;
+            }
+
+            foreach (var go in all)
+            {
+                var point = go.GetComponent<ExhibitPoint>();
+                if (point == null)
+                {
+                    continue;
+                }
+                points++;
+
+                var so = new SerializedObject(point);
+                var prop = so.FindProperty("info");
+                var info = prop != null ? prop.objectReferenceValue as InspectableInfo : null;
+                if (info == null)
+                {
+                    sb.AppendLine($"  ✗ {go.name} 的 ExhibitPoint 没绑 info");
+                    bad++;
+                    continue;
+                }
+
+                if (info.HasEnglish)
+                {
+                    withEn++;
+                }
+                else
+                {
+                    sb.AppendLine($"  ✗ {go.name} 的卡缺英文（{info.displayName}），英文态会整张退回中文");
+                    bad++;
+                }
+            }
+
+            // 环境文字牌：章节牌、墙图版、馆名匾、导览图、结语牌、门斗牌……
+            // 这些不是 InspectableInfo，走 LocalizedLabel。少译一块，观众切到英文时那面墙就还是中文。
+            var labels = Object.FindObjectsOfType<LocalizedLabel>(true);
+            int signs = 0, signsEn = 0;
+            foreach (var l in labels)
+            {
+                if (string.IsNullOrEmpty(l.chinese))
+                {
+                    continue;
+                }
+                signs++;
+                if (!string.IsNullOrEmpty(l.english))
+                {
+                    signsEn++;
+                }
+                else
+                {
+                    sb.AppendLine($"  ✗ 牌子 {l.transform.parent.parent?.name}/{l.name} 没填英文");
+                    bad++;
+                }
+            }
+
+            sb.AppendLine($"语言：总控 {(director != null ? "有" : "缺")} / 语言牌 {(plaque != null ? "有" : "缺")}"
+                          + $" / 展位 {points} 个，英文齐 {withEn} 个 / 环境牌 {signs} 块，英文齐 {signsEn} 块");
+            return bad;
         }
 
         /// <summary>

@@ -15,7 +15,16 @@ MonoBehaviour:
   displayName: "\u6D77\u4E0A\u4E1D\u8DEF\u822A\u7EBF\u56FE"
   period: "\u660E\u4EE3"
   region: "\u95FD\u5357\u6CBF\u6D77"
-  description: "\u4ECE\u6708\u6E2F\u51FA\u53D1\uFF0C\u7ECF\u5415\u5B8B\u5230\u9A6C\u5C3C\u62C9\uFF0C\u5E06\u5F71\u4E09\u5343\u91CC\u3002"
+  description: "\u4ECE\u6F33\u5DDE\u6708\u6E2F\u51FA\u4E5D\u9F99\u6C5F\u53E3\uFF0C\u5411\u4E1C\u5357\u8FC7\u4E03\u6D32\u6D0B\u5230\u5415\u5B8B\u9A6C\u5C3C\u62C9\uFF1B1573
+    \u5E74\u8D77\uFF0C\u897F\u73ED\u7259\u5927\u5E06\u8239\u518D\u4ECE\u9A6C\u5C3C\u62C9\u6A2A\u6E21\u592A\u5E73\u6D0B\u5230\u58A8\u897F\u54E5\u963F\u5361\u666E\u5C14\u79D1\u3002\u4E1D\u7EF8\u6362\u767D\u94F6\uFF0C\u8FD9\u6761\u7EBF\u8D70\u4E86\u4E24\u767E\u4E94\u5341\u5E74\u3002"
   material: 
   craft: 
   isReplica: 0
+  displayNameEn: Maritime route chart
+  periodEn: Ming
+  regionEn: Minnan coast
+  descriptionEn: "Out of the Jiulong estuary at Yuegang, south-east past the Paracels
+    to Manila in Luzon; from 1573 Spanish galleons carried on across the Pacific
+    to Acapulco. Silk for silver \u2014 the run lasted two hundred and fifty years."
+  materialEn: 
+  craftEn: 

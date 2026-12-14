@@ -29,6 +29,10 @@ namespace ShanhaiBamin.Exhibits
         [Tooltip("留空时自动取本物体上的 AudioSource。")]
         [SerializeField] AudioSource ambientAudio;
 
+        [Tooltip("这台不弹卡片/名称条：讲解已经由旁边独立的说明立牌负责（福船）。" +
+                 "勾上后走近什么都不浮出来，自检也不会再报「缺 NameTag」。")]
+        public bool cardless;
+
         [Header("声音")]
         [Tooltip("走进范围后的目标音量。四五个展台同时在响会糊成一片，所以不要给太高。")]
         [SerializeField, Range(0f, 1f)] float targetVolume = 0.55f;
@@ -84,11 +88,22 @@ namespace ShanhaiBamin.Exhibits
         void OnEnable()
         {
             trigger.ProximityChanged += OnProximityChanged;
+            LanguageDirector.Changed += OnLanguageChanged;
         }
 
         void OnDisable()
         {
             trigger.ProximityChanged -= OnProximityChanged;
+            LanguageDirector.Changed -= OnLanguageChanged;
+        }
+
+        /// <summary>切语言时，正站在台前的这张卡要立刻换字，不用走开再回来。</summary>
+        void OnLanguageChanged(LanguageMode mode)
+        {
+            if (active)
+            {
+                Show();
+            }
         }
 
         void OnProximityChanged(bool inside)
@@ -115,25 +130,60 @@ namespace ShanhaiBamin.Exhibits
                     nameTag.Hide();
                 }
             }
-            else if (panel != null)
+            else
             {
-                panel.Show(info.displayName, PlateInspector.BuildBody(info));
-                if (nameTag != null)
-                {
-                    nameTag.Hide();
-                }
-            }
-            else if (nameTag != null)
-            {
-                var meta = info.isReplica
-                    ? info.period + "\u3000·\u3000" + info.region + "\u3000·\u3000复制件"
-                    : info.period + "\u3000·\u3000" + info.region;
-                nameTag.Show(info.displayName, meta);
+                Show();
             }
 
             if (inside && ambientAudio != null && !ambientAudio.isPlaying)
             {
                 ambientAudio.Play();
+            }
+        }
+
+        /// <summary>按当前语言态把卡片或名称条顶起来。切语言与走近走同一条路。</summary>
+        void Show()
+        {
+            if (info == null)
+            {
+                return;
+            }
+
+            var mode = LanguageDirector.Mode;
+
+            if (panel != null)
+            {
+                panel.Show(info.TitleFor(mode), PlateInspector.BuildBody(info, mode), info.SubtitleFor(mode));
+                if (nameTag != null)
+                {
+                    nameTag.Hide();
+                }
+                return;
+            }
+
+            if (nameTag != null)
+            {
+                // 名称条只有 1.2 m 宽一条，写不下中英两行名，双语态给「中文 / English」
+                string title = mode == LanguageMode.Both && info.HasEnglish
+                    ? info.displayName + " / " + info.displayNameEn
+                    : info.TitleFor(mode);
+
+                string meta;
+                if (mode == LanguageMode.English && info.HasEnglish)
+                {
+                    meta = info.ShortLineFor(LanguageMode.English);
+                }
+                else
+                {
+                    meta = info.period + " \u00B7 " + info.region;
+                }
+
+                if (info.isReplica)
+                {
+                    meta += mode == LanguageMode.English ? "  \u00B7  replica" : "  \u00B7  复制件";
+                }
+
+                nameTag.Show(title, meta);
             }
         }
 

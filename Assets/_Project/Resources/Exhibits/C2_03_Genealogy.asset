@@ -15,7 +15,16 @@ MonoBehaviour:
   displayName: "\u65CF\u8C31\u4E16\u7CFB\u56FE"
   period: "\u6E05\u4EE3"
   region: "\u95FD\u897F\u5BA2\u5BB6"
-  description: "\u4E00\u65CF\u4E94\u4EE3\u6302\u5728\u5899\u4E0A\uFF0C\u8C31\u5728\u4EBA\u5728\uFF0C\u8FC1\u5F99\u65F6\u5148\u62AC\u8C31\u7BB1\u518D\u62AC\u7956\u5B97\u724C\u3002"
+  description: "\u4E94\u4EE3\u4EBA\u4E00\u7EB8\u6302\u5899\uFF0C\u4E00\u6761\u7AD6\u7EBF\u5C31\u662F\u4E00\u5C42\u8840\u8109\u3002\u5BA2\u5BB6\u4EBA\u7A0D\u4E00\u5B89\u5B9A\u5C31\u5148\u4FEE\u8C31\u2014\u2014\u8C31\u5728\uFF0C\u4EBA\u5C31\u5728\uFF1B\u8FC1\u5F99\u65F6\u5148\u62AC\u8C31\u7BB1\u3002"
   material: 
   craft: 
   isReplica: 0
+  displayNameEn: Lineage chart
+  periodEn: Qing
+  regionEn: Hakka, West Fujian
+  descriptionEn: 'Five generations on one sheet, one vertical line for each descent.
+    Once a Hakka family had settled, it compiled its register before anything else:
+    while the register survives, the line survives. When they moved, the register
+    chest went out first.'
+  materialEn: 
+  craftEn: 

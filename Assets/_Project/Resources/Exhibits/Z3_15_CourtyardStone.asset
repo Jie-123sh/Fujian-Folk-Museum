@@ -15,7 +15,15 @@ MonoBehaviour:
   displayName: "\u5929\u4E95\u77F3"
   period: "\u6E05\u4EE3"
   region: "\u95FD\u5357"
-  description: "\u5929\u4E95\u56DB\u9762\u5761\u5411\u4E2D\u592E\uFF0C\u96E8\u6C34\u300C\u56DB\u6C34\u5F52\u5802\u300D\uFF0C\u80A5\u6C34\u4E0D\u5916\u6D41\u3002"
+  description: "\u56DB\u9762\u5C4B\u9876\u90FD\u671D\u4E2D\u95F4\u503E\uFF0C\u96E8\u6C34\u987A\u6A90\u53E3\u843D\u8FDB\u5929\u4E95\uFF0C\u518D\u4ECE\u6697\u6C9F\u6392\u51FA\u53BB\uFF0C\u53EB\u300C\u56DB\u6C34\u5F52\u5802\u300D\u3002\u6C34\u662F\u8D22\uFF0C\u80A5\u6C34\u4E0D\u843D\u5916\u4EBA\u7530\u3002"
   material: "\u82B1\u5C97\u5CA9"
   craft: "\u6761\u77F3\u94FA\u780C\uFF0C\u4E2D\u95F4\u7559\u6392\u6C34\u5B54"
   isReplica: 0
+  displayNameEn: Skywell paving
+  periodEn: Qing
+  regionEn: Minnan
+  descriptionEn: 'All four roofs pitch inward, so rain falls from the eaves into
+    the skywell and leaves through a covered drain: four waters returning to the
+    hall. Water is wealth, and none of it is meant for a neighbour''s field.'
+  materialEn: Granite
+  craftEn: Long slabs laid to a central drain

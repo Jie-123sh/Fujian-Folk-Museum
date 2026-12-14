@@ -15,7 +15,15 @@ MonoBehaviour:
   displayName: "\u7AF9\u7119\u7BD3"
   period: "\u6C11\u56FD"
   region: "\u95FD\u5317\u6B66\u5937"
-  description: "\u88C5\u8336\u8FD0\u8F93\uFF0C\u7AF9\u58C1\u900F\u6C14\u9632\u6F6E\uFF0C\u4E00\u7BD3\u88C5\u5230\u5C71\u4E0B\u4E0D\u8FD4\u9752\u3002"
+  description: "\u516D\u89D2\u773C\u7F16\u6CD5\uFF0C\u58C1\u4E0A\u6709\u773C\uFF0C\u8336\u5728\u8DEF\u80FD\u900F\u6C14\uFF1B\u53E3\u4E0A\u52A0\u76D6\uFF0C\u5C71\u4E0B\u7684\u6F6E\u6C14\u8FDB\u4E0D\u6765\u3002\u4E00\u7BD3\u6311\u4E0B\u5C71\uFF0C\u5230\u5730\u65B9\u8FD8\u662F\u5E72\u7684\u3002"
   material: "\u6BDB\u7AF9"
   craft: "\u516D\u89D2\u773C\u7F16\u6CD5\uFF0C\u7BD3\u53E3\u52A0\u76D6"
   isReplica: 0
+  displayNameEn: Bamboo carrier basket
+  periodEn: Republic
+  regionEn: Wuyi, North Fujian
+  descriptionEn: Woven in an open hexagonal pattern so the tea can breathe on the
+    road, with a lid that keeps the damp of the valley out. Carried down the mountain,
+    the leaf arrives dry.
+  materialEn: Bamboo
+  craftEn: Hexagonal open weave, lidded

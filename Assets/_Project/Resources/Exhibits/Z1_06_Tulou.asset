@@ -15,7 +15,16 @@ MonoBehaviour:
   displayName: "\u571F\u697C\u5256\u9762\u6A21\u578B"
   period: "\u6E05\u4EE3\u5F62\u5236"
   region: "\u95FD\u897F\u5BA2\u5BB6"
-  description: "\u5706\u697C\u4E09\u56DB\u5C42\uFF0C\u4E00\u5708\u592F\u571F\u5899\u91CC\u51E0\u5341\u95F4\u623F\uFF0C\u4E2D\u592E\u7956\u5802\u796D\u7956\u8BAE\u4E8B\u2014\u2014\u4F60\u811A\u4E0B\u7684\u8FD9\u5EA7\u5706\u5385\uFF0C\u5C31\u662F\u7167\u5B83\u505A\u7684\u3002"
+  description: "\u4E00\u5EA7\u5706\u697C\u4E09\u56DB\u5C42\uFF0C\u4E00\u5708\u592F\u571F\u5899\u91CC\u51E0\u5341\u95F4\u623F\uFF0C\u95E8\u671D\u5185\u9662\uFF0C\u7A97\u53EA\u671D\u5916\u5F00\u5C0F\u53E3\uFF1B\u6B63\u4E2D\u662F\u7956\u5802\uFF0C\u796D\u7956\u3001\u8BAE\u4E8B\u3001\u6446\u684C\u90FD\u5728\u8FD9\u91CC\u3002\u4F60\u811A\u4E0B\u7684\u8FD9\u5EA7\u5706\u5385\uFF0C\u5C31\u662F\u7167\u5B83\u8D77\u7684\u3002"
   material: "\u751F\u571F\xB7\u6749\u6728\xB7\u9752\u74E6"
   craft: "\u592F\u571F\u7248\u7B51\uFF0C\u4E09\u56DB\u5C42\u73AF\u697C"
   isReplica: 0
+  displayNameEn: Tulou section model
+  periodEn: Qing form
+  regionEn: Hakka, West Fujian
+  descriptionEn: 'Three or four storeys round a single ring: rooms opening inward
+    to the courtyard, only slit windows facing out, the ancestral hall at the centre
+    for rites, meetings and banquets. The round hall you are standing in was built
+    from this model.'
+  materialEn: Rammed earth, fir, grey tile
+  craftEn: Formwork ramming, three or four rings

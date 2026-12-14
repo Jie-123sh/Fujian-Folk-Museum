@@ -15,7 +15,15 @@ MonoBehaviour:
   displayName: "\u5BA2\u5BB6\u84DD\u886B"
   period: "\u6C11\u56FD"
   region: "\u95FD\u897F\u5BA2\u5BB6"
-  description: "\u975B\u84DD\u67D3\uFF0C\u8010\u810F\u8010\u78E8\uFF0C\u4E0B\u7530\u4E0A\u5C71\u90FD\u7A7F\u8FD9\u4E00\u4EF6\u3002\u67D3\u6599\u53D6\u5C71\u95F4\u84DD\u8349\uFF0C\u65E7\u4E86\u518D\u67D3\u4E00\u904D\u3002"
+  description: "\u53F3\u887D\u5927\u895F\uFF0C\u5BBD\u5BBD\u5927\u5927\uFF0C\u4E0B\u7530\u4E0A\u5C71\u90FD\u7A7F\u8FD9\u4E00\u4EF6\u3002\u5E03\u662F\u81EA\u5DF1\u7EC7\u7684\uFF0C\u989C\u8272\u4ECE\u84DD\u8349\u6765\uFF0C\u4E00\u67D3\u518D\u67D3\uFF0C\u6DF1\u5230\u53D1\u9ED1\u2014\u2014\u8010\u78E8\uFF0C\u4E5F\u8010\u770B\u3002"
   material: "\u624B\u7EC7\u571F\u5E03"
   craft: "\u84DD\u8349\u975B\u67D3\uFF0C\u4E03\u67D3\u4E03\u6652"
   isReplica: 0
+  displayNameEn: Hakka blue shirt
+  periodEn: Republic
+  regionEn: Hakka, West Fujian
+  descriptionEn: 'A right-over-left wrap, cut loose enough for field and hill alike.
+    The cloth was woven at home and dyed from indigo leaves, dipped again and again
+    until the blue went nearly black: hard-wearing, and handsome to Hakka eyes.'
+  materialEn: Hand-woven cloth
+  craftEn: Indigo from bluegrass, dipped and dried seven times

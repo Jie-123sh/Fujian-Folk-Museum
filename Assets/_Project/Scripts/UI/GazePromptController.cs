@@ -391,6 +391,14 @@ namespace ShanhaiBamin.UI
 
         void UpdatePrompt(GazeInteractable target, Vector3 point)
         {
+            // 退出 Play 模式时场景被还原，画布先于本组件被销毁，而 Update 还会多跑一帧，
+            // 于是 promptText.text 每帧抛一个空引用，Console 刷满红字——看着像卡死。
+            // 这里发现画布没了就重建一个。
+            if (promptCanvas == null || promptGroup == null || promptText == null)
+            {
+                BuildPrompt();
+            }
+
             float wanted = target != null && !string.IsNullOrEmpty(target.prompt) ? 1f : 0f;
             promptAlpha = Mathf.MoveTowards(promptAlpha, wanted, Time.deltaTime / 0.15f);
 

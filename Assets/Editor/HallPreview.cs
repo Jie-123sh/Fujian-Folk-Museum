@@ -1,8 +1,11 @@
+using System.Collections.Generic;
 using System.IO;
+using System.Text;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using ShanhaiBamin.Environment;
+using ShanhaiBamin.UI;
 
 namespace ShanhaiBamin.EditorTools
 {
@@ -38,11 +41,18 @@ namespace ShanhaiBamin.EditorTools
             new Shot { name = "z0_guide", eye = new Vector3(-3.1f, 1.62f, 0.5f), look = new Vector3(-5.7f, 1.55f, 0.3f), zone = 0 },
             // 馆名匾特写：出生点视角抬头
             new Shot { name = "z0_plaque", eye = new Vector3(0f, 1.7f, -3.2f), look = new Vector3(0f, 3.95f, 4.85f), zone = 0 },
+            // 馆名匾近读：走到匾下 3.4 m，验英文全称与副题在匾面里的字号与对齐
+            new Shot { name = "z0_plaque_close", eye = new Vector3(0f, 1.75f, 1.45f), look = new Vector3(0f, 3.95f, 4.79f), zone = 0 },
             // 门厅仰视：匾额上方的天花梁纹（主梁 + 椽条 + 望板）在陡角度下糊不糊
             new Shot { name = "z0_ceiling", eye = new Vector3(0f, 1.60f, 1.6f), look = new Vector3(0f, 4.45f, 4.7f), zone = 0 },
             // 走廊口仰视：门厅 4.55 m 顶跌到走廊 3.45 m 顶的台阶，是匾额上方那片
             // "梁纹叠两层"的位置，改完走廊平顶后重点看这里
             new Shot { name = "z0_corridor_ceiling", eye = new Vector3(0f, 1.60f, 4.10f), look = new Vector3(0f, 3.35f, 7.20f), zone = 0 },
+            // 门楣接缝：从门洞里偏东侧斜仰，看门楣左端与侧墙现在是不是一条整线、
+            // 底面还有没有横着的木柱条（12/14 加长 0.5 + 两面凸 3 cm 的验收点）
+            new Shot { name = "z0_lintel", eye = new Vector3(1.32f, 1.60f, 3.58f), look = new Vector3(1.58f, 3.44f, 4.92f), zone = 0 },
+            // 东墙语言牌：站在牌前 2.3 m，看三行选项的字号、当前态高亮与朝向对不对
+            new Shot { name = "z0_language", eye = new Vector3(3.5f, 1.62f, 0.15f), look = new Vector3(5.8f, 1.58f, 0f), zone = 0 },
 
             // 山厅是圆厅：中央土楼剖面，展台沿半径 4.4 的圆周摆。
             new Shot { name = "hall_z1_mountain", eye = new Vector3(0f, 1.68f, 9.9f), look = new Vector3(3.4f, 1.15f, 17.4f), zone = 1 },
@@ -90,6 +100,8 @@ namespace ShanhaiBamin.EditorTools
             new Shot { name = "z5_finale_text", eye = new Vector3(26.8f, 1.6f, 36.0f), look = new Vector3(23.3f, 1.95f, 36.0f), zone = 4 },
             // 东墙四厅回顾
             new Shot { name = "z5_recap", eye = new Vector3(30.0f, 1.62f, 34.2f), look = new Vector3(30.0f, 1.72f, 40.85f), zone = 4 },
+            // 回顾牌近读：站在「山中的家」那块前 1.4 m，验双语后字号有没有被压得太小
+            new Shot { name = "z5_recap_close", eye = new Vector3(26.45f, 1.70f, 39.45f), look = new Vector3(26.45f, 1.75f, 40.83f), zone = 4 },
             // 出馆门斗：站南门内侧往南看那道关着的木门
             new Shot { name = "z5_exit", eye = new Vector3(30.0f, 1.65f, 28.6f), look = new Vector3(30.0f, 1.30f, 22.2f), zone = 4 },
             // 门斗东墙的「回到门厅」传送钮
@@ -124,10 +136,10 @@ namespace ShanhaiBamin.EditorTools
             new Shot { name = "z1_tulou_wall", eye = new Vector3(0.35f, 1.50f, 12.90f), look = new Vector3(0.35f, 1.15f, 13.90f), zone = 1 },
             // 茶厅单元牌往西挪 0.43 之后，站在厅内往南门口看
             new Shot { name = "z2_chapter", eye = new Vector3(0.95f, 1.55f, 28.40f), look = new Vector3(1.72f, 1.50f, 25.95f), zone = 2 },
-            // 海厅单元牌改朝西门：站在西门内看它是不是正面
-            new Shot { name = "z4_chapter", eye = new Vector3(20.60f, 1.55f, 52.70f), look = new Vector3(20.95f, 1.50f, 50.90f), zone = 4 },
-            // 福船说明牌：从西门进来的方向看
-            new Shot { name = "z4_fuchuan_sign", eye = new Vector3(21.30f, 1.55f, 54.20f), look = new Vector3(23.20f, 1.55f, 56.60f), zone = 4 },
+            // 海厅单元牌（12/14 用户挪到玻璃罩旁，法线朝西北）：从西门内看牌面
+            new Shot { name = "z4_chapter_board", eye = new Vector3(21.10f, 1.55f, 52.10f), look = new Vector3(22.54f, 1.50f, 50.63f), zone = 4 },
+            // 福船说明牌（12/14 用户挪到船台东北，法线朝南）：从厅心往北看
+            new Shot { name = "z4_fuchuan_sign", eye = new Vector3(27.25f, 1.55f, 54.30f), look = new Vector3(27.25f, 1.55f, 56.66f), zone = 4 },
             // 厝厅北墙那幅壁画换成贴图后，看是不是整幅画
             new Shot { name = "z3_mural", eye = new Vector3(0f, 1.72f, 52.20f), look = new Vector3(0f, 3.90f, 58.60f), zone = 3 },
             // 文创店重排后：货架、柜台、长凳三件在不在各自该在的位置
@@ -207,6 +219,9 @@ namespace ShanhaiBamin.EditorTools
                 Object.DestroyImmediate(tex);
             }
 
+            // 环境文字的双语验收：中文态上面已经全拍过，这里只补英文与双语两张。
+            written += CaptureSigns(cam, rt, director);
+
             cam.targetTexture = prevTarget;
             RenderTexture.active = prevActive;
             cam.transform.position = prevPos;
@@ -217,6 +232,117 @@ namespace ShanhaiBamin.EditorTools
 
             Debug.Log($"[HallPreview] 已输出 {written} 张到 {Path.GetFullPath(OutDir)}");
             return written;
+        }
+
+        /// <summary>要出英文/双语对照的关键文字牌机位。</summary>
+        static readonly string[] SignShots =
+        {
+            "z0_plaque", "z0_plaque_close", "z0_guide", "z0_language",
+            "z1_chapter", "z1_chapter_close", "z2_chapter", "z2_wall_close",
+            "z4_chapter_board", "z5_finale_text", "z5_recap", "z5_recap_close", "z5_exit",
+        };
+
+        /// <summary>
+        /// 牌子的双语验收。中文态是默认态、上面那轮已经拍过；这里把语言强制到英文与双语，
+        /// 对同一批机位再拍两遍，存成 xxx_en.png / xxx_both.png。
+        ///
+        /// 牌面和卡片不一样：牌面尺寸钉在墙里，英文长出来的部分不会"自适应高度"，
+        /// 所以双语态里放不下的会在 LocalizedLabel 内部退回中文——这里把退回去的牌子列出来，
+        /// 只有真的都装得下才算过。
+        /// </summary>
+        static int CaptureSigns(Camera cam, RenderTexture rt, LightingDirector director)
+        {
+            var modes = new[] { LanguageMode.English, LanguageMode.Both };
+            var suffixes = new[] { "en", "both" };
+            int written = 0;
+
+            var prevPos = cam.transform.position;
+            var prevRot = cam.transform.rotation;
+
+            for (int m = 0; m < modes.Length; m++)
+            {
+                LanguageDirector.PreviewSet(modes[m]);
+                LocalizedLabel.ApplyAll(modes[m]);
+
+                foreach (var shot in Shots)
+                {
+                    if (System.Array.IndexOf(SignShots, shot.name) < 0)
+                    {
+                        continue;
+                    }
+
+                    if (director != null)
+                    {
+                        director.ForceZone(shot.zone);
+                    }
+
+                    cam.transform.position = shot.eye;
+                    cam.transform.rotation = Quaternion.LookRotation((shot.look - shot.eye).normalized, Vector3.up);
+
+                    cam.targetTexture = rt;
+                    cam.Render();
+                    RenderTexture.active = rt;
+
+                    var tex = new Texture2D(rt.width, rt.height, TextureFormat.RGB24, false);
+                    tex.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0);
+                    tex.Apply();
+
+                    File.WriteAllBytes(Path.Combine(OutDir, $"{shot.name}_{suffixes[m]}.png"), tex.EncodeToPNG());
+                    written++;
+
+                    Object.DestroyImmediate(tex);
+                }
+
+                var labels = Object.FindObjectsOfType<LocalizedLabel>(true);
+                var fell = new List<string>();
+                var missing = new List<string>();
+                foreach (var l in labels)
+                {
+                    if (string.IsNullOrEmpty(l.chinese))
+                    {
+                        continue;
+                    }
+                    if (string.IsNullOrEmpty(l.english))
+                    {
+                        missing.Add(Where(l));
+                    }
+                    else if (l.FellBackToChinese)
+                    {
+                        fell.Add(Where(l));
+                    }
+                }
+
+                Debug.Log($"[HallPreview] {LanguageDirector.LabelOf(modes[m])}：牌子 {labels.Length} 块，"
+                          + $"未译 {missing.Count}，双语放不下退回中文 {fell.Count}");
+                if (fell.Count > 0)
+                {
+                    Debug.Log("[HallPreview] 退回中文的：" + string.Join(" / ", fell));
+                }
+                if (missing.Count > 0)
+                {
+                    Debug.Log("[HallPreview] 还没译的：" + string.Join(" / ", missing));
+                }
+            }
+
+            // 恢复中文，别把强制态留给下一次截图
+            LanguageDirector.ResetPreview();
+            LocalizedLabel.ApplyAll(LanguageMode.Chinese);
+            cam.targetTexture = null;
+            cam.transform.position = prevPos;
+            cam.transform.rotation = prevRot;
+            return written;
+        }
+
+        static string Where(LocalizedLabel label)
+        {
+            var sb = new StringBuilder();
+            var t = label.transform;
+            for (int i = 0; i < 3 && t != null; i++)
+            {
+                sb.Insert(0, "/" + t.name);
+                t = t.parent;
+            }
+            return sb.ToString();
         }
     }
 }

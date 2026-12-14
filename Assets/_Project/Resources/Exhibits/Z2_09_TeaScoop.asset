@@ -16,4 +16,13 @@ MonoBehaviour:
   period: "\u6C11\u56FD"
   region: "\u95FD\u5317\u6B66\u5937"
   description: "\u91CF\u8336\u7684\u7AF9\u7247\uFF0C\u4E00\u5219\u4E3A\u4E00\u6B21\u51B2\u6CE1\u7684\u91CF\uFF0C\u4E0D\u7528\u79E4\u3002"
+  material: "\u7AF9"
+  craft: 
   isReplica: 0
+  displayNameEn: Tea scoop
+  periodEn: Republic
+  regionEn: Wuyi, North Fujian
+  descriptionEn: 'A bamboo measure for tea: one scoop is one infusion, no scales
+    needed.'
+  materialEn: Bamboo
+  craftEn: 

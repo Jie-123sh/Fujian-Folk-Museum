@@ -108,7 +108,8 @@ namespace ShanhaiBamin.EditorTools
             lr.anchorMax = new Vector2(1f, 1f);
             lr.offsetMin = new Vector2(110f, 0f);
             lr.offsetMax = new Vector2(-90f, -14f);
-            label.text = "结 语  ·  尾 厅";
+            LocalizedText.Attach(label, "结 语  ·  尾 厅", "FINALE · LAST HALL",
+                112, 1.0f, BothLayout.ChineseOnly);
 
             // 两句大字必须各占一个 Text：中文字体是静态图集，
             // 行高不随 fontSize 放大，写在一段里两行会压成一行。
@@ -118,7 +119,10 @@ namespace ShanhaiBamin.EditorTools
             b1.anchorMax = new Vector2(1f, 0.875f);
             b1.offsetMin = new Vector2(105f, 0f);
             b1.offsetMax = new Vector2(-80f, 0f);
-            big1.text = "山不够吃，就下海";
+            // 板宽 4.4 m：中文八字 300 号占 2.4 m，同一句英文 44 字符同号要 5.7 m，
+            // 只能降到 200 号。两句都顶对齐，缩小的英文仍与中文同一条起线。
+            LocalizedText.Attach(big1, "山不够吃，就下海",
+                "When the land runs short, go to sea", 200, 1.0f, BothLayout.ChineseOnly);
 
             var big2 = MakeText(ct, "Big2", 300, Palette.Hex("#EDE6D6"), TextAnchor.UpperLeft);
             var b2 = big2.rectTransform;
@@ -126,7 +130,8 @@ namespace ShanhaiBamin.EditorTools
             b2.anchorMax = new Vector2(1f, 0.715f);
             b2.offsetMin = new Vector2(105f, 0f);
             b2.offsetMax = new Vector2(-80f, 0f);
-            big2.text = "船走再远，也认这个门";
+            LocalizedText.Attach(big2, "船走再远，也认这个门",
+                "However far she sails, this door is home", 195, 1.0f, BothLayout.ChineseOnly);
 
             // 分隔线：板中心在 y=PanelY，线落在板中线下方 7.5 cm
             Box("Rule", new Vector3(0f, PanelY + 0.075f, -PanelT * 0.5f - 0.008f),
@@ -139,25 +144,37 @@ namespace ShanhaiBamin.EditorTools
                 "山里的土楼把人聚住，海边的船把人送出去。",
                 "过番的人寄回一封信、一笔银，信上第一句多是平安。",
             };
+            string[] linesEn =
+            {
+                "Four halls, and the life of Minnan comes down to two lines:",
+                "The tulou held the clan together; the ships sent it out.",
+                "Those who went abroad sent silver, and word that they were safe.",
+            };
             for (int i = 0; i < lines.Length; i++)
             {
                 var body = MakeText(ct, $"Body{i}", 146, Palette.Hex("#DDD5C4"), TextAnchor.UpperLeft);
                 var br = body.rectTransform;
-                float top = 0.505f - i * 0.115f;
-                br.anchorMin = new Vector2(0f, top - 0.09f);
+                float top = 0.505f - i * 0.105f;
+                br.anchorMin = new Vector2(0f, top - 0.095f);
                 br.anchorMax = new Vector2(1f, top);
                 br.offsetMin = new Vector2(105f, 0f);
                 br.offsetMax = new Vector2(-80f, 0f);
-                body.text = lines[i];
+                // 一行带宽 0.095 m（238 px），英文只能单行，字号压到 100 才不折行。
+                LocalizedText.Attach(body, lines[i], linesEn[i], 100, 1.0f, BothLayout.ChineseOnly);
             }
 
+            // 12/14：脚注原来只离牌底 16 mm，斜着看像被下沿切掉半行，
+            // 和正文最后一行的间距又比正文行距小得多。抬到 62 mm，
+            // 与正文末行留出约一行的高度。
             var foot = MakeText(ct, "Foot", 112, Palette.Hex("#A79E8C"), TextAnchor.LowerLeft);
             var fr = foot.rectTransform;
             fr.anchorMin = new Vector2(0f, 0f);
-            fr.anchorMax = new Vector2(1f, 0.13f);
-            fr.offsetMin = new Vector2(105f, 16f);
+            fr.anchorMax = new Vector2(1f, 0.10f);
+            fr.offsetMin = new Vector2(105f, 62f);
             fr.offsetMax = new Vector2(-80f, 0f);
-            foot.text = "出馆请走南门　·　路上还有没看完的展台";
+            LocalizedText.Attach(foot, "出馆请走南门　·　路上还有没看完的展台",
+                "Leave by the south door · there are plinths you have not read yet",
+                100, 1.0f, BothLayout.ChineseOnly);
         }
 
         // ---------- 四厅回顾（东墙，朝西）----------
@@ -165,7 +182,9 @@ namespace ShanhaiBamin.EditorTools
         static void BuildRecap(Transform root)
         {
             string[] num = { "壹", "贰", "叁", "肆" };
+            string[] numEn = { "I", "II", "III", "IV" };
             string[] name = { "山中的家", "一叶山海", "天井里的日子", "向海而生" };
+            string[] nameEn = { "Home in the Mountains", "Leaf, Mountain, Sea", "Days by the Skywell", "Born to the Sea" };
 
             // 挂北墙：从海厅那 4 m 走廊拐进来，抬头就是一路看过的四个单元。
             // 原来挂东墙，进门是侧对着的，得走到厅里回头才看见——回顾的意义就没了。
@@ -199,7 +218,7 @@ namespace ShanhaiBamin.EditorTools
                 nr.anchorMax = new Vector2(1f, 1f);
                 nr.offsetMin = Vector2.zero;
                 nr.offsetMax = new Vector2(0f, -20f);
-                big.text = num[i];
+                LocalizedText.Attach(big, num[i], numEn[i], 96, 0f, BothLayout.ChineseOnly);
 
                 var title = MakeText(ct, "Name", 82, Palette.Hex("#EDE6D6"), TextAnchor.UpperCenter);
                 var tr = title.rectTransform;
@@ -207,7 +226,8 @@ namespace ShanhaiBamin.EditorTools
                 tr.anchorMax = new Vector2(1f, 0.60f);
                 tr.offsetMin = new Vector2(20f, 0f);
                 tr.offsetMax = new Vector2(-20f, 0f);
-                title.text = name[i];
+                // 牌只有 0.98 m 宽，英文名最长 21 字符，82 号会顶到框；降到 64 并允许双语态叠两行。
+                LocalizedText.Attach(title, name[i], nameEn[i], 64, 1.0f, BothLayout.Stack, 0.70f, 2.0f);
             }
         }
 
@@ -249,8 +269,11 @@ namespace ShanhaiBamin.EditorTools
             }
             if (lintel > 0.01f)
             {
-                Box("Wall_N_Lintel", new Vector3(0f, 3.4f + lintel * 0.5f, LobbyHalf),
-                    new Vector3(3.0f, lintel, 0.3f), matWall, t, true);
+                // 12/14：门楣两端各压进侧墙 0.25、两面各凸 3 cm，接缝落到过梁背后；
+                // 底面下沉 4 mm，不再与走廊顶板共面互闪
+                float lh = lintel + SceneBuilder.LintelDrop;
+                Box("Wall_N_Lintel", new Vector3(0f, 3.4f - SceneBuilder.LintelDrop + lh * 0.5f, LobbyHalf),
+                    new Vector3(3.0f + SceneBuilder.LintelOvershoot, lh, 0.3f - SceneBuilder.LintelRecess), matWall, t, true);
             }
 
             // 南墙：整面实墙，中间嵌一道 2.4 × 2.8 的木门（关着）
@@ -258,8 +281,9 @@ namespace ShanhaiBamin.EditorTools
                 new Vector3(LobbyHalf - 1.2f, LobbyH, 0.3f), matWall, t, true);
             Box("Wall_S_E", new Vector3(+(1.2f + (LobbyHalf - 1.2f) * 0.5f), LobbyH * 0.5f, -LobbyHalf),
                 new Vector3(LobbyHalf - 1.2f, LobbyH, 0.3f), matWall, t, true);
-            Box("Wall_S_Lintel", new Vector3(0f, 2.8f + (LobbyH - 2.8f) * 0.5f, -LobbyHalf),
-                new Vector3(2.4f, LobbyH - 2.8f, 0.3f), matWall, t, true);
+            float lhS = (LobbyH - 2.8f) + SceneBuilder.LintelDrop;
+            Box("Wall_S_Lintel", new Vector3(0f, 2.8f - SceneBuilder.LintelDrop + lhS * 0.5f, -LobbyHalf),
+                new Vector3(2.4f + SceneBuilder.LintelOvershoot, lhS, 0.3f - SceneBuilder.LintelRecess), matWall, t, true);
 
             // 门扇：两片对开，中间一道缝
             for (int i = -1; i <= 1; i += 2)
@@ -291,7 +315,7 @@ namespace ShanhaiBamin.EditorTools
             r.anchorMax = Vector2.one;
             r.offsetMin = Vector2.zero;
             r.offsetMax = Vector2.zero;
-            txt.text = "出　馆";
+            LocalizedText.Attach(txt, "出　馆", "E X I T", 150, 1.0f, BothLayout.ChineseOnly);
 
             // 灯：门斗小，一盏吸顶就够
             var lamp = new GameObject("LobbyLamp");
@@ -360,11 +384,14 @@ namespace ShanhaiBamin.EditorTools
                 new Vector3(0f, 1.62f, -0.028f), Quaternion.identity);
             var titleTxt = MakeText(title.transform, "Txt", 96, Palette.Hex("#EFE8D8"), TextAnchor.MiddleCenter);
             Fill(titleTxt, "回到门厅");
+            LocalizedText.Attach(titleTxt, "回到门厅", "Return to Entrance", 50, 1.0f, BothLayout.ChineseOnly);
 
             var sub = MakeCanvas(post.transform, "Sub", new Vector2(0.54f, 0.10f),
                 new Vector3(0f, 1.47f, -0.028f), Quaternion.identity);
             var subTxt = MakeText(sub.transform, "Txt", 44, Palette.Hex("#D8CFBC"), TextAnchor.MiddleCenter);
             Fill(subTxt, "按此钮，回到入馆那一刻");
+            LocalizedText.Attach(subTxt, "按此钮，回到入馆那一刻", "Press: back to the entrance", 34, 1.0f,
+                BothLayout.ChineseOnly);
 
             var comp = post.AddComponent<ShanhaiBamin.Interaction.TeleportHome>();
 
@@ -428,7 +455,23 @@ namespace ShanhaiBamin.EditorTools
                     new Vector3(0f, 1.62f, -0.03f), Quaternion.identity);
                 var ct = canvas.transform;
 
-                var label = MakeText(ct, "Head", 52, Palette.Hex("#8A6A3C"), TextAnchor.UpperCenter);
+                // 12/14：原来只有浅纸加墨字，暖光一压，纸和墙一个色，远看像块空白的板。
+                // 按侨批的实际样子补八道红格竖线，纸色再提亮一档，字压深。
+                for (int g = 1; g <= 7; g++)
+                {
+                    var line = new GameObject($"Grid{g}", typeof(RectTransform));
+                    line.transform.SetParent(ct, false);
+                    var img = line.AddComponent<Image>();
+                    img.color = new Color(0.66f, 0.32f, 0.26f, 0.38f);
+                    img.raycastTarget = false;
+                    var lrt = line.GetComponent<RectTransform>();
+                    lrt.anchorMin = new Vector2(g / 8f, 0.05f);
+                    lrt.anchorMax = new Vector2(g / 8f, 0.94f);
+                    lrt.offsetMin = new Vector2(-3f, 0f);
+                    lrt.offsetMax = new Vector2(3f, 0f);
+                }
+
+                var label = MakeText(ct, "Head", 52, Palette.Hex("#8A4A34"), TextAnchor.UpperCenter);
                 var lr = label.rectTransform;
                 lr.anchorMin = new Vector2(0f, 0.86f);
                 lr.anchorMax = new Vector2(1f, 1f);
@@ -440,7 +483,7 @@ namespace ShanhaiBamin.EditorTools
                 // 三段写在一个 Text 里会压成一行（结语墙踩过一次）。
                 for (int l = 0; l < 3; l++)
                 {
-                    var txt = MakeText(ct, $"Line{l}", 54, Palette.Hex("#3A2E22"), TextAnchor.UpperLeft);
+                    var txt = MakeText(ct, $"Line{l}", 54, Palette.Hex("#231A12"), TextAnchor.UpperLeft);
                     var tr = txt.rectTransform;
                     float top = 0.78f - l * 0.21f;
                     tr.anchorMin = new Vector2(0f, top - 0.19f);
@@ -562,7 +605,7 @@ namespace ShanhaiBamin.EditorTools
             r.anchorMax = Vector2.one;
             r.offsetMin = Vector2.zero;
             r.offsetMax = Vector2.zero;
-            txt.text = "留　言";
+            LocalizedText.Attach(txt, "留　言", "MESSAGES", 50, 1.0f, BothLayout.ChineseOnly);
         }
 
         // ---------- 长凳 ----------
@@ -593,7 +636,13 @@ namespace ShanhaiBamin.EditorTools
             matFrame = LoadSimple("M_FinaleFrame", Palette.Hex("#8A6A3C"), 0.35f);
             matStone = LoadSimple("M_FinaleStone", Palette.Hex("#6F6A60"), 0.10f);
             matDesk = LoadSimple("M_FinaleDesk", Palette.Hex("#6B5238"), 0.28f);
-            matPaper = LoadSimple("M_FinalePaper", Palette.Hex("#EFE8D8"), 0.05f);
+            matPaper = LoadSimple("M_FinalePaper", Palette.Hex("#F8F1DE"), 0.02f);
+            // LoadSimple 只在首次创建时写色；纸色改过之后必须每次压一遍，
+            // 否则旧材质留在库里，脚本改了色也看不到（12/14 侨批就是这个）。
+            if (matPaper != null && matPaper.HasProperty("_Color"))
+            {
+                matPaper.SetColor("_Color", Palette.Hex("#FBF4E2"));
+            }
             matBand = LoadSimple("M_FinaleBand", Palette.Hex("#55524B"), 0.24f);
 
             // 门斗沿用主馆的墙地顶，免得又多出三套材质对不上色。

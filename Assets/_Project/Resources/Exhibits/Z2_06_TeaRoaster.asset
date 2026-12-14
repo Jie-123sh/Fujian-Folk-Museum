@@ -15,7 +15,16 @@ MonoBehaviour:
   displayName: "\u7119\u8336\u7B3C"
   period: "\u6E05\u672B"
   region: "\u95FD\u5317\u6B66\u5937"
-  description: "\u5CA9\u8336\u70AD\u7119\uFF0C\u7B3C\u7F6E\u7119\u5751\u4E0A\uFF0C\u7FFB\u7119\u4E09\u6B21\uFF0C\u706B\u5019\u5DEE\u4E00\u5206\u5473\u9053\u5C31\u53D8\u3002"
+  description: "\u7AF9\u7B3C\u5750\u5728\u7119\u7A9F\u4E0A\uFF0C\u7B3C\u91CC\u4E00\u5F20\u7119\u7B5B\uFF0C\u79BB\u70AD\u9762\u53EA\u6709\u4E8C\u5341\u6765\u5398\u7C73\u3002\u4E00\u7B3C\u53EA\u644A\u534A\u516C\u65A4\u5230\u4E00\u516C\u65A4\uFF0C\u7119\u56DB\u4E94\u5206\u949F\u7FFB\u4E00\u6B21\uFF0C\u7FFB\u4E09\u904D\u624D\u4E0B\u7119\u3002\u706B\u5019\u5DEE\u4E00\u5206\uFF0C\u5473\u9053\u5C31\u8D70\u3002"
   material: "\u6BDB\u7AF9"
   craft: "\u7AF9\u7BFE\u7F16\u5236\uFF0C\u7B3C\u5E95\u7559\u70AD\u706B\u5B54"
   isReplica: 0
+  displayNameEn: Charcoal roasting basket
+  periodEn: Late Qing
+  regionEn: Wuyi, North Fujian
+  descriptionEn: 'The basket sits over a charcoal pit, its sieve some twenty centimetres
+    above the coals. Half a kilo to a kilo goes in at a time: four or five minutes,
+    then turn the leaf, three turns before it comes off. A hair''s difference in
+    heat and the taste is gone.'
+  materialEn: Bamboo
+  craftEn: Woven, open at the base for the coals

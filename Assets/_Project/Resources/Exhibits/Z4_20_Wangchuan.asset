@@ -15,7 +15,16 @@ MonoBehaviour:
   displayName: "\u9001\u738B\u8239\u6A21\u578B"
   period: "\u6E05\u4EE3\u81F3\u4ECA"
   region: "\u95FD\u5357\u6CBF\u6D77"
-  description: "\u738B\u7237\u8239\u8F7D\u7740\u7C73\u6CB9\u852C\u83DC\u9001\u5230\u6EE9\u6D82\uFF0C\u70B9\u706B\u5347\u70DF\uFF0C\u706B\u5149\u6620\u6D77\uFF0C\u66FF\u5168\u6751\u634E\u53BB\u5E73\u5B89\u3002"
+  description: "\u6728\u8239\u6216\u7EB8\u8239\uFF0C\u8231\u91CC\u88C5\u6EE1\u7C73\u3001\u6CB9\u3001\u67F4\u3001\u83DC\uFF0C\u9001\u738B\u7237\u51FA\u6D77\u3002\u62AC\u5230\u6EE9\u6D82\u4E0A\u70B9\u706B\uFF0C\u706B\u70E7\u5230\u6845\u6746\u3001\u70DF\u8D77\u6765\u4E86\uFF0C\u4E00\u6751\u4EBA\u7684\u707E\u6C14\u5C31\u968F\u8239\u8D70\u4E86\u3002"
   material: "\u6749\u6728\xB7\u5F69\u7EB8"
   craft: "\u8239\u8EAB\u5206\u8231\u5236\u4F5C\uFF0C\u7EB8\u624E\u4EBA\u7269\u53E6\u88C5"
   isReplica: 0
+  displayNameEn: Wangchuan boat
+  periodEn: Qing to present
+  regionEn: Minnan coast
+  descriptionEn: A wooden or paper boat loaded with rice, oil, firewood and greens,
+    made for the Wangye to sail away in. Carried to the tidal flat and set alight;
+    when the fire takes the mast and the smoke rises, the village's bad luck goes
+    with it.
+  materialEn: Fir, coloured paper
+  craftEn: Hull built in compartments, paper figures added

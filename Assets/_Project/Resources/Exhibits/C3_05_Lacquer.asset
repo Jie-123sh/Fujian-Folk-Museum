@@ -15,7 +15,15 @@ MonoBehaviour:
   displayName: "\u6F06\u7EBF\u96D5\u6302\u5C4F"
   period: "\u6C11\u56FD"
   region: "\u95FD\u5357"
-  description: "\u6F06\u7EBF\u7F20\u51FA\u9F99\u51E4\u6D6E\u51F8\u5728\u9ED1\u6F06\u5E95\u4E0A\uFF0C\u4E00\u6761\u7EBF\u8981\u7ED5\u4E00\u5929\u3002"
+  description: "\u7EBF\u4E0D\u662F\u523B\u7684\uFF0C\u662F\u6413\u7684\uFF1A\u5927\u6F06\u3001\u6850\u6CB9\u548C\u7816\u7C89\u6376\u6210\u6CE5\uFF0C\u624B\u6413\u6210\u7EBF\uFF0C\u6700\u7EC6\u6BD4\u5934\u53D1\u8FD8\u7EC6\u3002\u7EBF\u5728\u576F\u4E0A\u76D8\u6210\u9F99\u51E4\uFF0C\u518D\u8D34\u91D1\u2014\u2014\u4E00\u6761\u9F99\u8981\u7ED5\u4E0A\u4E00\u5929\u3002"
   material: 
   craft: 
   isReplica: 0
+  displayNameEn: Lacquer-thread panel
+  periodEn: Republic
+  regionEn: Minnan
+  descriptionEn: 'The thread is rolled, not carved: raw lacquer, tung oil and brick
+    dust pounded to a paste, then rolled by hand finer than a hair. Coiled into a
+    dragon on the body and gilded, one dragon takes a full day.'
+  materialEn: 
+  craftEn: 

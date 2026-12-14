@@ -15,7 +15,16 @@ MonoBehaviour:
   displayName: "\u71D5\u5C3E\u810A\u58A8\u7EBF\u6837\u56FE"
   period: "\u6E05\u4EE3"
   region: "\u95FD\u5357"
-  description: "\u5320\u4EBA\u8D77\u6837\u5148\u753B\u58A8\u7EBF\uFF0C\u810A\u9AD8\u51E0\u5BF8\u3001\u7FD8\u89D2\u51E0\u5206\uFF0C\u56FE\u4E0A\u90FD\u6709\u5B9A\u6570\u3002"
+  description: "\u65E7\u65F6\u5320\u4EBA\u4E0D\u753B\u65BD\u5DE5\u56FE\uFF0C\u628A\u5C3A\u5BF8\u843D\u5728\u4E00\u6761\u6749\u6728\u4E0A\uFF0C\u53EB\u300C\u843D\u7BD9\u300D\uFF1A\u67F1\u8DDD\u3001\u69AB\u773C\u3001\u810A\u9AD8\u7FD8\u89D2\u5168\u523B\u5728\u5C3A\u91CC\u3002\u5C4B\u76D6\u597D\uFF0C\u7BD9\u5C3A\u6536\u4E0A\u6881\u5B58\u7740\uFF0C\u7FFB\u4FEE\u65F6\u518D\u53D6\u4E0B\u6765\u3002"
   material: 
   craft: 
   isReplica: 0
+  displayNameEn: Setting-out batten (gaochi)
+  periodEn: Qing
+  regionEn: Minnan
+  descriptionEn: "Traditional Minnan builders drew no plans. Dimensions went onto
+    a single fir batten \u2014 luogao, \"dropping the gauge\": bay spacing, mortises,
+    ridge height, the lift of the tips. When the house was finished the batten was
+    stored above a beam, to be taken down at the next repair."
+  materialEn: 
+  craftEn: 

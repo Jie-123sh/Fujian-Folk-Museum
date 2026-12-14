@@ -15,7 +15,15 @@ MonoBehaviour:
   displayName: "\u8336\u7B5B"
   period: "\u6C11\u56FD"
   region: "\u95FD\u5317\u6B66\u5937"
-  description: "\u7B5B\u5206\u8336\u672B\uFF0C\u7C97\u7684\u7559\uFF0C\u7EC6\u7684\u8D70\uFF0C\u4E00\u7B5B\u5206\u51FA\u4E09\u4E2A\u7B49\u7EA7\u3002"
+  description: "\u7AF9\u5708\u7EF7\u4E00\u5C42\u7EC6\u7EE2\uFF0C\u7B5B\u773C\u5927\u5C0F\u5B9A\u7B49\u7EA7\uFF1A\u7C97\u7684\u7559\u4E0A\u9762\uFF0C\u7EC6\u7684\u843D\u4E0B\u53BB\uFF0C\u4E00\u7B5B\u5206\u51FA\u4E09\u7B49\u3002\u62E3\u5254\u65F6\u4E5F\u7528\u5B83\uFF0C\u9EC4\u7247\u8336\u6897\u90FD\u5728\u8FD9\u4E00\u6B65\u6311\u6389\u3002"
   material: "\u7AF9\u7BFE\xB7\u7EC6\u7EE2"
   craft: "\u53CC\u5C42\u7BFE\u5708\u7EF7\u7EE2\uFF0C\u6309\u7B5B\u76EE\u5206\u7EA7"
   isReplica: 0
+  displayNameEn: Grading sieve
+  periodEn: Republic
+  regionEn: Wuyi, North Fujian
+  descriptionEn: 'A bamboo hoop with fine silk stretched over it. Mesh size sets
+    the grade: coarse stays on top, fine falls through, three grades out of one sieve.
+    It serves again at sorting, when yellowed leaf and stalk are picked out.'
+  materialEn: Bamboo, fine silk
+  craftEn: Double hoop, graded by mesh

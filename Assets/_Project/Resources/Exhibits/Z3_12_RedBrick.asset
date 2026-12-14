@@ -15,7 +15,16 @@ MonoBehaviour:
   displayName: "\u70DF\u7099\u7EA2\u7816"
   period: "\u6E05\u672B"
   region: "\u95FD\u5357"
-  description: "\u70DF\u7099\u7816\uFF0C\u7816\u9762\u70E7\u51FA\u659C\u7EB9\uFF0C\u780C\u6CD5\u53EB\u300C\u51FA\u7816\u5165\u77F3\u300D\uFF0C\u7EA2\u767D\u76F8\u95F4\u3002"
+  description: "\u7816\u576F\u659C\u7740\u7801\u8FDB\u7A91\uFF0C\u677E\u679D\u70E7\uFF0C\u677E\u7070\u843D\u5728\u7816\u7F1D\u4E0A\uFF0C\u70E7\u51FA\u4E24\u9053\u6DF1\u6D45\u4E0D\u4E00\u7684\u659C\u7EB9\u3002\u51FA\u7A91\u524D\u5C01\u95E8\u6D07\u6C34\uFF0C\u7816\u5C31\u7EA2\u4E86\u2014\u2014\u6240\u4EE5\u53EB\u70DF\u7099\u7816\uFF0C\u4E5F\u53EB\u96C1\u5B57\u7816\u3002"
   material: "\u95FD\u5357\u7EA2\u58E4\u9ECF\u571F"
-  craft: "\u7816\u7A91\u95F7\u6C34\u6210\u7EA2\u8272\uFF0C\u7816\u9762\u7559\u659C\u7EB9"
+  craft: "\u677E\u679D\u70E7\uFF0C\u677E\u7070\u843D\u7F1D\u70E7\u51FA\u659C\u7EB9\uFF0C\u51FA\u7A91\u524D\u5C01\u95E8\u6D07\u6C34"
   isReplica: 0
+  displayNameEn: Smoke-cured red brick
+  periodEn: Late Qing
+  regionEn: Minnan
+  descriptionEn: 'Blanks are stacked at an angle and fired with pine; ash falls into
+    the gaps and burns two dark diagonal streaks into each face. The kiln is sealed
+    and watered before opening, which turns the brick red: hence smoke-cured, or
+    the wild-goose brick.'
+  materialEn: Local red clay
+  craftEn: Sealed and watered in the kiln, diagonal streaks from pine ash

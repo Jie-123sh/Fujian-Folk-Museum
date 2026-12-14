@@ -187,6 +187,12 @@ namespace ShanhaiBamin.EditorTools
             var director = directorGo.AddComponent<LightingDirector>();
             directorGo.AddComponent<ShanhaiBamin.Environment.AmbienceSwitcher>();
 
+            // 语言总控：三态（中 / 英 / 双）一个状态，桌面按 L 与门厅语言牌都改它。
+            // 只放一个实例：每张卡自己存语言的话，切一次要遍历全馆找一遍。
+            var languageGo = new GameObject("LanguageDirector");
+            languageGo.transform.SetParent(root, false);
+            languageGo.AddComponent<ShanhaiBamin.UI.LanguageDirector>();
+
             var profile = AssetDatabase.LoadAssetAtPath<LightingProfile>("Assets/_Project/Resources/LightingProfile.asset");
             if (profile != null)
             {
@@ -537,6 +543,33 @@ namespace ShanhaiBamin.EditorTools
         }
 
         /// <summary>
+        /// 门楣比门洞长出多少，两端各一半、压进侧墙里。
+        ///
+        /// 12/14 实机：门楣原先严格等于门洞宽，跟两侧墙是三段平拼，接缝就在门洞
+        /// 两根立柱的正上方。墙面图案按世界坐标算，接缝两侧本该连续，但三段
+        /// 各自起算后木柱与砖缝正好错开半格，仰视看像同一段木纹贴了两遍。
+        /// 过梁两端伸进侧墙，接缝就落到过梁背后，正面只看得到一条门楣。
+        /// </summary>
+        internal const float LintelOvershoot = 0.5f;
+
+        /// <summary>
+        /// 门楣比墙薄多少，两面各退一半（4 mm）。
+        ///
+        /// 第一版是往外凸 3 cm 当作线脚，实机仰视时它那两面侧壁被光压成两竖条暗缝，
+        /// 比接缝本身还显眼。改成微退：正面仍贴着墙面，但错开 4 mm 深度，
+        /// 既不与墙共面争深度，也不会在门洞边立起一道 3 cm 的坎。
+        /// </summary>
+        internal const float LintelRecess = 0.008f;
+
+        /// <summary>
+        /// 门楣底面比门洞高再下沉 4 mm。
+        /// DoorHeight 与 CorridorHeight 都是 3.4，门楣底面和走廊顶板底面正好共面，
+        /// 两者在走廊口重叠 0.18 m，仰视时两层像素互相争深度，渲出来是一排锯齿。
+        /// 门楣压住走廊顶，两层错开 4 mm 就稳定了，肉眼看不出来。
+        /// </summary>
+        internal const float LintelDrop = 0.004f;
+
+        /// <summary>
         /// 东西侧墙。door=true 时在墙中央（沿 Z 居中）开一道 DoorWidth 宽的门洞，
         /// 用前后两段 + 门楣拼，跟南北墙一个做法。
         /// </summary>
@@ -560,8 +593,9 @@ namespace ShanhaiBamin.EditorTools
             float lintelHeight = height - DoorHeight;
             if (lintelHeight > 0.01f)
             {
-                Cube($"{name}_Lintel", new Vector3(x, DoorHeight + lintelHeight * 0.5f, centerZ),
-                    new Vector3(WallThickness, lintelHeight, DoorWidth), matWall, parent);
+                float lh = lintelHeight + LintelDrop;
+                Cube($"{name}_Lintel", new Vector3(x, DoorHeight - LintelDrop + lh * 0.5f, centerZ),
+                    new Vector3(WallThickness - LintelRecess, lh, DoorWidth + LintelOvershoot), matWall, parent);
             }
         }
 
@@ -585,8 +619,9 @@ namespace ShanhaiBamin.EditorTools
             float lintelHeight = height - DoorHeight;
             if (lintelHeight > 0.01f)
             {
-                Cube($"{name}_Lintel", new Vector3(cx, DoorHeight + lintelHeight * 0.5f, z),
-                    new Vector3(DoorWidth, lintelHeight, WallThickness), matWall, parent);
+                float lh = lintelHeight + LintelDrop;
+                Cube($"{name}_Lintel", new Vector3(cx, DoorHeight - LintelDrop + lh * 0.5f, z),
+                    new Vector3(DoorWidth + LintelOvershoot, lh, WallThickness - LintelRecess), matWall, parent);
             }
         }
 
@@ -636,10 +671,11 @@ namespace ShanhaiBamin.EditorTools
             float lintelH = r.height - DoorHeight;
             if (lintelH > 0.01f)
             {
-                Cube("Lintel_N", new Vector3(r.centerX, DoorHeight + lintelH * 0.5f, r.centerZ + radius - 0.05f),
-                    new Vector3(DoorWidth + 0.2f, lintelH, WallThickness), matWall, root);
-                Cube("Lintel_S", new Vector3(r.centerX, DoorHeight + lintelH * 0.5f, r.centerZ - radius + 0.05f),
-                    new Vector3(DoorWidth + 0.2f, lintelH, WallThickness), matWall, root);
+                float lh = lintelH + LintelDrop;
+                Cube("Lintel_N", new Vector3(r.centerX, DoorHeight - LintelDrop + lh * 0.5f, r.centerZ + radius - 0.05f),
+                    new Vector3(DoorWidth + LintelOvershoot, lh, WallThickness - LintelRecess), matWall, root);
+                Cube("Lintel_S", new Vector3(r.centerX, DoorHeight - LintelDrop + lh * 0.5f, r.centerZ - radius + 0.05f),
+                    new Vector3(DoorWidth + LintelOvershoot, lh, WallThickness - LintelRecess), matWall, root);
             }
         }
 

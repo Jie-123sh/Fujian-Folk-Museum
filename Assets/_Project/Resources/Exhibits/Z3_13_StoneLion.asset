@@ -15,7 +15,15 @@ MonoBehaviour:
   displayName: "\u77F3\u72EE"
   period: "\u6E05\u4EE3"
   region: "\u95FD\u5357"
-  description: "\u5B88\u95E8\u9547\u5B85\uFF0C\u516C\u72EE\u8E29\u7403\u3001\u6BCD\u72EE\u62A4\u5E7C\u3002\u95FD\u5357\u77F3\u96D5\u4E00\u5200\u4E0B\u53BB\u4E0D\u8FD4\u5DE5\uFF0C\u5148\u6253\u7C97\u576F\u518D\u9010\u5C42\u6536\u7EC6\u3002"
+  description: "\u4E00\u6574\u5757\u82B1\u5C97\u5CA9\u51FF\u51FA\u6765\uFF0C\u9B03\u6BDB\u548C\u7EE3\u7403\u5206\u5C42\u6253\u51FF\uFF0C\u60E0\u5B89\u77F3\u5320\u4E00\u5200\u4E0B\u53BB\u4E0D\u8FD4\u5DE5\u3002\u6210\u5BF9\u5B88\u95E8\uFF1A\u96C4\u72EE\u8E0F\u7403\uFF0C\u96CC\u72EE\u62A4\u5E7C\u3002"
   material: "\u82B1\u5C97\u5CA9\uFF08\u6CC9\u5DDE\u767D\uFF09"
   craft: "\u6574\u77F3\u5706\u96D5\uFF1A\u987B\u5F25\u5EA7\u4E09\u6BB5\uFF0C\u9B03\u6BDB\u4E09\u5708\u5171\u4E8C\u5341\u56DB\u9897\u5377\u87BA\uFF0C\u7EE3\u7403\u5E26\u4EA4\u53C9\u7EF6\u5E26"
   isReplica: 0
+  displayNameEn: Guardian lion
+  periodEn: Qing
+  regionEn: Minnan
+  descriptionEn: 'Cut from a single block of granite, mane and brocade ball worked
+    in stages, by Hui''an masons who do not go back over a cut. In pairs at the door:
+    the male with his ball, the female with a cub under her paw.'
+  materialEn: Granite
+  craftEn: Carved from one block, mane and ball worked in stages

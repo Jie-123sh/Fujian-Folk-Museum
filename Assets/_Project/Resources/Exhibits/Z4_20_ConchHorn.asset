@@ -16,4 +16,13 @@ MonoBehaviour:
   period: "\u6C11\u56FD"
   region: "\u95FD\u5357\u6CBF\u6D77"
   description: "\u51FA\u6D77\u53F7\u4EE4\uFF0C\u87BA\u58F0\u4E00\u54CD\u5168\u6751\u77E5\u9053\u8239\u8981\u8D70\u4E86\u3002"
+  material: 
+  craft: 
   isReplica: 0
+  displayNameEn: Conch horn
+  periodEn: Republic
+  regionEn: Minnan coast
+  descriptionEn: 'A signal horn: one blast and the whole village knows a boat is
+    leaving.'
+  materialEn: 
+  craftEn: 

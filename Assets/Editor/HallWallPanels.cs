@@ -41,6 +41,7 @@ namespace ShanhaiBamin.EditorTools
             float teaEast = 4.5f - 0.15f - PanelT * 0.5f;
 
             string[] craftTitle = { "采 青", "晾 青", "摇 青", "炒 青", "揉 捻", "烘 焙" };
+            string[] craftTitleEn = { "Picking", "Withering", "Shaking", "Firing", "Rolling", "Baking" };
             string[] craftBody =
             {
                 "清明前后采一芽两叶，露水干了才动手，雨天不采。",
@@ -50,15 +51,26 @@ namespace ShanhaiBamin.EditorTools
                 "趁热揉成条索，茶汁裹上叶面，冲出来才有味。",
                 "炭火低温慢焙，焙一道退一道火，能存一年。",
             };
+            string[] craftBodyEn =
+            {
+                "Around Qingming, pick one bud and two leaves. Wait for the dew to dry; never pick in rain.",
+                "Spread on bamboo trays to catch the air until the leaf goes soft enough to shake.",
+                "Shake in the tray until the leaf edges redden and the green smell turns to flowers. " +
+                "This is the step that lives in the hands.",
+                "Into a hot wok, turned fast, to fix the aroma in the leaf.",
+                "Rolled while still hot into twisted strips, juice on the surface, so the infusion has body.",
+                "Charcoal, low and slow, resting between firings. Tea keeps a year.",
+            };
 
             for (int i = 0; i < 6; i++)
             {
                 Build(museumRoot, $"TeaCraft_{i}", new Vector3(teaWest, PanelY, 26.5f + i * 2.6f),
                     Quaternion.LookRotation(new Vector3(-1f, 0f, 0f), Vector3.up),
-                    Numeral(i + 1), craftTitle[i], craftBody[i]);
+                    Numeral(i + 1), craftTitle[i], craftTitleEn[i], craftBody[i], craftBodyEn[i]);
             }
 
             string[] roadTitle = { "茶 山", "茶 市", "茶 船", "茶 亭" };
+            string[] roadTitleEn = { "Tea hills", "Tea market", "Tea ship", "Tea pavilion" };
             string[] roadBody =
             {
                 "闽地茶山多在海拔五六百米，雾大、日照短，叶厚耐泡。",
@@ -66,12 +78,20 @@ namespace ShanhaiBamin.EditorTools
                 "茶箱装船出海，下南洋多用锡罐，防潮也防串味。",
                 "官道上的免费茶亭，施茶的人家积德，也积人客。",
             };
+            string[] roadBodyEn =
+            {
+                "Fujian's tea hills sit at five or six hundred metres: heavy mist, short sun, " +
+                "thick leaves that last many infusions.",
+                "The tea house weighs what it buys; the price is set each season by twist, aroma and liquor colour.",
+                "Crated and shipped. For the South Seas the leaf went into tin, against damp and borrowed smells.",
+                "Free tea pavilions on the official road: the family that gave tea earned merit, and custom.",
+            };
 
             for (int i = 0; i < 4; i++)
             {
                 Build(museumRoot, $"TeaRoad_{i}", new Vector3(teaEast, PanelY, 28.6f + i * 3.1f),
                     Quaternion.LookRotation(new Vector3(1f, 0f, 0f), Vector3.up),
-                    Numeral(i + 1), roadTitle[i], roadBody[i]);
+                    Numeral(i + 1), roadTitle[i], roadTitleEn[i], roadBody[i], roadBodyEn[i]);
             }
 
             // 厝厅：宽 16（东墙内皮 x=7.85），深 12（z 47..59），四角切 2.6。
@@ -81,10 +101,18 @@ namespace ShanhaiBamin.EditorTools
             float houseEast = 8f - 0.15f - PanelT * 0.5f;
 
             string[] houseTitle = { "红 砖", "燕 尾 脊" };
+            string[] houseTitleEn = { "Red brick", "Swallowtail ridge" };
             string[] houseBody =
             {
                 "闽南红砖偏红带紫，砖缝用白灰勾，讲究的人家做“出砖入石”。",
                 "正脊两端起翘如燕尾，脊上多剪粘人物花鸟，越富的人家越热闹。",
+            };
+            string[] houseBodyEn =
+            {
+                "Minnan brick runs red towards purple, joints struck in white lime. " +
+                "Grander houses mix brick and stone in one wall.",
+                "Both ends of the main ridge lift and split like a swallow's tail, dressed with " +
+                "cut-and-paste figures and birds. The richer the house, the busier the ridge.",
             };
             float[] houseZ = { 50.55f, 55.45f };
 
@@ -92,7 +120,7 @@ namespace ShanhaiBamin.EditorTools
             {
                 Build(museumRoot, $"HouseCraft_{i}", new Vector3(houseEast, PanelY, houseZ[i]),
                     Quaternion.LookRotation(new Vector3(1f, 0f, 0f), Vector3.up),
-                    Numeral(i + 1), houseTitle[i], houseBody[i]);
+                    Numeral(i + 1), houseTitle[i], houseTitleEn[i], houseBody[i], houseBodyEn[i]);
             }
 
             // 厝厅北墙：封掉北门之后剩下 16 m 白墙，正对南门进来那条中轴，
@@ -186,7 +214,7 @@ namespace ShanhaiBamin.EditorTools
         }
 
         static void Build(Transform root, string name, Vector3 pos, Quaternion rot,
-            string index, string title, string body)
+            string index, string title, string titleEn, string body, string bodyEn)
         {
             var go = new GameObject(name);
             go.transform.SetParent(root, false);
@@ -231,7 +259,9 @@ namespace ShanhaiBamin.EditorTools
             hr.anchorMax = new Vector2(1f, 0.99f);
             hr.offsetMin = new Vector2(34f, 0f);
             hr.offsetMax = new Vector2(-30f, 0f);
-            head.text = title;
+            // 图版只有 0.92 m 宽，英文长标题（Swallowtail ridge）78 号要 0.66 m，
+            // 顶到板边，降到 62 号给它留出两端的呼吸。
+            LocalizedText.Attach(head, title, titleEn, 62, 1.0f, BothLayout.Stack, 0.62f, 2.0f);
 
             // 横线压在标题与正文之间（画布 0.92 × 1.01，anchor 0.815 ≈ y=0.32）
             Box("Rule", new Vector3(0f, 0.318f, -PanelT * 0.5f - 0.004f),
@@ -244,7 +274,9 @@ namespace ShanhaiBamin.EditorTools
             tr.anchorMax = new Vector2(1f, 0.79f);
             tr.offsetMin = new Vector2(34f, 0f);
             tr.offsetMax = new Vector2(-34f, -6f);
-            text.text = body;
+            // 图版正文只有两三行，双语叠起来也放得下，段落间空一行区分中文与英文。
+            // 英文字形比中文矮，行距要比中文更松（1.85 → 2.0），否则三行挤成一片灰。
+            LocalizedText.Attach(text, body, bodyEn, 42, 1.70f, BothLayout.Stack, 0.78f, 2.05f, true);
         }
 
         static void EnsureMaterials()

@@ -890,17 +890,31 @@ namespace ShanhaiBamin.EditorTools
             // 嵌进艉楼体积（艉楼占 z -0.65..-1.25，顶到 1.74 m），正文被船体挡死。
             // 最终位：挪到船轮廓以外（艉楼再往南 0.5 m）、1.8 m 视线高度，
             // 玩家在船台北侧站稳即平视，卡片浮在空中不与任何船体相交。
-            WireExhibit(root, info, 4.5f, 1.3f, -1.75f);
+            // 12/14 实机：船台西侧已经立了一块「肆 福船」说明牌，走近再弹一张
+            // 文字卡是同一段话读两遍，卡片还正好挡船头 —— 这台不要卡片了。
+            WireExhibit(root, info, 4.5f, 1.3f, -1.75f, withCard: false);
 
             // 12/13 深夜：船三米长、几乎顶满北段，观众绕着看得到"是条船"，
             // 读不到它凭什么能下南洋。船台西侧立一块说明牌，朝西门——进厅
             // 的人先读到牌，再抬头看船。第一版落在船头正前方 (27.05, 54.85)，
             // 一进门牌把船头挡了个正着，挪到门内北侧。
-            HallChapter.BuildStandingBoard(museumRoot, "Z4F", "肆", "福船", "明代形制 · 闽南沿海 · 1:2 复原",
-                "尖底、方头、水密隔舱。舱板一道一道隔开，破一舱进一舱的水，其余舱还是干的——" +
-                "这是它能从月港开到马六甲的本钱。船头朝海，摆的就是它要去的方向。",
-                "杉木船壳 · 桐油灰捻缝 · 十二道隔舱",
-                new Vector3(23.20f, 0f, 56.60f), 0f, new Vector3(-0.66f, 0f, -0.75f));
+            // 12/14：用户在编辑器里把这块牌挪到船台东北侧（原 23.20/56.60，
+            // 法线朝西南 -0.66/-0.75）；按他挪完的实测值折算，底座抬了 38 cm，
+            // 立牌不合悬空，y 归 0 落地。
+            HallChapter.BuildStandingBoard(museumRoot, "Z4F", new HallChapter.BoardCopy
+            {
+                numeral = "肆", numeralEn = "IV",
+                title = "福船", titleEn = "Fujian Sea-going Junk",
+                subtitle = "明代形制 · 闽南沿海 · 1:2 复原",
+                subtitleEn = "Ming form · Minnan coast · 1:2 model",
+                lead = "尖底、方头、水密隔舱。舱板一道一道隔开，破一舱进一舱的水，其余舱还是干的——" +
+                       "这是它能从月港开到马六甲的本钱。船头朝海，摆的就是它要去的方向。",
+                leadEn = "A sharp bottom, a square bow, watertight bulkheads. Each hold sealed off from " +
+                         "the next: one floods, the rest stay dry — that is what carried it from Yuegang " +
+                         "to Malacca. Bow to the sea, the direction it was built to take.",
+                inventory = "杉木船壳 · 桐油灰捻缝 · 十二道隔舱",
+                inventoryEn = "Fir hull · Tung-oil caulking · Twelve bulkheads",
+            }, new Vector3(27.25f, 0f, 56.66f), 0f, new Vector3(-0.04f, 0f, -1f));
         }
 
         /// <summary>17 抄网：近岸捞鱼虾的手网，圆口网兜，柄长一丈。</summary>

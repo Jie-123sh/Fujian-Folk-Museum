@@ -15,7 +15,16 @@ MonoBehaviour:
   displayName: "\u64C2\u8336\u94B5"
   period: "\u6E05\u672B"
   region: "\u95FD\u897F\u5BA2\u5BB6"
-  description: "\u8336\u53F6\u3001\u82B1\u751F\u3001\u829D\u9EBB\u540C\u64C2\u6210\u7CCA\uFF0C\u51B2\u5F00\u6C34\u5373\u662F\u5F85\u5BA2\u7B2C\u4E00\u7897\u3002\u8FDB\u95E8\u5148\u4E0A\u64C2\u8336\uFF0C\u518D\u8C08\u4E8B\u3002"
+  description: "\u5185\u58C1\u523B\u7740\u653E\u5C04\u7EB9\u3002\u8336\u53F6\u3001\u82B1\u751F\u3001\u829D\u9EBB\u548C\u8584\u8377\u653E\u8FDB\u53BB\uFF0C\u7528\u6CB9\u8336\u6728\u64C2\u68CD\u6CBF\u58C1\u65CB\u78E8\u6210\u7CCA\uFF0C\u51B2\u6EDA\u6C34\u5C31\u662F\u4E00\u94B5\u5F85\u5BA2\u8336\u3002\u8FDB\u95E8\u5148\u4E0A\u64C2\u8336\uFF0C\u518D\u8C08\u4E8B\u3002"
   material: "\u9676\u94B5\xB7\u786C\u6728\u64C2\u68CD"
   craft: "\u624B\u5DE5\u62C9\u576F\uFF0C\u5185\u58C1\u523B\u653E\u5C04\u7EB9"
   isReplica: 0
+  displayNameEn: Lei cha mortar
+  periodEn: Late Qing
+  regionEn: Hakka, West Fujian
+  descriptionEn: Its inner wall is cut with radiating grooves. Tea, peanuts, sesame
+    and mint are ground against it with an oil-tea wood pestle until they form a
+    paste; boiling water turns that into the first bowl a guest is offered. Lei cha
+    comes before business.
+  materialEn: Pottery bowl, hardwood pestle
+  craftEn: Thrown by hand, radiating grooves cut inside

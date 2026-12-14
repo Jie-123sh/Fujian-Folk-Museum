@@ -15,8 +15,16 @@ MonoBehaviour:
   displayName: "\u71D5\u5C3E\u810A\u6784\u4EF6"
   period: "\u6E05\u4EE3"
   region: "\u95FD\u5357"
-  description: "\u5C4B\u810A\u4E24\u7AEF\u4E0A\u7FD8\u5206\u53C9\uFF0C\u50CF\u71D5\u5B50\u5C3E\uFF1B\u810A\u8D8A\u9AD8\uFF0C\u8BF4\u660E\u8FD9\u5BB6\u4EBA\u51FA\u7684\u4E3E\u4EBA\u8D8A\u591A\u3002"
+  description: "\u6B63\u810A\u4E24\u7AEF\u7FD8\u8D77\u5206\u53C9\uFF0C\u50CF\u526A\u5F00\u7684\u71D5\u5C3E\u3002\u6309\u8001\u89C4\u77E9\uFF0C\u4E3E\u4EBA\u4EE5\u4E0A\u7684\u5B98\u5B85\u624D\u51C6\u7528\uFF1B\u6CC9\u5DDE\u6C11\u5C45\u4E0D\u7BA1\u8FD9\u4E00\u5957\uFF0C\u5BB6\u5BB6\u90FD\u8D77\uFF0C\u810A\u7FD8\u5F97\u8D8A\u9AD8\uFF0C\u95E8\u7B2C\u8D8A\u663E\u3002"
   material: "\u7EA2\u7816\xB7\u677F\u74E6\xB7\u526A\u74F7"
-  craft: "\u5DE5\u5B57\u810A\u4E09\u5C42\u53E0\u780C\uFF0C\u675F\u8170\u8D34\u526A\u74F7\u96D5\uFF0C\u5C3E\u7AEF\u8D77\u7FD8\u7EA6
-    80\xB0 \u540E\u5206\u53C9\u6210\u71D5\u5C3E"
+  craft: "\u5DE5\u5B57\u810A\u4E09\u5C42\u53E0\u780C\uFF0C\u675F\u8170\u8D34\u526A\u74F7\u96D5\uFF0C\u5C3E\u7AEF\u4E0A\u7FD8"
   isReplica: 0
+  displayNameEn: Swallowtail ridge
+  periodEn: Qing
+  regionEn: Minnan
+  descriptionEn: The main ridge lifts at both ends and splits, like a swallow's tail.
+    Custom reserved it for the houses of men who had passed the provincial examination;
+    Quanzhou ignored the rule and put one on every house, the higher the lift the
+    louder the claim.
+  materialEn: Red brick, flat tile, cut porcelain
+  craftEn: Three ridge courses, cut-porcelain inlay at the waist, tips lifted

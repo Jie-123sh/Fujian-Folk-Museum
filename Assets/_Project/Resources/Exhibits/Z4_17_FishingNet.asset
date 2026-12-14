@@ -15,7 +15,14 @@ MonoBehaviour:
   displayName: "\u624B\u6284\u7F51"
   period: "\u6C11\u56FD"
   region: "\u95FD\u5357\u6CBF\u6D77"
-  description: "\u5706\u53E3\u7F51\u515C\u914D\u957F\u67C4\uFF0C\u7AD9\u5CB8\u8FB9\u4E00\u635E\u4E00\u63D0\u3002\u7F51\u773C\u5927\u5C0F\u6309\u9C7C\u79CD\u6362\uFF0C\u592A\u5C0F\u8FDE\u9C7C\u82D7\u4E00\u8D77\u515C\u4E0A\u6765\u3002"
+  description: "\u5706\u53E3\u94A2\u5708\u7EF7\u4E00\u5F20\u7F51\uFF0C\u914D\u957F\u6749\u6728\u67C4\uFF0C\u7AD9\u5CB8\u8FB9\u4E00\u635E\u4E00\u63D0\u3002\u7F51\u773C\u6309\u9C7C\u79CD\u6362\u2014\u2014\u592A\u5C0F\uFF0C\u8FDE\u9C7C\u82D7\u4E00\u8D77\u515C\u4E0A\u6765\u3002"
   material: "\u9EBB\u7EBF\xB7\u6749\u6728\u67C4"
   craft: "\u624B\u5DE5\u6253\u7ED3\uFF0C\u94A2\u5708\u7EF7\u53E3\uFF0C\u515C\u5E95\u6536\u6210\u4E00\u64AE"
   isReplica: 0
+  displayNameEn: Hand scoop net
+  periodEn: Republic
+  regionEn: Minnan coast
+  descriptionEn: 'A hoop of iron, a net, a long fir handle: stand on the shore, dip,
+    lift. Mesh is changed with the catch; too fine and the fry come up with it.'
+  materialEn: Hemp twine, fir handle
+  craftEn: Knotted by hand, iron hoop, gathered base

@@ -29,6 +29,6 @@ Material:
     - _Glossiness: 0.05
     - _Metallic: 0
     m_Colors:
-    - _Color: {r: 0.9372549, g: 0.9098039, b: 0.84705883, a: 1}
+    - _Color: {r: 0.9843137, g: 0.95686275, b: 0.8862745, a: 1}
     - _HighlightColor: {r: 1, g: 0.85, b: 0.5, a: 1}
   m_BuildTextureStacks: []
