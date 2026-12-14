@@ -5,6 +5,179 @@
 
 ---
 
+## 2026-12-15（提交前）　交付目录重整 + 24 GB 截帧序列清理
+
+`05_Final_Project` 原来 30 GB，其中 24.4 GB 是录制留下的 PNG 帧序列（三版共约 2.5 万张、
+1920×1080 每帧约 1 MB）。三版 mp4 都已验收，帧只是编码中间件，已全部删除：清理后整个
+`05_Final_Project` 为 5.1 GB。逐段帧数（= 时长凭据）记在 `_logs/2026-12-15/frame_manifest.txt`，
+提交包里对应的是 `03_Submission/05_视频/分段清单.md`。
+
+删除前先确认过：`Builds/` 已在 `.gitignore` 里、`git ls-files Builds` 为 0 条，删帧不影响仓库。
+
+### 交付目录从 6 个散目录合并成 7 个编号目录
+
+原来 `build/` `deck/` `package/` `to_submit/` `screenshots/` `video*/` 各存一份，其中
+`to_submit/` 里的 Report.pdf、RunInstructions.pdf 与 `build/` 下的逐字节相同（md5 核对过），
+`build/山海八闽民俗馆_演示`（7 页）也已被 11 页新版取代。现在按用途编号：
+
+```
+03_Submission/
+├─ 01_报告/ 02_运行说明/ 03_演示材料/ 04_构建/
+├─ 05_视频/{双语字幕_bilingual, 全英文_english, 无字幕_nosub}
+├─ 06_截图/（100 张，按厅分 8 组）
+├─ 07_源码/
+└─ _旧版本（可删）/（重复的 PDF 与 7 页旧 deck，未删，待确认）
+```
+
+`tools/film_encode.sh` 的默认输出随之改到 `05_视频/双语字幕_bilingual`，`--src en|none`
+直接映射到对应目录；工程根目录 27 个散落 `.log` 收进 `_logs/2026-12-15/`。
+
+---
+
+## 2026-12-15（凌晨 2 点）　三版片子：双语字幕 / 全英文 / 无字幕
+
+交付要三份：带中英双语字幕的一份、**连场内文字也全英文**的一份、以及纯画面不带字幕的一份。
+三份来自同一份 exe，靠两条启动参数切换：
+
+```
+Museum.exe -autofilm:<段名> -lang:en -sub:bi     # 双语字幕（视频里的文字随 -lang 走）
+Museum.exe -autofilm:<段名> -lang:en -sub:en     # 全英文
+Museum.exe -autofilm:<段名> -lang:en -sub:none   # 无字幕（连字幕层都不建）
+```
+
+帧目录由 `-out:<tag>` 分开（`film/` / `film_en/` / `film_none/`），
+`tools/film_encode.sh --src en --out video_en` 各出一套，互不覆盖。
+
+| 目录（提交包整理后的路径） | 字幕 | 场内文字 | 时长 |
+|---|---|---|---|
+| `03_Submission/05_视频/双语字幕_bilingual` | 中英双语 | 中文（旧版） | 4:57 |
+| `03_Submission/05_视频/全英文_english` | 英文 | 英文 | 4:57 |
+| `03_Submission/05_视频/无字幕_nosub` | 无 | 英文 | 4:43 |
+
+### 场内文字为什么原来切不到英文
+
+`LanguageDirector` 与 `LocalizedLabel` 这套双语壳早就有了，但只覆盖墙上那些牌（馆名匾、
+章节牌、导览图、语言牌）。**演示片里出现最多的两类字根本没接进去**：
+
+1. **展台铭牌**：`PlateLabel` 写死了 `info.displayName` 与 `info.BuildShortLine()`。
+   英文名其实一直在 `InspectableInfo` 里（`displayNameEn / periodEn / regionEn`），
+   只是铭牌没去读。改成按 `TitleFor(mode)` / `ShortLineFor(mode)` 取，并订阅 `LanguageDirector.Changed`；
+   英文行字号按 0.9 收，否则同字号顶出 0.38 m 的牌边。
+2. **文创店的店招、柜签、五块价签**：`ShopBuilder.MakeSign` 直接往 `Text` 里塞中文。
+   加了带英文的重载，英文挂 `LocalizedLabel`。
+
+### 踩到的坑：双语壳挂错物体，白改一场
+
+`LocalizedLabel` 带 `[RequireComponent(typeof(Text))]`。第一版把它加到**画布**上，
+Unity 顺手在画布上建了个空 `Text`，组件去改那个空 Text，屏幕上真正显示字的 `Label`
+一个字都没变——录出来店招还是「山海文创」。改挂到 `Label` 自己身上才对。
+
+### 结算台、手机、交互提示
+
+- `CheckoutCounter`：「篮子 3 件 · 合计 ¥398 / 结账 ¥398」按语言态出
+  「Basket: 3 · total ¥398 / Paid ¥398」，清单里用商品英文名。
+- `PhonePanel`：标题「我的收藏」、空态提示、页脚按 P 收起，英文态各有一条。
+- `GazeInteractable` 加 `promptEn`，五处构建点（铭牌、出馆、灯光、结账、绞盘）补英文；
+  `GazePromptController` 优先取英文，没写就退回中文，不出半句英文。
+- `ShopItem` 加 `displayNameEn`；`ShopBuilder` 五件商品各配英文名。
+
+### 故意保留中文的三处
+
+- **侨批信的正文**（「母亲大人膝下：」「附银四元，祈查收。」）——展品本体的字，
+  真博物馆也不会把一封信翻成英文贴在信纸上；
+- **印章上的壹贰叁肆**——纹样的一部分，不是标签；
+- **门厅语言牌**（「中 文 CHINESE / 双 语 BOTH」）——它本来就是三种语言态的入口。
+
+`Assets/Editor/TextAudit.cs`（菜单「Shanhai Bamin/工具/英文态中文残留盘点」）跑一遍，
+英文态下剩余的 82 处中文全部落在上面三类里，没有漏网的展签或面板。
+
+---
+
+## 2026-12-15（凌晨）　VR 实况演示片：八段分镜录制，总片 4:57
+
+交付要求是「3–5 分钟的完整演示视频，覆盖全部功能」。做法不是开着 OBS 在机器上跑一遍，
+而是把分镜写成脚本、由 `DemoFilm` 在引擎内逐帧出图（`-autofilm:<段名>`），
+再用 `tools/film_encode.sh` 合成 mp4。理由写在 `DemoFilm` 的类注释里：
+抓 D3D 窗口容易得到黑屏，实时抓也不受控——机器卡一下，视频里那段就成了加速播放，
+「水位退尽要 3 秒」这种节奏根本保证不了。
+
+产物在 `05_Final_Project/03_Submission/video/`：八段 mp4 + `ShanhaiBamin_walkthrough_full.mp4`
+（1920×1080 / 30 fps / h264 / **无音轨**，合计 4 分 57 秒）。
+
+| 段 | 内容 | 时长 |
+|---|---|---|
+| 01_entrance | 馆名匾、导览图与展点卡、语言三态、俯视地图、手机 | 46.7 s |
+| 02_mountain | 土楼、检视客家蓝衫、擂茶钵 | 43.2 s |
+| 03_tea | 走廊挂画、茶厅顶光、摇焙茶、检视建盏 | 38.9 s |
+| 04_court | 天井、燕尾脊、红砖 | 32.9 s |
+| 05_sea | 福船、妈祖、转手轮改水位 | 45.2 s |
+| 06_finale | 回顾墙、结束语 | 18.9 s |
+| 07_shop | 挑三件、篮子计数、结算 | 31.5 s |
+| 08_closing | 门斗传送、灯光总开关、日夜、手机收藏 | 39.5 s |
+
+录完第一轮才发现的问题，比片子本身更值得记：
+
+### 篮子件数与合计一直是 0
+
+演示走的是 `ShopItem.PlaceInBasket`——它只把物体挪到篮子里、把 `Collected` 置 true，
+**并不往 `items` 里加**；而 `ScanNow` 又会跳过已 `Collected` 的件。于是商品看着在篮子里，
+面板写着「篮子 0 件 · 合计 ¥0」，结算按下去是空的。
+
+真正的收取路径是 `ShoppingBasket.Collect`（登记清单 + 排格子 + 广播 `Changed`）。
+加了 `CollectForDemo(item)` 走同一条路，不另写一份——否则演示出来的件数与玩家真放进去时不一致，
+这个演示就白演了。
+
+### 检视时大件贴在脸上
+
+检视的观察距离原来是给手里小件调的 0.35 m，蓝衫、燕尾脊这类大件直接把整个画面糊住。
+`Inspectable.SetInspectView(distance, height)` 改成按器物尺寸逐个设定（0.45–1.15 m），
+分镜里三处检视分别用 0.95 / 0.45 / 1.15。
+
+### 柜签和店招悬在半空
+
+文创店的「文创 · 可拿起放入篮子」原挂在 (35.3, 1.72)，离货架面板 0.75 m，
+2.4×0.34 m 的板站在架前正好横在视线上，把五件商品全挡在后面。店招同样飘在厅心。
+两块都贴回货架本体：柜签 (36.02, 1.84) 收到 1.9×0.22，店招落到檐口上沿 2.24。
+
+### 演示手柄像贴在地上的黑块，射线指哪都不断
+
+手柄实体整体缩到 0.7；射线原来在抬手时朝前打一条固定 2.2 m 的线，看着是一根斜着甩出去的光棍。
+改成每帧从眼睛正前方射线检测，指到器物就停在器物上（起点前移 0.25 m，
+否则射线从玩家 `CharacterController` 内部起射，拿不到命中点）。
+
+### 手机收藏在收尾段是空的，且 VR 里翻不动页
+
+三个问题叠在一起：
+
+1. `Favorites` 是静态类，分段录制一段一个进程，前面点过的收藏带不过来 →
+   收尾段用 `SeedFavorites(...)` 补上片子里真看过的那五件；
+2. 场景里躺着两套 rig（桌面 `PlayerPreview` 与头显 XR Origin），各挂一份手机，
+   `FindObjectOfType(..., true)` 可能先拿到未激活那套——它 `Awake` 从没跑过，界面没建出来，
+   一 `Toggle` 就 NRE。新增 `DemoFilm.FindActive<T>()` 只认激活层级，`PhonePanel.Toggle` 另加兜底；
+3. 翻页原先只有滚轮和鼠标点击两条路，头显里两样都没有。新增 `PhonePanel.Step(±1)` 与左右方向键。
+
+### 分镜抛异常会静默录到天荒地老
+
+`PhonePanel.Toggle` 那次 NRE 之后，08 段一口气录了 12000 多帧（6 分多钟）废片才被人发现——
+协程里抛异常是静默中断，外层 `Run` 等不到 `scriptDone`，就一直录。
+
+录制器加两道闸：分镜包一层 try（异常当场打出来并收尾）、单段 4 分钟上限。
+这一轮之后，坏掉的分镜只会浪费一段，不会拖垮整批。
+
+### 合成脚本把 mp4 写错了目录
+
+`film_encode.sh` 里 `OUT=${ROOT}/../03_Submission/video` 少了一级，八段写进
+`02_Workspace/03_Submission/`，总片那步直接读不到文件。改成 `../../`；
+另外 ffmpeg 是原生 Windows 程序，喂 `/f/...` 这种 MSYS 路径会被当成 `C:/f/...`，
+清单里的绝对路径统一用 `cygpath -m` 转成 `F:/...`。
+
+### 时长压回 5 分钟以内
+
+第一版总片 5:06，超了「3–5 分钟」上限 6 秒。收尾段从 48.2 s 收到 39.5 s
+（走路 5.6→4.4 s、各段停留各减 0.2–0.6 s，内容不减），总片 4:57。
+
+---
+
 ## 2026-12-15（凌晨）　走廊 8 幅画芯换成生成式纸本画
 
 走廊两壁的八幅挂展一直是 `ArtPlate.shader` 按 `_Pattern` 现场算的：门神是圆脸加两条横杠，

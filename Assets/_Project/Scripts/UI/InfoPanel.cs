@@ -273,6 +273,26 @@ namespace ShanhaiBamin.UI
             return canvas.transform.position;
         }
 
+        /// <summary>
+        /// 卡片总闸。录演示片时关掉，正常游玩必须是 true。
+        ///
+        /// 为什么录制要关：卡片是按距离补偿缩放的（见 Update 里的 dist / refDistance），
+        /// 站多远看到的大小都差不多，所以它必然占掉大半个画面，
+        /// 把正在演示的那件器物挡在后面。片子里的信息由字幕承担，不需要卡片再讲一遍。
+        ///
+        /// 功能本身还是要演一次：DemoFilm 在门厅那一段临时放闸，让观众看见"走近就弹"。
+        /// </summary>
+        public static bool Suppressed { get; set; }
+
+        /// <summary>立刻收起场上所有卡片。开闸前先收一遍，避免旧卡留在画面上。</summary>
+        public static void HideAll()
+        {
+            foreach (var p in FindObjectsOfType<InfoPanel>(true))
+            {
+                p.Hide();
+            }
+        }
+
         public void Show(string title, string body)
         {
             Show(title, body, null);
@@ -284,6 +304,11 @@ namespace ShanhaiBamin.UI
         /// </summary>
         public void Show(string title, string body, string subtitle)
         {
+            if (Suppressed)
+            {
+                return;
+            }
+
             CurrentKey = title;
             SetContent(title, body, subtitle);
             targetAlpha = 1f;

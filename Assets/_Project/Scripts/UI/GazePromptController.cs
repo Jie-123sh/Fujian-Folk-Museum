@@ -466,7 +466,11 @@ namespace ShanhaiBamin.UI
             }
 
             promptGroup.alpha = promptAlpha;
-            promptText.text = AdaptPrompt(target.prompt);
+            // 英文态优先取英文提示；没写英文就退回中文（宁可读到中文，也不要空提示）
+            var raw = ShanhaiBamin.UI.LanguageDirector.NeedsEnglish && !string.IsNullOrEmpty(target.promptEn)
+                ? target.promptEn
+                : target.prompt;
+            promptText.text = AdaptPrompt(raw);
             FitPromptWidth();
 
             // 提示条浮在物件上方，朝相机。

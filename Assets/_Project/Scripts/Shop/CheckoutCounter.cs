@@ -59,16 +59,18 @@ namespace ShanhaiBamin.Shop
                 return;
             }
 
+            bool en = ShanhaiBamin.UI.LanguageDirector.NeedsEnglish;
+
             int count = basket.Count;
             if (count == 0)
             {
                 if (line != null)
                 {
-                    line.text = "篮子还是空的";
+                    line.text = en ? "Basket is empty" : "篮子还是空的";
                 }
                 if (detail != null)
                 {
-                    detail.text = "从货架上拿一件放进来";
+                    detail.text = en ? "Take a piece from the shelf first" : "从货架上拿一件放进来";
                 }
                 resultUntil = Time.time + 2.5f;
                 return;
@@ -77,11 +79,13 @@ namespace ShanhaiBamin.Shop
             float total = basket.Checkout();
             if (line != null)
             {
-                line.text = $"结账 ¥{total:0}";
+                line.text = en ? $"Paid ¥{total:0}" : $"结账 ¥{total:0}";
             }
             if (detail != null)
             {
-                detail.text = $"{count} 件 · 谢谢惠顾 · 商品已归架";
+                detail.text = en
+                    ? $"{count} item(s) · thank you · back on the shelf"
+                    : $"{count} 件 · 谢谢惠顾 · 商品已归架";
             }
             resultUntil = Time.time + resultHoldSeconds;
         }
@@ -102,9 +106,12 @@ namespace ShanhaiBamin.Shop
                 return;
             }
 
+            bool en = ShanhaiBamin.UI.LanguageDirector.NeedsEnglish;
             if (line != null)
             {
-                line.text = $"篮子 {basket.Count} 件 · 合计 ¥{basket.Total:0}";
+                line.text = en
+                    ? $"Basket: {basket.Count} · total ¥{basket.Total:0}"
+                    : $"篮子 {basket.Count} 件 · 合计 ¥{basket.Total:0}";
             }
 
             if (detail == null)
@@ -114,7 +121,9 @@ namespace ShanhaiBamin.Shop
 
             if (basket.Count == 0)
             {
-                detail.text = "拿起的商品放进篮子，然后按下结账";
+                detail.text = en
+                    ? "Drop your picks into the basket, then press to check out"
+                    : "拿起的商品放进篮子，然后按下结账";
                 return;
             }
 
@@ -126,7 +135,11 @@ namespace ShanhaiBamin.Shop
                 {
                     sb.Append("　·　");
                 }
-                sb.Append($"{items[i].displayName} ¥{items[i].price:0}");
+                // 英文态用商品英文名；没写英文就退回中文，不出半句英文
+                string n = en && !string.IsNullOrEmpty(items[i].displayNameEn)
+                    ? items[i].displayNameEn
+                    : items[i].displayName;
+                sb.Append($"{n} ¥{items[i].price:0}");
             }
             detail.text = sb.ToString();
         }

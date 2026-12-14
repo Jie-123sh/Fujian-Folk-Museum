@@ -54,6 +54,8 @@ namespace ShanhaiBamin.Interaction
         Transform anchor;
         bool inspecting;
         bool returning;
+        bool scriptDriven;
+        bool flying;
 
         Transform originalParent;
         Vector3 originalPosition;
@@ -133,12 +135,34 @@ namespace ShanhaiBamin.Interaction
 
         void OnGrabbed(SelectEnterEventArgs args)
         {
+            EnterInspect(false);
+        }
+
+        void OnReleased(SelectExitEventArgs args)
+        {
+            // 脚本驱动的检视没有真的手柄抓着，XRI 不会发 select 事件；
+            // 万一两个入口同时生效，以脚本那一路的收尾为准，别重复触发归位。
+            if (scriptDriven)
+            {
+                return;
+            }
+            ExitInspect();
+        }
+
+        void EnterInspect(bool byScript)
+        {
+            if (inspecting)
+            {
+                return;
+            }
+
             EnsureAnchorOnCamera();
 
             if (returning)
             {
                 StopAllCoroutines();
                 returning = false;
+                grab.enabled = true;
             }
 
             inspecting = true;
@@ -151,7 +175,6 @@ namespace ShanhaiBamin.Interaction
 
             anchor.gameObject.SetActive(true);
             anchor.localRotation = Quaternion.identity;
-            grab.attachTransform = anchor;
 
             if (body != null)
             {
@@ -160,11 +183,26 @@ namespace ShanhaiBamin.Interaction
             }
 
             LabelRequested?.Invoke(info);
+
+            if (byScript)
+            {
+                // 手柄之路靠 XRI 每帧把物体插值到 attachTransform，没有 interactor 就不动。
+                // 所以脚本模式不设 attachTransform，自己飞过去、自己对位。
+                scriptDriven = true;
+                flying = true;
+                StartCoroutine(FlyToAnchor());
+            }
+            else
+            {
+                grab.attachTransform = anchor;
+            }
         }
 
-        void OnReleased(SelectExitEventArgs args)
+        void ExitInspect()
         {
             inspecting = false;
+            scriptDriven = false;
+            flying = false;
             grab.attachTransform = null;
             LabelHidden?.Invoke();
 
@@ -172,6 +210,121 @@ namespace ShanhaiBamin.Interaction
             {
                 StartCoroutine(ReturnHome());
             }
+        }
+
+        // ---------- 演示驱动入口 ----------
+        //
+        // 录演示片时没有手柄：桌面 rig 里没有 XR 控制器，XRGrabInteractable 收不到
+        // select 事件，检视逻辑一行都不会跑，片子就只剩第一人称漫游。
+        // 所以给一套直接调用，走的是同一条状态机，不是另写一份效果。
+
+        /// <summary>当前是否处于检视状态。</summary>
+        public bool IsInspecting => inspecting;
+
+        /// <summary>不经过手柄直接进入检视。铭牌照常浮出，归位照常。</summary>
+        public void BeginInspect()
+        {
+            EnterInspect(true);
+        }
+
+        /// <summary>结束检视并归位。</summary>
+        public void EndInspect()
+        {
+            if (inspecting)
+            {
+                ExitInspect();
+            }
+        }
+
+        /// <summary>
+        /// 演示用：把观察位摆到指定距离与高度。
+        ///
+        /// 默认 0.35 m 是按"手里托着一件小东西"调的，建盏那种口径 17 cm 的碗正好。
+        /// 但蓝衫接近 1 m 高、燕尾脊 1.3 m 宽，摆在 0.35 m 处会把整个视野糊住，
+        /// 连铭牌都压没了。录片子时按件调距离，正常游玩不动这个值。
+        /// </summary>
+        public void SetInspectView(float distance, float height = -0.04f)
+        {
+            anchorLocalPosition = new Vector3(0f, height, Mathf.Max(0.2f, distance));
+            if (anchor != null)
+            {
+                anchor.localPosition = anchorLocalPosition;
+            }
+        }
+
+        /// <summary>这件展品在世界里的最大边长，分镜据此决定观察距离。</summary>
+        public float MaxDimension()
+        {
+            var rs = GetComponentsInChildren<Renderer>(true);
+            if (rs.Length == 0)
+            {
+                return 1f;
+            }
+            var b = rs[0].bounds;
+            for (int i = 1; i < rs.Length; i++)
+            {
+                b.Encapsulate(rs[i].bounds);
+            }
+            return Mathf.Max(b.size.x, Mathf.Max(b.size.y, b.size.z));
+        }
+
+        /// <summary>在手里转一下，参数是角度（不是速度）。左右绕世界 Y，上下绕相机右向。</summary>
+        public void RotateInspect(float yawDegrees, float pitchDegrees)
+        {
+            if (anchor == null)
+            {
+                return;
+            }
+            anchor.Rotate(viewCamera != null ? viewCamera.transform.up : Vector3.up, yawDegrees, Space.World);
+            anchor.Rotate(viewCamera != null ? viewCamera.transform.right : Vector3.right, pitchDegrees, Space.World);
+            SyncToAnchor();
+        }
+
+        /// <summary>设定缩放倍率，范围与手柄一致（0.6 ~ 1.8）。</summary>
+        public void SetInspectScale(float factor)
+        {
+            currentScaleFactor = Mathf.Clamp(factor, minScaleFactor, maxScaleFactor);
+            if (scriptDriven)
+            {
+                transform.localScale = originalScale * currentScaleFactor;
+            }
+        }
+
+        /// <summary>飞向胸前的过渡。让录出来的片子是"拿起来"而不是"瞬移"。</summary>
+        IEnumerator FlyToAnchor()
+        {
+            Vector3 fromPos = transform.position;
+            Quaternion fromRot = transform.rotation;
+            Vector3 fromScale = transform.localScale;
+            const float dur = 0.32f;
+            float t = 0f;
+
+            while (t < 1f && flying)
+            {
+                t += Time.deltaTime / dur;
+                float eased = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t));
+                transform.SetPositionAndRotation(
+                    Vector3.Lerp(fromPos, anchor.position, eased),
+                    Quaternion.Slerp(fromRot, anchor.rotation, eased));
+                transform.localScale = Vector3.Lerp(fromScale, originalScale, eased);
+                yield return null;
+            }
+
+            flying = false;
+            if (inspecting)
+            {
+                SyncToAnchor();
+            }
+        }
+
+        void SyncToAnchor()
+        {
+            if (!scriptDriven || flying || anchor == null)
+            {
+                return;
+            }
+            transform.SetPositionAndRotation(anchor.position, anchor.rotation);
+            transform.localScale = originalScale * currentScaleFactor;
         }
 
         void Update()
@@ -183,6 +336,7 @@ namespace ShanhaiBamin.Interaction
 
             HandleRotation();
             HandleScale();
+            SyncToAnchor();
         }
 
         void HandleRotation()

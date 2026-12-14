@@ -1736,6 +1736,7 @@ namespace ShanhaiBamin.EditorTools
 
             var soGaze = new SerializedObject(gaze);
             soGaze.FindProperty("prompt").stringValue = gaze.prompt;
+            gaze.promptEn = "Press [F] — hall lights on / off";
             soGaze.FindProperty("promptHeight").floatValue = gaze.promptHeight;
             soGaze.ApplyModifiedPropertiesWithoutUndo();
 

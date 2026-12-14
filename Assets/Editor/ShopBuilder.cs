@@ -75,37 +75,45 @@ namespace ShanhaiBamin.EditorTools
                 new Vector3(width + 0.12f, 0.08f, length + 0.12f), wood);
 
             // 五件商品，分三层摆：大件在下、小件在上，视线扫过去不会互相遮
-            MakeItem(shelf, new Vector3(-0.06f, 0.40f, -1.05f), "土楼木雕", 68f, wood, brass,
+            MakeItem(shelf, new Vector3(-0.06f, 0.40f, -1.05f), "土楼木雕", "Tulou carving", 68f, wood, brass,
                 BuildTulou);
-            MakeItem(shelf, new Vector3(-0.06f, 0.40f, -0.30f), "漆线雕小盘", 120f, dark, brass,
+            MakeItem(shelf, new Vector3(-0.06f, 0.40f, -0.30f), "漆线雕小盘", "Lacquerware plate", 120f, dark, brass,
                 BuildLacquerPlate);
-            MakeItem(shelf, new Vector3(-0.06f, 0.86f, 0.55f), "福船模型", 260f, wood, brass,
+            MakeItem(shelf, new Vector3(-0.06f, 0.86f, 0.55f), "福船模型", "Fuchuan ship model", 260f, wood, brass,
                 BuildBoat);
-            MakeItem(shelf, new Vector3(-0.06f, 0.86f, 1.15f), "武夷岩茶", 45f, dark, brass,
+            MakeItem(shelf, new Vector3(-0.06f, 0.86f, 1.15f), "武夷岩茶", "Wuyi rock tea", 45f, dark, brass,
                 BuildTeaTin);
-            MakeItem(shelf, new Vector3(-0.06f, 1.32f, -0.55f), "蓝衫书签", 18f, cloth, brass,
+            MakeItem(shelf, new Vector3(-0.06f, 1.32f, -0.55f), "蓝衫书签", "Indigo shirt bookmark", 18f, cloth, brass,
                 BuildBookmark);
 
-            // 柜签：告诉观众这里能拿
-            var sign = MakeSign(root, new Vector3(35.3f, 1.72f, 35.2f),
-                "文创 · 可拿起放入篮子", 54, new Color(0.99f, 0.90f, 0.70f), 2.4f, 0.34f);
+            // 柜签：告诉观众这里能拿。
+            // 12/14 夜间改位置：原来挂在 (35.3, 1.72)，离货架面板 0.75 m，
+            // 像一块悬在半空的板——站在货架前它正好横在视线上，把商品全挡住。
+            // 现在贴到货架前沿 (36.02)、抬到最上层隔板之上，缩到 1.9×0.22：
+            // 2.4×0.34 的板在 1.6 m 外要占掉四成画面高度，一样是挡。
+            var sign = MakeSign(root, new Vector3(36.02f, 1.84f, 35.2f),
+                "文创 · 可拿起放入篮子", "Pick up · drop into the basket", 44, 38,
+                new Color(0.99f, 0.90f, 0.70f), 1.9f, 0.22f);
             sign.rotation = Quaternion.LookRotation(Vector3.right); // 面向厅内（西侧）：可读面在 -Z，forward 必须指 +X
 
             // 店招：挂在货架顶部，进门第一眼看到的是店名而不是一排空架子
-            var masthead = MakeSign(root, new Vector3(35.32f, 2.10f, 35.2f),
-                "山海文创", 96, new Color(0.96f, 0.86f, 0.62f), 2.9f, 0.56f);
+            // 同一批改：原在 (35.32, 2.10)，改到檐口上沿，成为真正的架顶店招。
+            var masthead = MakeSign(root, new Vector3(36.02f, 2.24f, 35.2f),
+                "山海文创", "MUSEUM SHOP", 96, 84, new Color(0.96f, 0.86f, 0.62f), 2.9f, 0.56f);
             masthead.rotation = Quaternion.LookRotation(Vector3.right);
 
             // 价格牌：五件商品原来只有柜签，看不出卖多少钱。
             // 挂在各自隔板前沿，跟商品同一列，抬头就能对上。
             string[] tagName = { "土楼木雕", "漆线雕小盘", "福船模型", "武夷岩茶", "蓝衫书签" };
+            string[] tagNameEn = { "Tulou carving", "Lacquerware plate", "Fuchuan ship", "Wuyi rock tea", "Indigo bookmark" };
             float[] tagPrice = { 68f, 120f, 260f, 45f, 18f };
             float[] tagBoardY = { 0.40f, 0.40f, 0.86f, 0.86f, 1.32f };
             float[] tagZ = { -1.05f, -0.30f, 0.55f, 1.15f, -0.55f };
             for (int i = 0; i < tagName.Length; i++)
             {
                 var tag = MakeSign(root, new Vector3(36.03f, tagBoardY[i] - 0.075f, ShelfPos.z + tagZ[i]),
-                    $"{tagName[i]}　¥{tagPrice[i]:0}", 34, new Color(0.94f, 0.90f, 0.80f), 0.46f, 0.11f);
+                    $"{tagName[i]}　¥{tagPrice[i]:0}", $"{tagNameEn[i]}　¥{tagPrice[i]:0}", 34, 30,
+                    new Color(0.94f, 0.90f, 0.80f), 0.46f, 0.11f);
                 tag.rotation = Quaternion.LookRotation(Vector3.right);
             }
         }
@@ -143,7 +151,7 @@ namespace ShanhaiBamin.EditorTools
         }
 
         /// <summary>摆一件商品：锚点挂在货架上，商品在锚点下，回位就是回锚点。</summary>
-        static void MakeItem(Transform shelf, Vector3 localPos, string name, float price,
+        static void MakeItem(Transform shelf, Vector3 localPos, string name, string nameEn, float price,
             Material body, Material accent, System.Action<Transform, Material, Material> shaper)
         {
             var anchor = new GameObject($"Anchor_{name}").transform;
@@ -182,6 +190,7 @@ namespace ShanhaiBamin.EditorTools
 
             var item = go.AddComponent<ShopItem>();
             item.displayName = name;
+            item.displayNameEn = nameEn;
             item.price = price;
             item.home = anchor;
         }
@@ -253,6 +262,7 @@ namespace ShanhaiBamin.EditorTools
             gaze.promptHeight = 1.95f;
             var soGaze = new SerializedObject(gaze);
             soGaze.FindProperty("prompt").stringValue = gaze.prompt;
+            gaze.promptEn = "Press [F] to check out　·　trigger works too";
             soGaze.FindProperty("promptHeight").floatValue = gaze.promptHeight;
             soGaze.ApplyModifiedPropertiesWithoutUndo();
             UnityEditor.Events.UnityEventTools.AddVoidPersistentListener(gaze.onActivate, checkout.Checkout);
@@ -288,10 +298,33 @@ namespace ShanhaiBamin.EditorTools
         static Transform MakeSign(Transform parent, Vector3 localPos, string text, int fontSize,
             Color color, float width, float height)
         {
+            return MakeSign(parent, localPos, text, "", fontSize, 0, color, width, height);
+        }
+
+        /// <summary>
+        /// 带英文的标牌。英文挂 LocalizedLabel，跟着全馆语言态换——
+        /// 店招、柜签、价签都是"设施文字"，纯英文演示片里必须跟着变成英文；
+        /// 展品本体上的字（侨批正文、印章数字）不在此列，那些不该翻译。
+        /// </summary>
+        static Transform MakeSign(Transform parent, Vector3 localPos, string text, string textEn,
+            int fontSize, int fontSizeEn, Color color, float width, float height)
+        {
             var canvas = MakeCanvas(parent, localPos, width, height);
             var label = MakeText(canvas, "Label", Vector2.zero,
                 new Vector2(width / 0.001f, height / 0.001f), fontSize, color);
             label.text = text;
+
+            if (!string.IsNullOrEmpty(textEn))
+            {
+                // 挂在 Label 上，不是画布上：LocalizedLabel 带 [RequireComponent(typeof(Text))]，
+                // 加到画布上会顺手建一个空 Text，然后去改那个空 Text，
+                // 屏幕上真正显示字的子物体一个字都不会变（第一版就是这么白改的）。
+                var loc = label.gameObject.AddComponent<ShanhaiBamin.UI.LocalizedLabel>();
+                loc.chinese = text;
+                loc.english = textEn;
+                loc.englishFontSize = fontSizeEn > 0 ? fontSizeEn : fontSize;
+            }
+
             return canvas;
         }
 

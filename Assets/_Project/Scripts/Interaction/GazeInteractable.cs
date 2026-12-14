@@ -20,6 +20,9 @@ namespace ShanhaiBamin.Interaction
         [Tooltip("准星悬停时显示的提示文字，如「按 [F] 查看详细介绍」。")]
         public string prompt = "按 [F] 查看详细介绍";
 
+        [Tooltip("英文提示。英文态优先用它；留空则沿用中文，避免出现半句英文。")]
+        public string promptEn = "";
+
         [Tooltip("提示条相对物件的高度（米）。")]
         public float promptHeight = 0.24f;
 

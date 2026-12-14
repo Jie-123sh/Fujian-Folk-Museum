@@ -396,6 +396,7 @@ namespace ShanhaiBamin.EditorTools
 
             var gaze = post.AddComponent<ShanhaiBamin.Interaction.GazeInteractable>();
             gaze.prompt = "按 [F] 回到门厅";
+            gaze.promptEn = "Press [F] to return to the entrance";
             gaze.promptHeight = 0.40f;
 
             var so = new SerializedObject(gaze);

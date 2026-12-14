@@ -18,6 +18,9 @@ namespace ShanhaiBamin.Shop
         [Tooltip("商品名，显示在篮子清单与结算台上。")]
         public string displayName = "文创";
 
+        [Tooltip("英文名。结算面板的清单在英文态用它。")]
+        public string displayNameEn = "";
+
         [Tooltip("单价（元）。全部商品都用整数价，结算不出现小数。")]
         public float price = 10f;
 

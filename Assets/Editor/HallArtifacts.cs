@@ -528,6 +528,7 @@ namespace ShanhaiBamin.EditorTools
 
             var soGaze = new SerializedObject(gaze);
             soGaze.FindProperty("prompt").stringValue = gaze.prompt;
+            gaze.promptEn = "Press [F] for details　·　[G] to collect";
             soGaze.FindProperty("promptHeight").floatValue = gaze.promptHeight;
             soGaze.ApplyModifiedPropertiesWithoutUndo();
 

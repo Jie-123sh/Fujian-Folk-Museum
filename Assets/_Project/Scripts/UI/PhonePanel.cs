@@ -201,6 +201,19 @@ namespace ShanhaiBamin.UI
             {
                 HandleScroll();
                 HandleClick();
+
+                // 头显里没有滚轮：左右方向键翻页，不然拿到 VR 里这叠收藏翻不动
+                if (keyboard != null)
+                {
+                    if (keyboard.rightArrowKey.wasPressedThisFrame)
+                    {
+                        Step(1);
+                    }
+                    else if (keyboard.leftArrowKey.wasPressedThisFrame)
+                    {
+                        Step(-1);
+                    }
+                }
             }
 
             float target = open ? 1f : 0f;
@@ -218,6 +231,14 @@ namespace ShanhaiBamin.UI
 
         public void Toggle()
         {
+            // 组件躺在未激活的物体上时 Awake 不会跑（场景里两套 rig 各有一个手机），
+            // 手机界面这时还不存在，直接 SetActive 会 NRE。这里兜一次。
+            if (phoneRoot == null)
+            {
+                BuildPhone();
+                ApplySlide(0f);
+            }
+
             open = !open;
             if (open)
             {
@@ -229,6 +250,23 @@ namespace ShanhaiBamin.UI
             {
                 phoneRoot.SetActive(false);
             }
+        }
+
+        /// <summary>
+        /// 翻页（+1 下一件 / -1 上一件）。方向键与分镜录制都走这里：
+        /// 之前只有滚轮和鼠标点击两条路，头显里两样都没有，收藏多了就翻不动。
+        /// </summary>
+        public void Step(int delta)
+        {
+            int count = Favorites.Count;
+            if (count <= 0)
+            {
+                dirty = true;
+                return;
+            }
+
+            page = (page + delta + count) % count;
+            dirty = true;
         }
 
         void ApplySlide(float t)
@@ -303,13 +341,16 @@ namespace ShanhaiBamin.UI
         {
             dirty = false;
 
+            bool en = ShanhaiBamin.UI.LanguageDirector.NeedsEnglish;
             var items = Favorites.Items;
-            headerText.text = $"我的收藏　{items.Count} 件";
+            headerText.text = en ? $"Collected　{items.Count}" : $"我的收藏　{items.Count} 件";
 
             if (items.Count == 0)
             {
-                bodyText.text = "还没有收藏。\n\n看向展台前的铭牌，\n按 [G] 收藏，\n按 [F] 看详情。";
-                footerText.text = "按 P 收起";
+                bodyText.text = en
+                    ? "Nothing collected yet.\n\nLook at a name plate,\npress [G] to collect,\n[F] for details."
+                    : "还没有收藏。\n\n看向展台前的铭牌，\n按 [G] 收藏，\n按 [F] 看详情。";
+                footerText.text = en ? "P to close" : "按 P 收起";
                 return;
             }
 

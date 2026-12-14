@@ -66,19 +66,49 @@ namespace ShanhaiBamin.UI
             Build();
         }
 
+        void OnEnable()
+        {
+            LanguageDirector.Changed += ApplyMode;
+            ApplyMode(LanguageDirector.Mode);
+        }
+
+        void OnDisable()
+        {
+            // 工程关了域重载，静态事件不会自己清空，必须退订
+            LanguageDirector.Changed -= ApplyMode;
+        }
+
+        void ApplyMode(LanguageMode mode)
+        {
+            Refresh(mode);
+        }
+
+        /// <summary>
+        /// 文字跟着语言态走。英文名/年代/地域本来就在 InspectableInfo 里
+        /// （displayNameEn / periodEn / regionEn），铭牌只是没去读，一直挂着中文。
+        /// </summary>
         void Refresh()
+        {
+            Refresh(LanguageDirector.Mode);
+        }
+
+        void Refresh(LanguageMode mode)
         {
             if (info == null)
             {
                 return;
             }
+
             if (nameText != null)
             {
-                nameText.text = info.displayName;
+                nameText.text = info.TitleFor(mode);
             }
+
             if (metaText != null)
             {
-                metaText.text = info.BuildShortLine();
+                // 英文名的排面宽度是中文的两倍多，同字号会顶出牌边
+                metaText.fontSize = mode == LanguageMode.English ? Mathf.RoundToInt(metaFontSize * 0.9f) : metaFontSize;
+                metaText.text = info.ShortLineFor(mode);
             }
         }
 

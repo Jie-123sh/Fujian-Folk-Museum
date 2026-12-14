@@ -166,6 +166,7 @@ namespace ShanhaiBamin.EditorTools
 
             var soGaze = new SerializedObject(gaze);
             soGaze.FindProperty("prompt").stringValue = gaze.prompt;
+            gaze.promptEn = "Grab the crank and turn　·　trigger steps the tide";
             soGaze.FindProperty("promptHeight").floatValue = gaze.promptHeight;
             soGaze.ApplyModifiedPropertiesWithoutUndo();
             UnityEditor.Events.UnityEventTools.AddVoidPersistentListener(gaze.onActivate, crank.TurnStepDefault);

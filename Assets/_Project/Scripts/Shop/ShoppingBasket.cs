@@ -63,6 +63,27 @@ namespace ShanhaiBamin.Shop
             }
         }
 
+        /// <summary>
+        /// 演示驱动用：直接把一件商品收进篮子。
+        ///
+        /// 走的是同一个 Collect，不是另写一份——所以清单、件数、总价、格子排布
+        /// 都和玩家真的放进去时一模一样。
+        ///
+        /// 不能用 ShopItem.PlaceInBasket 代替：那个只把 Collected 置 true 并把物体挪过去，
+        /// 并不往 items 里加，而 ScanNow 又会跳过已 Collected 的件。
+        /// 结果就是商品看着在篮子里、件数一直是 0、结算价一直是 ¥0。
+        /// </summary>
+        public bool CollectForDemo(ShopItem item)
+        {
+            if (item == null || item.Collected)
+            {
+                return false;
+            }
+
+            Collect(item);
+            return true;
+        }
+
         void Awake()
         {
             Seed();
