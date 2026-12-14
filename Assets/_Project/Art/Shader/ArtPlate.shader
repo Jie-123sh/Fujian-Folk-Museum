@@ -11,6 +11,10 @@ Shader "ShanhaiBamin/ArtPlate"
         _MainTex ("-", 2D) = "white" {}
         _Pattern ("图案", Float) = 0
         _Glossiness ("光滑度", Range(0, 1)) = 0.15
+        // 画芯贴图：走廊 8 幅挂画已全部换成 ImageGen 生成的纸本画，
+        // 程序化图案退为找不到贴图时的兜底。_UsePlate 优先于 _Pattern。
+        _PlateTex ("画芯", 2D) = "white" {}
+        _UsePlate ("用贴图", Range(0, 1)) = 0
     }
     SubShader
     {
@@ -23,6 +27,8 @@ Shader "ShanhaiBamin/ArtPlate"
 
         float _Pattern;
         half _Glossiness;
+        sampler2D _PlateTex;
+        float _UsePlate;
 
         struct Input
         {
@@ -297,7 +303,14 @@ Shader "ShanhaiBamin/ArtPlate"
             float2 uv = IN.uv_MainTex;
             fixed3 c;
 
-            if (_Pattern < 0.5)      c = Nianhua(uv);
+            // 贴图优先。画芯 Cube 的 +z 面 UV 正好铺满 0..1，图上没有画框、
+            // 没有投影，木框和射灯都是场景里的实物，所以这边只管把颜色贴上去。
+            // 画芯板比例是照 1024×1466 的图裁的，直接采样不拉伸、不裁切。
+            if (_UsePlate > 0.5)
+            {
+                c = tex2D(_PlateTex, uv).rgb;
+            }
+            else if (_Pattern < 0.5) c = Nianhua(uv);
             else if (_Pattern < 1.5) c = Papercut(uv);
             else if (_Pattern < 2.5) c = LacquerGold(uv);
             else if (_Pattern < 3.5) c = Document(uv);

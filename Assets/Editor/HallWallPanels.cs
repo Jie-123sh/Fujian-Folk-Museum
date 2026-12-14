@@ -271,7 +271,10 @@ namespace ShanhaiBamin.EditorTools
             // 观众远远看见"五"就知道走到第五道工序了，不必凑近读小字。
             var stampColor = Palette.Hex("#C9B48A");
             stampColor.a = 0.20f;
-            var stamp = MakeText(ct, "Stamp", 430, stampColor, TextAnchor.MiddleCenter);
+            // 430 在这个 0.92 m 宽、anchor 横跨 0.34~1.10 的框里会把数字顶出板外，
+            // 底纹一旦压到木框上就露馅（能看出是"贴上去的字"而不是印在纸上）。
+            // 300 号刚好收在 0.70 m 内，四周仍有板面露出来。
+            var stamp = MakeText(ct, "Stamp", 300, stampColor, TextAnchor.MiddleCenter);
             var st = stamp.rectTransform;
             st.anchorMin = new Vector2(0.34f, 0.02f);
             st.anchorMax = new Vector2(1.10f, 0.62f);

@@ -146,19 +146,29 @@ namespace ShanhaiBamin.EditorTools
             var canvas = MakeCanvas(root.transform, "TitleCanvas", new Vector2(5.0f, 0.72f),
                 new Vector3(0f, 0f, -0.042f), Quaternion.identity);
 
+            // 字号 430。12/14 曾在 GUI 里被批量改成 300，是误伤：那次同时选了
+            // 12 块墙图版的编号底纹，底纹 430 确实顶出板外、该降到 300，
+            // 馆名匾跟着一起被降就成了这样——匾面 5 m、字只占 1.95 m，
+            // 上下各留一大片黑，八米外读着像块告示牌而不是匾。
+            // 实际换算：这个画布约 0.93 mm/号，430 号字高 0.40 m，
+            // title 区（anchor 0.30~1.0）有 0.50 m，占八成——匾额就是这个比例。
             var title = MakeText(canvas.transform, "Title", 430, Palette.Hex("#EDE6D6"), TextAnchor.MiddleCenter);
             var titleRect = title.rectTransform;
             titleRect.anchorMin = new Vector2(0f, 0.30f);
             titleRect.anchorMax = new Vector2(1f, 1f);
             titleRect.offsetMin = new Vector2(40f, 0f);
             titleRect.offsetMax = new Vector2(-40f, 0f);
-            // 匾宽 5 m：中文六字 430 号占 2.58 m，英文全称同号要 5.6 m，降到 300 才收得进板内。
-            // 双语态保持中文大字不动——馆名匾是门厅的脸面，缩到一百来号只为挤一行英文不值；
-            // 馆名的英文由下面那行副题说出来，观众读到的是同一件事。
+            // 匾宽 5 m：中文七字 430 号占 2.7 m，英文字面更长，同号要 5.6 m，放不进去，
+            // 所以英文另降一号。双语态保持中文大字不动——馆名匾是门厅的脸面，
+            // 缩到一百来号只为挤一行英文不值；馆名的英文由下面那行副题说出来。
             LocalizedText.Attach(title, "山海八闽民俗馆", "Shanhai Bamin Folk Museum",
                 300, 1.05f, BothLayout.ChineseOnly);
 
-            var sub = MakeText(canvas.transform, "Sub", 88, Palette.Hex("#C9B48A"), TextAnchor.MiddleCenter);
+            // 副题 88→100：按 0.93 mm/号 算，88 号只有 8 cm 高，占匾高 11%，
+            // 八米外就是一条灰线（截图里几乎糊掉）。100 号约 9.3 cm，
+            // 与正文 430 的比例落在 1:4.6，正是匾额正副题该有的关系。
+            // 颜色也提亮一档：原来的 #C9B48A 压在 #2E2C28 深底上不够吃光。
+            var sub = MakeText(canvas.transform, "Sub", 100, Palette.Hex("#D8C79F"), TextAnchor.MiddleCenter);
             var subRect = sub.rectTransform;
             subRect.anchorMin = new Vector2(0f, 0f);
             subRect.anchorMax = new Vector2(1f, 0.30f);

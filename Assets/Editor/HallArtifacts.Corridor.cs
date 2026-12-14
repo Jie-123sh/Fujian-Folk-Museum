@@ -8,12 +8,20 @@ using ShanhaiBamin.UI;
 namespace ShanhaiBamin.EditorTools
 {
     /// <summary>
-    /// 走廊挂展：四条走廊两壁共 8 幅带射灯的展框，全部程序化生成。
+    /// 走廊挂展：四条走廊两壁共 8 幅带射灯的展框，框与灯程序化生成。
     ///
     /// 走廊原本只是过道，两壁空着 3 米高的白墙。挂上木版年画、剪纸、
     /// 世系图、焙茶图谱、漆线雕挂屏、燕尾脊墨线图、航线图、侨批之后，
     /// 过廊变成了第二展线，也把"展品不一定是器物"补进大纲。
-    /// 展框走近弹卡片、不抓取；画芯图案由 ArtPlate.shader 按类型生成。
+    /// 展框走近弹卡片、不抓取。
+    ///
+    /// 画芯（12/14 晚改）：原来八幅都由 ArtPlate.shader 按 _Pattern 程序化画，
+    /// 远看是色块、近看是几何体——世系图是几个红方块，门神是圆脸加两条横杠。
+    /// 现在换成 ImageGen 生成的纸本画，落在 Art/Textures/Generated/CorrArt_*.jpg，
+    /// 由 _UsePlate 开关接管；程序化那套留作找不到图时的兜底。
+    /// 生成时的硬约束：竖幅 1024×1466、无画框无投影（框和灯是场景实物）、
+    /// 无可读文字（AI 写中文必乱，字一律画成不可辨的笔迹）、无水印。
+    /// 每张的工具、提示词、用途见 SOURCES.md 与 GENERATION.md 第四节。
     /// </summary>
     public static partial class HallArtifacts
     {
@@ -116,10 +124,30 @@ namespace ShanhaiBamin.EditorTools
                 var artMat = new Material(artShader) { name = $"M_Art{n:00}" };
                 artMat.SetFloat("_Pattern", p.pattern);
                 artMat.SetFloat("_Glossiness", 0.15f);
+
+                // 画芯贴图：ImageGen 生成的纸本画，1024×1466（已裁掉生成工具水印）。
+                // 找不到图就退回程序化图案——程序化那版信息量很低（世系图是几个红方块），
+                // 但空白画芯更糟，留着当兜底。
+                var platePath = $"Assets/_Project/Art/Textures/Generated/CorrArt_{p.assetName}.jpg";
+                var plateTex = AssetDatabase.LoadAssetAtPath<Texture2D>(platePath);
+                if (plateTex != null)
+                {
+                    artMat.SetFloat("_UsePlate", 1f);
+                    // 纸本哑光：高光压到 0.06，走廊的点光打上去只提一层温色，不出瓷面反光
+                    artMat.SetFloat("_Glossiness", 0.06f);
+                    artMat.SetTexture("_PlateTex", plateTex);
+                }
+                else
+                {
+                    Debug.LogWarning($"[CorridorArt] {p.assetName} 缺画芯贴图 {platePath}，退回程序化图案");
+                }
+
                 AssetDatabase.CreateAsset(artMat, $"Assets/_Project/Materials/M_Art{n:00}.mat");
 
+                // 画芯板比例照 1024×1466 裁：0.78 / 1.117 = 0.698，与图一致，
+                // 采样时既不需要裁切也不会被拉扁。背板 0.98×1.32，四周留出一圈木底当装裱。
                 Part(root.transform, "Art", PrimitiveType.Cube,
-                    new Vector3(0f, 1.72f, 0.028f), new Vector3(0.84f, 1.08f, 0.012f), artMat, Vector3.zero);
+                    new Vector3(0f, 1.72f, 0.028f), new Vector3(0.78f, 1.117f, 0.012f), artMat, Vector3.zero);
 
                 // 题签：画下方一条窄木签，走 PlateLabel 印标题
                 var caption = Part(root.transform, "Plate", PrimitiveType.Cube,

@@ -27,9 +27,14 @@ Material:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _PlateTex:
+        m_Texture: {fileID: 2800000, guid: 3e93f0459c35f49488ce2fe43c8588e7, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _Glossiness: 0.15
+    - _Glossiness: 0.06
     - _Pattern: 1
+    - _UsePlate: 1
     m_Colors: []
   m_BuildTextureStacks: []

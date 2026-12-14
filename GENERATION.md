@@ -45,15 +45,36 @@
 | 海面 | seamless ocean water surface texture, deep blue-green, subtle wave ripples |
 | 红方砖（厝厅地面备选） | seamless red square floor tiles texture, Ming dynasty Minnan style, worn surface |
 
-## 四、走廊挂展（竖幅画面，替换程序化纹样）
+## 四、走廊挂展（竖幅画面）——**12/14 晚已采用，8 幅全部落地**
 
-| 内容 | Prompt |
-|---|---|
-| 漳州木版年画 | traditional Zhangzhou Chinese New Year woodblock print, door god, bold red yellow green flat colors, folk art |
-| 剪纸 | traditional Chinese papercut art, southern Fujian coastal motif fishing boat and waves, red paper on white |
-| 漆线雕 | Chinese lacquer thread sculpture of dragon, gold and red lines on dark wood, Xiamen lacquerware craft |
-| 侨批 | old overseas Chinese remittance letter, 1920s envelope with stamps and handwritten Chinese ink characters, aged paper |
-| 海上航线图 | antique maritime navigation chart of maritime silk road from Quanzhou, aged parchment map with routes and islands |
+原表是五条待生成的条目。实际做的时候改了三条，原因是原 prompt 会直接踩到 AI 的短板：
+
+| 内容 | 原 prompt 的问题 | 实际做法 |
+|---|---|---|
+| 漳州木版年画 | 可用 | 一对门神并立，明确"两幅竖条拼一图"，套色压到红/石绿/赭黄三色 |
+| 剪纸 | 原写"fishing boat and waves"（闽南沿海题材），与展签"围屋窗花"不符 | 改成**圆形土楼**做中心团花，四周缠枝牡丹与蝙蝠 |
+| 漆线雕 | 可用，但没写"浮雕感" | 明写 `gold threads raised and glossy in relief like thick wire`，否则出成平面金龙画 |
+| 侨批 | 原写"handwritten Chinese ink characters"，AI 会写字且写错；第一版还生成了带 `REPUBLIC OF CHINA` 的邮票 | 改成**遗书体笔迹**（`fluid and illegible`），明禁 `no Latin letters / no postage stamps`，重做一版 |
+| 海上航线图 | 可用 | 加"罗盘 + 波涛边饰 + 朱红虚线航路"，让它在远处也读得出是海图 |
+
+另外补了两条原表没有的：**族谱世系图**（`_Pattern 5` 的位置）与**岩茶焙火工序图**。
+后者原本要"十一道工序画成一卷"，竖幅放不下横卷，改成**立轴分三段**——
+上段炭炉焙笼、中段三只大焙笼翻茶、下段桌上拣茶，远处也读得出"这是做茶的一串活"。
+
+八条统一后缀（这是整批风格能对齐的原因）：
+
+- 纸本 / 绢本淡彩，矿物色只有赭石、朱砂、墨、淡青
+- `flat frontal view, artwork fills the entire frame edge to edge`
+- `no picture frame, no wall, no shadow, no perspective distortion`
+  —— 框和射灯是场景里的实物，图里再画一个框就重了
+- `no legible text, no letters, no numerals, no signature, no watermark`
+  —— 中文由 AI 写必错，字一律画成不可辨的笔迹
+- 出图 1024×1536；生成器右下角自带水印，统一裁掉底部 70 px 后为 1024×1466
+
+落地与接入见 `SOURCES.md`「走廊挂展画芯 8 幅」一节；着色器侧是
+`ArtPlate.shader` 新增的 `_PlateTex` / `_UsePlate`，画芯板 0.78×1.117 正好等于 1024:1466。
+验收用 `Shanhai Bamin/Lab/画芯单件出图`（`Assets/Editor/ArtLab.cs`），8 幅逐一正视——
+斜着的走廊机位看不出贴图有没有倒。
 
 ## 五、远景（全景生成，海厅/山厅背景纵深）
 
