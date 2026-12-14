@@ -31,8 +31,9 @@ namespace ShanhaiBamin.UI
         [SerializeField] Color reticleActiveColor = new Color(1f, 0.72f, 0.28f, 1f);
 
         [Header("提示条")]
-        [SerializeField] int promptFontSize = 26;
-        [SerializeField] Vector2 promptSizeMeters = new Vector2(0.30f, 0.055f);
+        [Tooltip("字号与条子尺寸。条子会按距离放大（见 UpdatePrompt），这里给的是 1 m 处的基准。")]
+        [SerializeField] int promptFontSize = 30;
+        [SerializeField] Vector2 promptSizeMeters = new Vector2(0.34f, 0.062f);
 
         [Header("按键")]
         [Tooltip("交互键。VR 里换成手柄触发器时改这里或用 XR 的 Select 事件。")]
@@ -55,7 +56,6 @@ namespace ShanhaiBamin.UI
 
         Camera cam;
         Transform reticle;
-        Renderer reticleRenderer;
         Material reticleMaterial;
 
         Canvas promptCanvas;
@@ -84,67 +84,105 @@ namespace ShanhaiBamin.UI
 
         void BuildReticle()
         {
-            // 用球而不是 Quad：Quad 是单面网格，贴在相机前时朝向一歪就整块被背面剔除掉，
-            // 表现是"准星时有时无"，很难判断是脚本没跑还是网格翻面。
+            // 12/14 实机反馈「十字准星太丑」：原来是四根黑方条拼的十字 + 一个白球，
+            // 在米色墙面和深木上都是一坨黑杠，而且四根条粗细不一。
+            // 换成一张程序化贴图：细环 + 中心点，后面垫一层深色晕。
+            // 环给"看哪儿"、点给"打哪儿"；深色晕负责在浅色墙面上压出边界。
             //
-            // 两层：外面一圈深色的环 + 中心一个亮点。单色白点在米色墙面或浅色台面上
-            // 几乎看不见（第一版实机就是这样，截图里要放大才找得到）。
+            // 仍用 Quad 而不是 Sprite Renderer：Unlit/Transparent 是 Cull Off，
+            // 贴在相机前不会像单面网格那样被背面剔除（"准星时有时无"的老坑）。
             var root = new GameObject("GazeReticle");
             root.transform.SetParent(transform, false);
             root.transform.localPosition = new Vector3(0f, 0f, reticleDistance);
             reticle = root.transform;
 
-            // 外圈用四根细方条拼成一个十字框：立方体是实体网格，不会像 Quad 那样
-            // 因为朝向被背面剔除；也不会像套一层大球那样把中心点整个盖住。
-            var barShader = Shader.Find("Unlit/Color");
-            if (barShader == null)
-            {
-                barShader = Shader.Find("ShanhaiBamin/Gallery");
-            }
-            var barMat = new Material(barShader) { name = "M_GazeRing", color = new Color(0.05f, 0.05f, 0.06f, 1f) };
+            var tex = MakeReticleTexture(128);
+            var haloMat = MakeReticleMaterial("M_GazeHalo", new Color(0f, 0f, 0f, 0.55f), tex);
+            reticleMaterial = MakeReticleMaterial("M_GazeReticle", reticleColor, tex);
 
-            float gap = reticleSize * 1.6f;
-            float len = reticleSize * 2.2f;
-            Vector3[] dirs =
+            // 晕比环大 25%，往后 1.5 mm：只在环与点的外缘露出一圈深色
+            MakeReticleQuad(root.transform, "Halo", haloMat, reticleSize * 3.0f, -0.0015f);
+            MakeReticleQuad(root.transform, "Ring", reticleMaterial, reticleSize * 2.4f, 0f);
+        }
+
+        static Material MakeReticleMaterial(string name, Color color, Texture2D tex)
+        {
+            // 专用着色器在 Resources 下，随包带出去。内置 Unlit/Transparent 会在没有
+            // 材质引用它时被剥掉，Shader.Find 拿到 null，准星就变成实心白环。
+            var shader = Resources.Load<Shader>("Shaders/Reticle");
+            if (shader == null)
             {
-                new Vector3(gap + len * 0.5f, 0f, 0f),
-                new Vector3(-gap - len * 0.5f, 0f, 0f),
-                new Vector3(0f, gap + len * 0.5f, 0f),
-                new Vector3(0f, -gap - len * 0.5f, 0f),
-            };
-            for (int i = 0; i < dirs.Length; i++)
+                shader = Shader.Find("ShanhaiBamin/Reticle");
+            }
+            if (shader == null)
             {
-                var bar = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                bar.name = $"Bar{i}";
-                bar.transform.SetParent(root.transform, false);
-                bar.transform.localPosition = dirs[i];
-                bool horizontal = i < 2;
-                bar.transform.localScale = horizontal
-                    ? new Vector3(len, reticleSize * 0.28f, reticleSize * 0.28f)
-                    : new Vector3(reticleSize * 0.28f, len, reticleSize * 0.28f);
-                Object.Destroy(bar.GetComponent<Collider>());
-                var br = bar.GetComponent<Renderer>();
-                br.sharedMaterial = barMat;
-                br.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                br.receiveShadows = false;
+                shader = Shader.Find("Unlit/Transparent");
+            }
+            if (shader == null)
+            {
+                shader = Shader.Find("Sprites/Default");
             }
 
-            var dot = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            dot.name = "Dot";
-            dot.transform.SetParent(root.transform, false);
-            dot.transform.localScale = Vector3.one * reticleSize;
-            Object.Destroy(dot.GetComponent<Collider>());
-
-            reticleMaterial = new Material(Shader.Find("Unlit/Color") ?? Shader.Find("ShanhaiBamin/Gallery"))
+            var mat = new Material(shader) { name = name };
+            if (mat.HasProperty("_MainTex"))
             {
-                name = "M_GazeReticle",
-                color = reticleColor
+                mat.SetTexture("_MainTex", tex);
+            }
+            if (mat.HasProperty("_Color"))
+            {
+                mat.SetColor("_Color", color);
+            }
+            return mat;
+        }
+
+        static void MakeReticleQuad(Transform parent, string name, Material mat, float size, float z)
+        {
+            var quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            quad.name = name;
+            quad.transform.SetParent(parent, false);
+            quad.transform.localPosition = new Vector3(0f, 0f, z);
+            quad.transform.localScale = new Vector3(size, size, 1f);
+            Object.Destroy(quad.GetComponent<Collider>());
+            var mr = quad.GetComponent<MeshRenderer>();
+            mr.sharedMaterial = mat;
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            mr.receiveShadows = false;
+        }
+
+        /// <summary>准星贴图：外圈细环 + 中心点。alpha 边缘 1.5 px 软过渡，硬边在头显里会闪。</summary>
+        static Texture2D MakeReticleTexture(int size)
+        {
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false)
+            {
+                name = "GazeReticle",
+                wrapMode = TextureWrapMode.Clamp,
+                filterMode = FilterMode.Bilinear,
             };
 
-            reticleRenderer = dot.GetComponent<Renderer>();
-            reticleRenderer.sharedMaterial = reticleMaterial;
-            reticleRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            reticleRenderer.receiveShadows = false;
+            var px = new Color32[size * size];
+            float half = size * 0.5f;
+            float ringR = size * 0.36f;
+            float ringW = size * 0.030f;
+            float dotR = size * 0.058f;
+
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    float dx = x + 0.5f - half;
+                    float dy = y + 0.5f - half;
+                    float d = Mathf.Sqrt(dx * dx + dy * dy);
+
+                    float ring = 1f - Mathf.Clamp01((Mathf.Abs(d - ringR) - ringW * 0.5f) / 1.5f);
+                    float dot = 1f - Mathf.Clamp01((d - dotR) / 1.5f);
+                    float a = Mathf.Clamp01(Mathf.Max(ring * 0.92f, dot));
+                    px[y * size + x] = new Color32(255, 255, 255, (byte)(a * 255f));
+                }
+            }
+
+            tex.SetPixels32(px);
+            tex.Apply();
+            return tex;
         }
 
         void BuildPrompt()
@@ -184,7 +222,10 @@ namespace ShanhaiBamin.UI
             promptText.fontSize = promptFontSize;
             promptText.color = new Color(1f, 0.86f, 0.55f, 1f);
             promptText.alignment = TextAnchor.MiddleCenter;
-            promptText.horizontalOverflow = HorizontalWrapMode.Wrap;
+            // 单行不折行：条子宽度由 FitPromptWidth 按文字实际宽度抬上去。
+            // 旧版是 Wrap + 固定 0.34 m，'按 [F] 看详情 · 按 [G] 收藏' 被折成两行，
+            // 第二行直接从条子底下溢出去——截图里那半截'收藏'就是这么来的。
+            promptText.horizontalOverflow = HorizontalWrapMode.Overflow;
             promptText.verticalOverflow = VerticalWrapMode.Overflow;
             promptText.supportRichText = false;
             promptText.raycastTarget = false;
@@ -379,14 +420,14 @@ namespace ShanhaiBamin.UI
 
         void UpdateReticle(bool active)
         {
-            if (reticleRenderer == null)
+            if (reticleMaterial == null || reticle == null)
             {
                 return;
             }
-            // 只改颜色与整体缩放：子物体（四根条 + 中心点）的尺寸是用米写的绝对值，
-            // 如果这里再乘 reticleSize，整组会缩到 0.1 毫米，肉眼完全看不见。
-            reticleRenderer.sharedMaterial.color = active ? reticleActiveColor : reticleColor;
-            reticle.localScale = Vector3.one * (active ? 1.35f : 1f);
+            // 只改颜色与整体缩放：环与点的尺寸是贴图里的比例，用米写的绝对尺寸在
+            // 子物体上，这里再乘一次会缩到看不见。
+            reticleMaterial.color = active ? reticleActiveColor : reticleColor;
+            reticle.localScale = Vector3.one * (active ? 1.15f : 1f);
         }
 
         void UpdatePrompt(GazeInteractable target, Vector3 point)
@@ -426,15 +467,84 @@ namespace ShanhaiBamin.UI
 
             promptGroup.alpha = promptAlpha;
             promptText.text = AdaptPrompt(target.prompt);
+            FitPromptWidth();
 
-            // 提示条浮在物件上方，朝相机
-            Vector3 anchor = target.transform.position + Vector3.up * target.promptHeight;
+            // 提示条浮在物件上方，朝相机。
+            // 12/14 实机反馈「看不到提示的字」：老写法是 transform.position + up*promptHeight，
+            // 绞盘、妈祖这类大件的挂点在自己几何中心，字直接埋进模型里被遮掉。
+            // 改成取外接盒：横向落在盒中心，纵向落在盒顶之上。
+            Vector3 anchor = PromptAnchor(target);
             promptCanvas.transform.position = anchor;
             Vector3 dir = anchor - transform.position;
             if (dir.sqrMagnitude > 0.0001f)
             {
                 promptCanvas.transform.rotation = Quaternion.LookRotation(dir.normalized, Vector3.up);
             }
+
+            // 按距离缩放，保持恒定的视角大小：世界高度 = 0.075 × 距离（2.2 m 处约 16.5 cm）。
+            // 老写法是固定 5.5 cm 高的条子，挂在 2 m 外时 26 号字只有 0.4° 视角，
+            // 相当于看不见——"走近了却没有提示字"的真正原因就在这里。
+            float dist = dir.magnitude;
+            float k = Mathf.Clamp(0.075f * dist / Mathf.Max(0.01f, promptSizeMeters.y), 1f, 5f);
+            promptCanvas.transform.localScale = Vector3.one * (UnitToMeter * k);
+        }
+
+        /// <summary>
+        /// 条子宽度跟着文字走：左右各留 13 px 内边距，下限是 promptSizeMeters.x。
+        /// 高度不动——UpdatePrompt 用高度算"恒定视角"的缩放，改了高度字就会忽大忽小。
+        /// </summary>
+        void FitPromptWidth()
+        {
+            var rect = promptCanvas.GetComponent<RectTransform>();
+            float need = promptText.preferredWidth + 26f;
+            float minWidth = promptSizeMeters.x / UnitToMeter;
+            float width = Mathf.Max(minWidth, need);
+            float height = promptSizeMeters.y / UnitToMeter;
+            if (Mathf.Abs(rect.sizeDelta.x - width) > 0.5f || Mathf.Abs(rect.sizeDelta.y - height) > 0.5f)
+            {
+                rect.sizeDelta = new Vector2(width, height);
+            }
+        }
+
+        /// <summary>
+        /// 提示条的挂点：目标所有渲染器的世界外接盒，落在盒顶之上。
+        /// promptHeight 仍当"离表面多高"用，按 0.3 折算并夹在 5~40 cm——
+        /// 老数据里写的 1.75 当年是按绝对高度用的，直接当偏移会把字顶到梁上。
+        /// 再往上夹一道"不超过眼睛 +35 cm"：海厅那个舵轮有 1.84 m 高，
+        /// 盒顶加 27 cm 就落到 2.1 m，得仰着头才看得见字。
+        /// </summary>
+        Vector3 PromptAnchor(GazeInteractable target)
+        {
+            var renderers = target.GetComponentsInChildren<Renderer>();
+            bool has = false;
+            Bounds bounds = default;
+            foreach (var r in renderers)
+            {
+                if (r == null || !r.enabled || r is ParticleSystemRenderer || r is LineRenderer)
+                {
+                    continue;
+                }
+                if (!has)
+                {
+                    bounds = r.bounds;
+                    has = true;
+                }
+                else
+                {
+                    bounds.Encapsulate(r.bounds);
+                }
+            }
+
+            if (!has)
+            {
+                return target.transform.position + Vector3.up * 0.6f;
+            }
+
+            float lift = Mathf.Clamp(target.promptHeight * 0.3f, 0.05f, 0.40f);
+            float y = Mathf.Min(bounds.max.y + lift, transform.position.y + 0.35f);
+            // 大件的盒顶可能本来就低于这个上限，夹完不往下压
+            y = Mathf.Max(y, bounds.min.y);
+            return new Vector3(bounds.center.x, y, bounds.center.z);
         }
     }
 }

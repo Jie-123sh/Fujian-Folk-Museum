@@ -142,6 +142,8 @@ namespace ShanhaiBamin.EditorTools
             new Shot { name = "z4_fuchuan_sign", eye = new Vector3(27.25f, 1.55f, 54.30f), look = new Vector3(27.25f, 1.55f, 56.66f), zone = 4 },
             // 厝厅北墙那幅壁画换成贴图后，看是不是整幅画
             new Shot { name = "z3_mural", eye = new Vector3(0f, 1.72f, 52.20f), look = new Vector3(0f, 3.90f, 58.60f), zone = 3 },
+            // 西墙那幅原来只有程序化渐变（远看像块褪色遮阳布），12/14 换成天井长卷
+            new Shot { name = "z3_mural_west", eye = new Vector3(-4.60f, 1.66f, 53.0f), look = new Vector3(-7.83f, 2.55f, 53.0f), zone = 3 },
             // 文创店重排后：货架、柜台、长凳三件在不在各自该在的位置
             new Shot { name = "z5_shop2", eye = new Vector3(29.50f, 1.60f, 29.80f), look = new Vector3(36.00f, 1.30f, 33.60f), zone = 5 },
             // 侨批相框从墙板上挪出来之后，和结语墙还连不连在一起

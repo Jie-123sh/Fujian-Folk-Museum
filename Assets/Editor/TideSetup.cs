@@ -30,42 +30,126 @@ namespace ShanhaiBamin.EditorTools
             var wood = MakeMat("M_TideWood", new Color(0.30f, 0.19f, 0.11f), 0.18f);
             var iron = MakeMat("M_TideIron", new Color(0.19f, 0.19f, 0.20f), 0.55f);
 
-            // 底座：站得住、挡住玩家走进去穿模
-            Box(root, "Pedestal", new Vector3(0f, 0.46f, 0f), new Vector3(0.62f, 0.92f, 0.5f), wood);
+            // 底座：站得住、挡住玩家走进去穿模。
+            // 12/14 反馈「模型太简陋」不光是轮子——底座原来就是一个大空箱子。
+            // 加地栿、压顶、两道铁箍，箱子才像一件木作。
+            Box(root, "Pedestal", new Vector3(0f, 0.48f, 0f), new Vector3(0.60f, 0.86f, 0.48f), wood);
+            Box(root, "PlinthBottom", new Vector3(0f, 0.04f, 0f), new Vector3(0.80f, 0.08f, 0.66f), wood);
+            Box(root, "PlinthTop", new Vector3(0f, 0.94f, 0f), new Vector3(0.72f, 0.06f, 0.60f), wood);
+            Box(root, "StrapLow", new Vector3(0f, 0.30f, 0f), new Vector3(0.63f, 0.055f, 0.51f), iron);
+            Box(root, "StrapHigh", new Vector3(0f, 0.74f, 0f), new Vector3(0.63f, 0.055f, 0.51f), iron);
 
-            // 两根立柱托住轮轴
-            Box(root, "PostL", new Vector3(-0.5f, 1.12f, 0f), new Vector3(0.09f, 0.5f, 0.09f), wood);
-            Box(root, "PostR", new Vector3(0.5f, 1.12f, 0f), new Vector3(0.09f, 0.5f, 0.09f), wood);
+            // 两根立柱托住轮轴。轮心抬到 1.40：原来 1.34 时轮缘压进底座顶面，
+            // 侧面看像轮子从木头里长出来。
+            Box(root, "PostL", new Vector3(-0.5f, 1.10f, 0f), new Vector3(0.09f, 0.62f, 0.09f), wood);
+            Box(root, "PostR", new Vector3(0.5f, 1.10f, 0f), new Vector3(0.09f, 0.62f, 0.09f), wood);
 
-            // 轮体：圆柱压扁当轮盘，轴朝 +Z（观众站在南侧，正对轮面）
-            var wheel = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            wheel.name = "Wheel";
-            wheel.transform.SetParent(root, false);
-            wheel.transform.localPosition = new Vector3(0f, 1.34f, 0f);
-            wheel.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-            wheel.transform.localScale = new Vector3(0.92f, 0.045f, 0.92f);
-            Paint(wheel, wood);
+            // 轴瓦：立柱顶上一块铁座，轮轴从中间穿过
+            Box(root, "BearingL", new Vector3(-0.5f, 1.40f, 0f), new Vector3(0.16f, 0.10f, 0.16f), iron);
+            Box(root, "BearingR", new Vector3(0.5f, 1.40f, 0f), new Vector3(0.16f, 0.10f, 0.16f), iron);
 
-            // 圆柱自带的胶囊碰撞体换成方盒：抓取判定要贴着轮面，胶囊会凸出一圈
-            var oldCol = wheel.GetComponent<Collider>();
-            if (oldCol != null)
+            // 轮体：12/14 实机反馈「模型太简陋」——原来是压扁的实心圆柱，
+            // 八根辐条全埋在盘体里，看到的就是一块深褐色圆板（截图里像个大球）。
+            // 重做成舵轮：外圈 32 段拼环、八根辐条、轮毂、八根把手，盘心是空的，
+            // 转动时从缝里看得见后面的海，才读得出"这是个轮子"。
+            var wheelGo = new GameObject("Wheel");
+            wheelGo.transform.SetParent(root, false);
+            wheelGo.transform.localPosition = new Vector3(0f, 1.40f, 0f);
+            var wheel = wheelGo.transform;
+
+            var mesh = new GameObject("WheelMesh").transform;
+            mesh.SetParent(wheel, false);
+
+            const int segments = 32;
+            const float rimR = 0.435f;
+            for (int i = 0; i < segments; i++)
             {
-                Object.DestroyImmediate(oldCol);
+                float deg = i * (360f / segments);
+                float a = deg * Mathf.Deg2Rad;
+                var seg = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                seg.name = $"Rim{i:00}";
+                seg.transform.SetParent(mesh, false);
+                seg.transform.localPosition = new Vector3(Mathf.Cos(a) * rimR, Mathf.Sin(a) * rimR, 0f);
+                seg.transform.localRotation = Quaternion.Euler(0f, 0f, deg + 90f);
+                seg.transform.localScale = new Vector3(0.095f, 0.056f, 0.082f);
+                Object.DestroyImmediate(seg.GetComponent<Collider>());
+                Paint(seg, wood);
             }
-            var box = wheel.AddComponent<BoxCollider>();
-            box.center = Vector3.zero;
-            box.size = new Vector3(0.95f, 0.12f, 0.95f);
 
-            var rb = wheel.AddComponent<Rigidbody>();
+            // 轮轴：一根穿过轮心的铁轴，两端落在轴瓦上
+            var axle = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            axle.name = "Axle";
+            axle.transform.SetParent(mesh, false);
+            axle.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            axle.transform.localScale = new Vector3(0.045f, 0.56f, 0.045f);
+            Object.DestroyImmediate(axle.GetComponent<Collider>());
+            Paint(axle, iron);
+
+            // 八根辐条
+            for (int i = 0; i < 8; i++)
+            {
+                float deg = i * 45f;
+                float a = deg * Mathf.Deg2Rad;
+                var spoke = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                spoke.name = $"Spoke{i}";
+                spoke.transform.SetParent(mesh, false);
+                spoke.transform.localPosition = new Vector3(Mathf.Cos(a) * 0.235f, Mathf.Sin(a) * 0.235f, 0f);
+                spoke.transform.localRotation = Quaternion.Euler(0f, 0f, deg);
+                spoke.transform.localScale = new Vector3(0.40f, 0.050f, 0.052f);
+                Object.DestroyImmediate(spoke.GetComponent<Collider>());
+                Paint(spoke, wood);
+            }
+
+            // 轮毂：中心一块铁盘
+            var hub = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            hub.name = "Hub";
+            hub.transform.SetParent(mesh, false);
+            hub.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            hub.transform.localScale = new Vector3(0.115f, 0.085f, 0.115f);
+            Object.DestroyImmediate(hub.GetComponent<Collider>());
+            Paint(hub, iron);
+
+            // 把手：八根从轮缘往观众（+Z）伸出的木桩，抓着转的时候有东西可握。
+            // 错开辐条 22.5°：正对辐条时八根桩会缩成四条，转起来看不出是一圈。
+            for (int i = 0; i < 8; i++)
+            {
+                float deg = i * 45f + 22.5f;
+                float a = deg * Mathf.Deg2Rad;
+                var grip = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                grip.name = $"Grip{i}";
+                grip.transform.SetParent(mesh, false);
+                grip.transform.localPosition = new Vector3(Mathf.Cos(a) * rimR, Mathf.Sin(a) * rimR, 0.130f);
+                grip.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+                grip.transform.localScale = new Vector3(0.032f, 0.095f, 0.032f);
+                Object.DestroyImmediate(grip.GetComponent<Collider>());
+                Paint(grip, wood);
+
+                // 桩头包一圈铁箍
+                var band = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                band.name = $"GripBand{i}";
+                band.transform.SetParent(mesh, false);
+                band.transform.localPosition = new Vector3(Mathf.Cos(a) * rimR, Mathf.Sin(a) * rimR, 0.232f);
+                band.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+                band.transform.localScale = new Vector3(0.036f, 0.012f, 0.036f);
+                Object.DestroyImmediate(band.GetComponent<Collider>());
+                Paint(band, iron);
+            }
+
+            // 抓取与旋转判定挂在空的 Wheel 上：几何体在子节点，非等比缩放不参与判定
+            var box = wheelGo.AddComponent<BoxCollider>();
+            box.center = new Vector3(0f, 0f, 0.08f);
+            box.size = new Vector3(0.98f, 0.98f, 0.34f);
+
+            var rb = wheelGo.AddComponent<Rigidbody>();
             rb.isKinematic = true;
             rb.useGravity = false;
 
-            var grab = wheel.AddComponent<XRGrabInteractable>();
+            var grab = wheelGo.AddComponent<XRGrabInteractable>();
             grab.trackPosition = false;   // 只转不挪，防止把手轮从架子上拽下来
             grab.trackRotation = false;
             grab.throwOnDetach = false;
 
-            var crank = wheel.AddComponent<HandCrank>();
+            var crank = wheelGo.AddComponent<HandCrank>();
             var soCrank = new SerializedObject(crank);
             soCrank.FindProperty("axis").vector3Value = Vector3.forward;
             soCrank.FindProperty("maxAngle").floatValue = 720f;
@@ -73,32 +157,12 @@ namespace ShanhaiBamin.EditorTools
             soCrank.FindProperty("springBack").boolValue = false;
             soCrank.ApplyModifiedPropertiesWithoutUndo();
 
-            // 八根辐条 + 轮毂：轮盘本身是实心圆，没有辐条看着像块圆板
-            for (int i = 0; i < 8; i++)
-            {
-                var spoke = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                spoke.name = $"Spoke{i}";
-                spoke.transform.SetParent(wheel.transform, false);
-                spoke.transform.localPosition = Vector3.zero;
-                spoke.transform.localRotation = Quaternion.Euler(0f, 0f, i * 45f);
-                spoke.transform.localScale = new Vector3(0.86f, 0.055f, 0.10f);
-                Object.DestroyImmediate(spoke.GetComponent<Collider>());
-                Paint(spoke, iron);
-            }
-
-            var hub = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            hub.name = "Hub";
-            hub.transform.SetParent(wheel.transform, false);
-            hub.transform.localPosition = new Vector3(0f, 0f, 0.06f);
-            hub.transform.localRotation = Quaternion.identity;
-            hub.transform.localScale = new Vector3(0.16f, 0.05f, 0.16f);
-            Object.DestroyImmediate(hub.GetComponent<Collider>());
-            Paint(hub, iron);
-
-            // 视线也操作：手柄没配对时，扳机或注视停留每触发一次转 60°
+            // 视线也操作：手柄没配对时，扳机或注视停留每触发一次转 60°。
+            // promptHeight 现在按"离物件外接盒顶多高"折算（0.9 → 约 27 cm），
+            // 原来写的 1.75 是按绝对高度用的，会让提示条挂在轮子正中间被挡住。
             var gaze = root.gameObject.AddComponent<GazeInteractable>();
-            gaze.prompt = "抓住绞盘转 / 按扳机退一步潮";
-            gaze.promptHeight = 1.75f;
+            gaze.prompt = "抓住绞盘转　·　按扳机退一步潮";
+            gaze.promptHeight = 0.9f;
 
             var soGaze = new SerializedObject(gaze);
             soGaze.FindProperty("prompt").stringValue = gaze.prompt;

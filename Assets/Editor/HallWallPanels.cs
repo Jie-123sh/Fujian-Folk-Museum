@@ -144,18 +144,44 @@ namespace ShanhaiBamin.EditorTools
             // 西墙内皮 x=-7.85，画心厚 4.5 cm，凸出墙面 2.25 cm
             float x = -7.85f + 0.15f + 0.0225f;
 
-            var shader = Shader.Find("ShanhaiBamin/ArtPlate");
+            // 12/14 实机：这一幅原来走 ArtPlate 的 pattern 7（程序化的三层山）。
+            // 6.6 × 2.6 的尺度上程序化图案只剩几条横向渐变，看着像一块褪色的遮阳布——
+            // 与通柜上方那张长卷并排，一眼就看得出是占位图。
+            // 换成 ImageGen 出的天井长卷（1536×605，正好 2.54:1）：白石天井、红砖墙、
+            // 燕尾脊围合、廊下一对灯笼。贴图在 Art/Textures/Generated/Mural_Z3North.png，
+            // 找不到才退回程序化版本。
+            const string texPath = "Assets/_Project/Art/Textures/Generated/Mural_Z3North.png";
+            var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(texPath);
+            if (tex != null)
+            {
+                AssetDatabase.ImportAsset(texPath);
+                tex = AssetDatabase.LoadAssetAtPath<Texture2D>(texPath);
+            }
+
+            Shader shader = tex != null ? Shader.Find("Standard") : Shader.Find("ShanhaiBamin/ArtPlate");
             if (shader == null)
             {
-                Debug.LogError("[HallWallPanels] 找不到 ArtPlate shader，厝厅北墙壁画未生成");
+                Debug.LogError("[HallWallPanels] 壁画的着色器都找不到，厝厅西墙壁画未生成");
                 return;
             }
 
             var mat = new Material(shader) { name = "M_Mural_Z3North" };
-            mat.SetFloat("_Pattern", 7f);
-            mat.SetFloat("_Glossiness", 0.04f);
+            if (tex != null)
+            {
+                mat.SetTexture("_MainTex", tex);
+                mat.SetFloat("_Glossiness", 0.02f);
+                mat.SetFloat("_Metallic", 0f);
+                mat.mainTextureScale = Vector2.one;
+                mat.mainTextureOffset = Vector2.zero;
+            }
+            else
+            {
+                mat.SetFloat("_Pattern", 7f);
+                mat.SetFloat("_Glossiness", 0.04f);
+            }
             AssetDatabase.DeleteAsset("Assets/_Project/Materials/M_Mural_Z3North.mat");
             AssetDatabase.CreateAsset(mat, "Assets/_Project/Materials/M_Mural_Z3North.mat");
+            Debug.Log($"[HallWallPanels] 西墙壁画材质：{(tex != null ? "贴图 Mural_Z3North.png" : "程序化 pattern 7")}");
 
             var wood = AssetDatabase.LoadAssetAtPath<Material>($"{MaterialDir}/M_MuralFrame.mat");
             if (wood == null)

@@ -588,13 +588,10 @@ namespace ShanhaiBamin.EditorTools
                     go.transform.SetParent(root, false);
                     go.transform.localPosition = new Vector3(Mathf.Cos(a) * surroundR, panelY, Mathf.Sin(a) * surroundR);
 
-                    // 环绕件改为只挂名称条：介绍卡改成「按 F 展开」后，
-                    // 围着土楼的四张卡片没人触发，留着只是四块挡视线的暗板。
-                    var ringTag = go.AddComponent<NameTag>();
-                    var soRingTag = new SerializedObject(ringTag);
-                    soRingTag.FindProperty("localAnchor").vector3Value = Vector3.zero;
-                    soRingTag.ApplyModifiedPropertiesWithoutUndo();
-
+                    // 环绕件不再挂名称条。12/14 实机：名称条的 y 是"世界高度"，
+                    // 这里设成 zero 就把字钉在地板上——走到土楼跟前，地砖上横着一行
+                    // 半埋进地面的「土楼剖面模型」，比没有字更糟。土楼本身有「壹」
+                    // 单元牌和四张环绕卡片，不缺这一行。ExhibitPoint 留着只为环境声。
                     var near = go.AddComponent<ProximityTrigger>();
                     var soNear = new SerializedObject(near);
                     soNear.FindProperty("radius").floatValue = 1.7f;
@@ -603,7 +600,8 @@ namespace ShanhaiBamin.EditorTools
                     var point = go.AddComponent<ExhibitPoint>();
                     var soPoint = new SerializedObject(point);
                     soPoint.FindProperty("info").objectReferenceValue = info;
-                    soPoint.FindProperty("nameTag").objectReferenceValue = ringTag;
+                    soPoint.FindProperty("nameTag").objectReferenceValue = null;
+                    soPoint.FindProperty("cardless").boolValue = true;
                     soPoint.ApplyModifiedPropertiesWithoutUndo();
                 }
 
