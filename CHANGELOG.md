@@ -5,6 +5,25 @@
 
 ---
 
+## 2026-12-14（深夜）　C1 无缝贴图 5 种
+
+`Tools/gen_seamless_textures.py` 生成 5 张 1024×1024 PNG 到
+`Assets/_Project/Art/Textures/Generated/`：
+
+| 文件 | 用途 |
+|---|---|
+| `Seamless_Plaster.png` | 白灰墙 |
+| `Seamless_FloorTile.png` | 青灰方砖地 |
+| `Seamless_WoodPlank.png` | 穿斗木构 / 望板 |
+| `Seamless_RammedEarth.png` | 夯土墙 |
+| `Seamless_RedBrick.png` | 闽南红砖墙裙 |
+
+- `ResourceImportRules.cs` 按 `Seamless_` 前缀设 Repeat + mipmap + 4×各向异性；天空远景图规则不变
+- `AssetCheck.cs` 增加五张贴图的存在性、尺寸、Wrap、Mipmap 检查
+- `SOURCES.md` 登记为自建；`Surface.shader` 仍保留世界坐标程序化方案，不强行接线
+
+---
+
 ## 2026-12-14（深夜）　器物级音效补齐 15 段（D2）
 
 ### 新增音效（程序合成，自建）

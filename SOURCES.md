@@ -100,6 +100,27 @@
 
 八幅挂展（六条走廊两壁）共用这套图案，材质为 `M_Art01–08`。
 
+### 无缝平铺贴图 5 种（C1，程序合成，无外部来源，12/14）
+
+五张 1024×1024 PNG 由 `Tools/gen_seamless_textures.py`（numpy + Pillow）合成后放在
+`Assets/_Project/Art/Textures/Generated/`。所有噪声都是周期格点插值（格点下标取模），
+图案在 x / y 两个方向都是周期的，任意整数倍平移后接缝自然对得上，不是靠羽化或镜像凑的。
+
+| 文件 | 画的是什么 | 对应 Surface 图案 / 用在哪面墙 |
+|---|---|---|
+| `Seamless_Plaster.png` | 白灰墙：米白底 + 抹灰刀路竖纹 + 细颗粒 | 图案 0 墙身 |
+| `Seamless_FloorTile.png` | 青灰方砖：4×4 块 / 图，6–8 px 勾缝，逐块明暗差 | 图案 1 地面 |
+| `Seamless_WoodPlank.png` | 穿斗木构：顺纹木板 4 条 / 图，板缝 + 木节 | 图案 2 / 4 天花、望板 |
+| `Seamless_RammedEarth.png` | 夯土墙：十道水平夯层 + 草筋短条 | 图案 3 土楼墙 |
+| `Seamless_RedBrick.png` | 闽南红砖：8 皮错缝顺砌 + 浅灰砂浆缝 + 逐块色差 | 图案 0 红砖墙裙 |
+
+导入规则：`ResourceImportRules.cs` 对 `Seamless_` 前缀单独设为 Repeat + mipmap + 4×各向异性 + 压缩；
+同一目录下的天空远景图仍走 Clamp + 无 mipmap + 不压缩。`AssetCheck.cs` 已增加这五张的存在性与 Wrap/Mipmap 检查。
+
+边界说明：`Surface.shader` 的注释明确写了「为什么不用贴图」（世界坐标程序化图案，拐角自动接上、换厅不用重排 UV），
+因此 C1 只把可用贴图落盘登记，不改 Surface 材质接线；若后续要贴图化，按上表的图案编号对应替换即可。
+
+
 ### 展品清单网络核对（2026-12-12）
 
 

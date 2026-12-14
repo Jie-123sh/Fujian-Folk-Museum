@@ -40,11 +40,10 @@ namespace ShanhaiBamin.EditorTools
         }
 
         /// <summary>
-        /// 程序生成的远景图（海天、天井天空）走单独一条规则。
-        ///
-        /// 默认导入会按 2048 上限压成块压缩纹理：天空那种从浅蓝到米白的
-        /// 长渐变最怕这个，压完起一圈一圈的色带，海面的细浪直接糊成一片。
-        /// 这两张各占一屏，用不着 mipmap；边缘留 Clamp，别让地平线外一圈接缝。
+        /// 程序生成的贴图走单独一条规则：
+        /// - 远景图（海天、天井天空）：长渐变最怕块压缩，走不压缩、无 mipmap、Clamp；
+        /// - Seamless_* 平铺贴图（C1）：必须 Repeat + mipmap，否则铺开后边缘接不上、
+        ///   远处还会闪烁。用文件名前缀区分两类，规则才不会互相打架。
         /// </summary>
         void OnPreprocessTexture()
         {
@@ -56,10 +55,22 @@ namespace ShanhaiBamin.EditorTools
             var importer = (TextureImporter)assetImporter;
             importer.textureType = TextureImporterType.Default;
             importer.npotScale = TextureImporterNPOTScale.None;
-            importer.mipmapEnabled = false;
-            importer.wrapMode = TextureWrapMode.Clamp;
-            importer.textureCompression = TextureImporterCompression.Uncompressed;
             importer.maxTextureSize = 2048;
+
+            string fileName = System.IO.Path.GetFileName(assetPath);
+            if (fileName.StartsWith("Seamless_"))
+            {
+                importer.mipmapEnabled = true;
+                importer.wrapMode = TextureWrapMode.Repeat;
+                importer.anisoLevel = 4;
+                importer.textureCompression = TextureImporterCompression.Compressed;
+            }
+            else
+            {
+                importer.mipmapEnabled = false;
+                importer.wrapMode = TextureWrapMode.Clamp;
+                importer.textureCompression = TextureImporterCompression.Uncompressed;
+            }
         }
     }
 }

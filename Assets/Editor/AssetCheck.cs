@@ -80,6 +80,27 @@ namespace ShanhaiBamin.EditorTools
                               $"{clip.channels} 声道，加载类型={clip.loadType}");
             }
 
+            // ---- C1 无缝贴图 ----
+            // 文件在了还不够：Wrap 要是 Repeat（否则平铺边缘直接断），mipmap 要开
+            // （不然 2 m 外远处闪烁），这两条都在 ResourceImportRules 里按前缀设。
+            string[] seamless = {
+                "Seamless_Plaster", "Seamless_FloorTile", "Seamless_WoodPlank",
+                "Seamless_RammedEarth", "Seamless_RedBrick",
+            };
+            foreach (var name in seamless)
+            {
+                string path = $"Assets/_Project/Art/Textures/Generated/{name}.png";
+                var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+                if (tex == null)
+                {
+                    sb.AppendLine($"[贴图] 缺失：{name}");
+                    continue;
+                }
+                var imp = AssetImporter.GetAtPath(path) as TextureImporter;
+                sb.AppendLine($"[贴图] {name}：{tex.width}×{tex.height}，" +
+                              $"Wrap={imp?.wrapMode}，Mipmap={(imp != null && imp.mipmapEnabled)}");
+            }
+
             Debug.Log("[AssetCheck]\n" + sb);
         }
     }
