@@ -8,7 +8,7 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: M_TulouTile
-  m_Shader: {fileID: 4800000, guid: 955922420ff42ab41ab9ee6342097e6b, type: 3}
+  m_Shader: {fileID: 4800000, guid: 08a89faeb3b0a9244a67d5c0246289b8, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
@@ -24,22 +24,30 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _BumpMap:
-        m_Texture: {fileID: 2800000, guid: d1566ed3c70f92c4eb1f3ee98d659ad9, type: 3}
+        m_Texture: {fileID: 2800000, guid: f0c4cace3580edc46ae7ad3f31701ded, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _MainTex:
-        m_Texture: {fileID: 2800000, guid: 5c5d289d4cee6f9428da6df76868387e, type: 3}
+        m_Texture: {fileID: 2800000, guid: 13e41a2ace075b940b2a82160d640654, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _BumpScale: 1.1
-    - _EmissionStrength: 0.13
-    - _Glossiness: 0.2
+    - _ArcMeters: 7.54
+    - _BumpScale: 0.6
+    - _Channel: 1005
+    - _Course: 63
+    - _Detail: 1
+    - _EmissionStrength: 0.03
+    - _Glossiness: 0.04
+    - _HeightMeters: 0.581
+    - _Layer: 0
     - _Metallic: 0
+    - _Pattern: 1
     - _TextureStrength: 0.85
-    - _Tiling: 2.6
+    - _Tiling: 6
     m_Colors:
-    - _Color: {r: 1, g: 1, b: 1, a: 1}
+    - _Color: {r: 0.24313726, g: 0.27058825, b: 0.3137255, a: 1}
     - _HighlightColor: {r: 1, g: 0.85, b: 0.5, a: 1}
+    - _Tint2: {r: 0.09803922, g: 0.11372549, b: 0.13725491, a: 1}
   m_BuildTextureStacks: []

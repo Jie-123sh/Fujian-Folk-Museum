@@ -1560,6 +1560,45 @@ namespace ShanhaiBamin.EditorTools
             // 一束窄顶光投影的收益（一小圈影子）远小于开销（整灯进 shadow pass），
             // 桌面预览实测掉帧，关掉。
             light.shadows = LightShadows.None;
+
+            // 山厅中央的土楼剖面模型：整个厅的灯都打在外墙上，厅心是暗的，
+            // 1.46 m 高的土楼站在中间整个陷进阴影里，瓦顶黑成一片，三层回廊也看不见。
+            //
+            // 观众是绕着它走一圈的，所以不能只补一盏侧光——单侧光会让转过去的那一面全黑。
+            // 四盏 45°/135°/225°/315° 的等角射灯加一盏顶光，像展厅里给独立展品的环形布光。
+            // 全部关阴影：四盏投影直接进 shadow pass，Quest 上跑不动，收益也只是一圈小影子。
+            for (int i = 0; i < 4; i++)
+            {
+                float a = (45f + 90f * i) * Mathf.Deg2Rad;
+                var ring = new GameObject($"Spot_Tulou_{i}");
+                ring.transform.SetParent(parent, false);
+                ring.transform.position = new Vector3(Mathf.Cos(a) * 2.85f, 2.65f, 15f + Mathf.Sin(a) * 2.85f);
+                ring.transform.LookAt(new Vector3(0f, 0.80f, 15f));
+
+                var li = ring.AddComponent<Light>();
+                li.type = LightType.Spot;
+                li.spotAngle = 58f;
+                li.intensity = 2.6f;
+                li.range = 10f;
+                li.color = new Color(1f, 0.94f, 0.84f);
+                li.shadows = LightShadows.None;
+            }
+
+            // 顶上这盏原来是 3.6 m 高、62° 的射灯。射灯罩不住下面的院子：
+            // 它离瓦面最近，先照到的是屋面，青瓦被抬成一块浅灰塑料板，
+            // 瓦垄（TulouSkin 的径向图案）也糊成了一片。
+            // 改成挂在瓦檐底下的点光——位置压在屋脊 1.42 m 之下，光只能往院里走，
+            // 照亮天井、祖堂和三面回廊，屋面照不到，青瓦才留得住那个"近黑"。
+            var tulouTop = new GameObject("Light_TulouCourt");
+            tulouTop.transform.SetParent(parent, false);
+            tulouTop.transform.position = new Vector3(0f, 1.22f, 15f);
+
+            var topLight = tulouTop.AddComponent<Light>();
+            topLight.type = LightType.Point;
+            topLight.intensity = 1.15f;
+            topLight.range = 2.7f;
+            topLight.color = new Color(1f, 0.95f, 0.87f);
+            topLight.shadows = LightShadows.None;
         }
 
         // ---------- 顶部灯具与灯光开关 ----------

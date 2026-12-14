@@ -63,3 +63,6 @@ Assets/_Project/Art/Textures/Generated/中国画横幅长卷_*.png.meta
 
 # 批处理日志、探针输出、临时资产，不入库
 _tmp/
+
+# 批处理命令行直接重定向出来的日志（logs 落在工程根，不是 _tmp/ 里）
+_tmp*.log

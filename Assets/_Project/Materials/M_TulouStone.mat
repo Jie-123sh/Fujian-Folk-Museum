@@ -33,13 +33,13 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _BumpScale: 0.5
+    - _BumpScale: 0.9
     - _EmissionStrength: 0
-    - _Glossiness: 0.14
+    - _Glossiness: 0.16
     - _Metallic: 0
     - _TextureStrength: 0.85
-    - _Tiling: 1.1
+    - _Tiling: 2.8
     m_Colors:
-    - _Color: {r: 0.7764706, g: 0.7607843, b: 0.72156864, a: 1}
+    - _Color: {r: 0.6117647, g: 0.5921569, b: 0.54901963, a: 1}
     - _HighlightColor: {r: 1, g: 0.85, b: 0.5, a: 1}
   m_BuildTextureStacks: []

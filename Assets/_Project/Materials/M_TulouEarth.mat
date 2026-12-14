@@ -8,7 +8,7 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: M_TulouEarth
-  m_Shader: {fileID: 4800000, guid: 955922420ff42ab41ab9ee6342097e6b, type: 3}
+  m_Shader: {fileID: 4800000, guid: 08a89faeb3b0a9244a67d5c0246289b8, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
@@ -33,13 +33,21 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _BumpScale: 0.5
+    - _ArcMeters: 7.54
+    - _BumpScale: 0.12
+    - _Channel: 0
+    - _Course: 0
+    - _Detail: 1
     - _EmissionStrength: 0
     - _Glossiness: 0.03
+    - _HeightMeters: 1.0849999
+    - _Layer: 57
     - _Metallic: 0
+    - _Pattern: 0
     - _TextureStrength: 0.85
-    - _Tiling: 2.4
+    - _Tiling: 5
     m_Colors:
-    - _Color: {r: 0.9490196, g: 0.8666667, b: 0.72156864, a: 1}
+    - _Color: {r: 0.6901961, g: 0.5137255, b: 0.29411766, a: 1}
     - _HighlightColor: {r: 1, g: 0.85, b: 0.5, a: 1}
+    - _Tint2: {r: 0.37254903, g: 0.2784314, b: 0.14901961, a: 1}
   m_BuildTextureStacks: []
