@@ -10,9 +10,16 @@
 | **Ocean Waves** | 海厅环境声 `amb_sea.ogg` | Jasinski | https://opengameart.org/content/beach-ocean-waves | CC0 |
 | **Fireplace Sound Loop** | 茶厅炭焙火声 `amb_fire.ogg` | （见原页） | https://opengameart.org/content/fireplace-sound-loop | CC0 |
 | **Wind Whoosh Loop** | 山厅山风 `amb_wind.ogg` | （见原页） | https://opengameart.org/content/wind-whoosh-loop | CC0 |
-| **Crowd Shouting/Speaking Ambience** | 门厅与厝厅人声 `amb_crowd.ogg` | （见原页） | https://opengameart.org/content/crowd-shoutingspeaking-ambience | CC0 |
+| **Crowd Shouting/Speaking Ambience** | 厝厅人声 `amb_crowd.ogg` | （见原页） | https://opengameart.org/content/crowd-shoutingspeaking-ambience | CC0 |
 | **Dripping Water / Dungeon Ambience** | 备用底噪 `amb_cave.ogg`（暂未挂载） | （见原页） | https://opengameart.org/content/dripping-water-loop | CC0 |
 | **Rain** | 四条走廊雨声 `amb_rain.ogg` | （见原页） | https://opengameart.org/content/rain | CC0 |
+| **Brown Mud 02** | 山厅土楼剖面环墙的夯土材质 `M_TexEarth`（1K 贴图 815 KB） | Poly Haven（Rob Tuytel 等，见原页） | https://polyhaven.com/a/brown_mud_02 | CC0 |
+| **Wood Planks** | 海厅福船船壳 / 船台 / 艉楼的木材质 `M_TexHull` | Poly Haven | https://polyhaven.com/a/wood_planks | CC0 |
+| **Granite Tile 04** | 厝厅石狮与石座的石材质 `M_TexStone` | Poly Haven | https://polyhaven.com/a/granite_tile_04 | CC0 |
+| **Clay Roof Tiles 02** | 厝厅燕尾脊的屋面红瓦材质 `M_TexTile` | Poly Haven | https://polyhaven.com/a/clay_roof_tiles_02 | CC0 |
+| **Brick 4** | 厝厅烟炙红砖与燕尾脊砖体 `M_TexBrick` | Poly Haven | https://polyhaven.com/a/brick_4 | CC0 |
+| **Denim Fabric 03** | 山厅客家蓝衫 `M_TexDenim` | Poly Haven | https://polyhaven.com/a/denim_fabric_03 | CC0 |
+| **Velour Velvet** | 海厅妈祖像红袍 `M_TexRobe` | Poly Haven | https://polyhaven.com/a/velour_velvet | CC0 |
 
 ### 音频处理说明
 
@@ -23,7 +30,21 @@
 | 转码 | ffmpeg → Ogg Vorbis，单声道 44.1 kHz，质量 3 | 环境声不需要立体声与高码率；15 MB → 1.5 MB |
 | 导入设置 | `loadType = Streaming`，不预加载 | 六段底噪若按默认整段解压，会占用几十兆内存，Quest 上直接吃掉大半预算 |
 | 音量 | 厅内 0.28，走廊 0.18 | 底噪必须压在讲解音与交互反馈之下 |
-| 空间化 | `spatialBlend` 0.25–0.35，线性衰减 | 保留方向感，但不至于走到角落就完全没声 |
+| 空间化 | `spatialBlend = 1`（全 3D），线性衰减 | 曾用 0.25–0.35，等价于 65–75% 不随距离衰减的 2D 分量，五厅六廊底噪会满音量叠成一团糊声，12/14 已修复 |
+
+### 贴图接入说明（12/14）
+
+四张 Poly Haven 贴图统一放在 `Assets/_Project/Art/Downloaded/PolyHaven/`，1K JPG。
+
+- 不进原生 UV：器物是 Primitive 拼的，Cube 的默认 UV 一缩放就被拉长。
+  新写了 `ShanhaiBamin/Textured` shader，按世界坐标做三平面投影，任意缩放旋转纹理密度一致
+- 与 `ShanhaiBamin/Gallery` 共用同一套全局变量（`_AmbientTint` / `_GlobalWetness` / `_Highlight`），
+  换厅染色、潮气、悬停高亮行为一致
+- 材质里 `_Color` 取器物基调色、贴图乘上去，`_TextureStrength = 0.85` 留一点固有色，避免照片感太强
+- 每张 diffuse 都配了 `nor_gl` 法线贴图（1K），`_BumpScale` 0.5–0.8；
+  法线强度压得低，一是 Quest 上省一截光照，二是法线的切线空间与网格默认 UV 不完全对齐，
+  强度大了会出现方向不对的高光
+- `denim_fabric` 换成 `denim_fabric_03`：前者中间有一条牛仔裤门襟拉链，贴在传统蓝衫上不对
 
 ## 自建件（无外部来源）
 
@@ -79,6 +100,27 @@
 
 八幅挂展（六条走廊两壁）共用这套图案，材质为 `M_Art01–08`。
 
+### 无缝平铺贴图 5 种（C1，程序合成，无外部来源，12/14）
+
+五张 1024×1024 PNG 由 `Tools/gen_seamless_textures.py`（numpy + Pillow）合成后放在
+`Assets/_Project/Art/Textures/Generated/`。所有噪声都是周期格点插值（格点下标取模），
+图案在 x / y 两个方向都是周期的，任意整数倍平移后接缝自然对得上，不是靠羽化或镜像凑的。
+
+| 文件 | 画的是什么 | 对应 Surface 图案 / 用在哪面墙 |
+|---|---|---|
+| `Seamless_Plaster.png` | 白灰墙：米白底 + 抹灰刀路竖纹 + 细颗粒 | 图案 0 墙身 |
+| `Seamless_FloorTile.png` | 青灰方砖：4×4 块 / 图，6–8 px 勾缝，逐块明暗差 | 图案 1 地面 |
+| `Seamless_WoodPlank.png` | 穿斗木构：顺纹木板 4 条 / 图，板缝 + 木节 | 图案 2 / 4 天花、望板 |
+| `Seamless_RammedEarth.png` | 夯土墙：十道水平夯层 + 草筋短条 | 图案 3 土楼墙 |
+| `Seamless_RedBrick.png` | 闽南红砖：8 皮错缝顺砌 + 浅灰砂浆缝 + 逐块色差 | 图案 0 红砖墙裙 |
+
+导入规则：`ResourceImportRules.cs` 对 `Seamless_` 前缀单独设为 Repeat + mipmap + 4×各向异性 + 压缩；
+同一目录下的天空远景图仍走 Clamp + 无 mipmap + 不压缩。`AssetCheck.cs` 已增加这五张的存在性与 Wrap/Mipmap 检查。
+
+边界说明：`Surface.shader` 的注释明确写了「为什么不用贴图」（世界坐标程序化图案，拐角自动接上、换厅不用重排 UV），
+因此 C1 只把可用贴图落盘登记，不改 Surface 材质接线；若后续要贴图化，按上表的图案编号对应替换即可。
+
+
 ### 展品清单网络核对（2026-12-12）
 
 
@@ -103,6 +145,25 @@
 
 为什么不用 CC0 采样：器物模型本身是按统一色板自拼的，声音也要能对得上——夯杵要多闷、研磨要多粗，采样库里能挑到的往往是"别的馆"的音色。合成件每个参数都可复现，改一句代码就能重出。
 
+### 茶厅 / 厝厅 / 海厅器物音效（程序合成，无外部采样，12/14）
+
+D2 把器物级音效从山厅 5 段补齐到 15 段。新加的 10 段由 `Tools/gen_artifact_audio.py`（随工程一同提交，numpy + ffmpeg）合成，不下载、不采样，授权登记为自建。
+
+| 文件 | 对应器物 | 合成方式 | 时长 |
+|---|---|---|---|
+| `z2_roaster.ogg` | 茶厅 焙茶笼 | 2.6–6.2 kHz 带通噪声做炭火细声，叠 7 次 190–250 Hz 短促竹篾吱呀 | 6.0 s |
+| `z2_sieve.ogg` | 茶厅 茶筛 | 5 Hz 往复的 1.2–4.2 kHz 噪声包络，偶发 500–1400 Hz 竹圈轻磕 | 6.0 s |
+| `z2_bowl.ogg` | 茶厅 建盏 | 两次指节敲击：523/787/1176/1569/2093 Hz 非谐分音各自衰减，尾音最长 2.4 s | 6.0 s |
+| `z2_pan.ogg` | 茶厅 炒茶锅 | 88/176/263 Hz 低嗡 + 慢速调幅；3.0–7.5 kHz 噪声嘶声 + 12 次细碎爆点 | 6.0 s |
+| `z2_basket.ogg` | 茶厅 竹焙篓 | 5 次 150–200 Hz 竹篾挤压吱呀 + 0.9–3 kHz 透风噪声 | 6.0 s |
+| `z3_ridge.ogg` | 厝厅 燕尾脊 | 0.5–2 kHz 风声 + 6 次 1.35–3.7 kHz 剪瓷片轻碰分音 | 6.0 s |
+| `z3_brick.ogg` | 厝厅 烟炙红砖 | 4 次 300–390 Hz 闷响 + 250–1300 Hz 短噪声，干、短、不脆 | 6.0 s |
+| `z3_stone.ogg` | 厝厅 天井石 | 6 滴水声：900→480 Hz 下滑音 + 180 Hz "咚"，0.14 s 后 35% 回声；300–1.1 kHz 空气底噪 | 6.0 s |
+| `z4_net.ogg` | 海厅 手抄网 | 120–900 Hz 海面起伏 + 3 次 130–180 Hz 麻线受绷吱呀 + 2.5–6 kHz 网线细响 | 6.0 s |
+| `z4_head.ogg` | 海厅 蟳埔女头饰 | 9 次 2.1–3.7 kHz 银簪/贝壳叮当（各带 1.47× 与 2.09× 分音），1.5–4 kHz 细底噪 | 6.0 s |
+
+合成方法要点：频带噪声用整段 FFT 滤波，天然按循环周期构造；点状事件按环形下标写入，尾巴绕回开头，循环无接缝。输出 48 kHz 单声道 Vorbis（`libvorbis -q:a 4`）。导入设置复用 `ResourceImportRules.cs` 对 `/Resources/Audio/` 的统一规则（Streaming、PreserveSampleRate）。十段分别在 `HallArtifacts.TeaModels.cs`（茶厅 5 件）和 `HallArtifacts.Far.cs`（燕尾脊、红砖、天井石、手抄网、头饰）的收尾处挂 `AddProximityAudio`，走近触发、离开 1.5 s 淡出由 `ExhibitPoint` 统一负责。`AssetCheck.cs` 的音频清单同步从 12 项扩到 22 项。
+
 ### 门厅入馆序（程序合成 + 程序化版面，无外部来源）
 
 门厅介绍环节三件套：馆名匾、西墙导览图墙、开馆磬。匾与导览图的文字为排版文字（构建期画布），平面图由基础几何体按真实厅位比例拼出，无外部图片。开馆磬由 `Tools/gen_z0_intro.py`（随工程一同提交）合成。
@@ -112,6 +173,16 @@
 | `z0_bell.ogg` | 开馆磬（进馆即响，两短一长） | 520 Hz 磬：基频 + 2.76 / 5.40 非谐分音各自衰减，叠敲击噪声与前两声 0.16 s 回声；第三声 260 Hz 低八度、余音 1.8 s | 9.0 s |
 
 转码与原环境声一致：ffmpeg → Ogg Vorbis 单声道 44.1 kHz；导入设置由 `ResourceImportRules.cs` 统一设为 Streaming。
+
+### 门厅背景底噪（程序合成，无外部来源，12/14）
+
+门厅原先挂的是 `amb_crowd.ogg`（人群喧哗采样），走进馆先听见一片喊话声，压过开馆磬也把入馆气氛变成菜市场；现改为纯合成的 `amb_intro.ogg`，由 `Tools/gen_intro_ambience.py`（numpy + ffmpeg）生成，登记为自建，`amb_crowd.ogg` 只留给厝厅市井人声。
+
+| 文件 | 用途 | 合成方式 | 时长 |
+|---|---|---|---|
+| `amb_intro.ogg` | 门厅环境声（静场暖色铺底） | D 大调空五度＋三音（73.42 / 110 / 146.83 / 185 / 293.66 Hz）双正弦轻微失谐 + 慢速 LFO；180–1800 Hz 的 1/f^0.85 空气噪声压在 −35 dB 量级；26 s 生成后末尾 2 s 等功率交叠，得到 24 s 无缝循环 | 24.0 s |
+
+响度：峰值 0.30、均值 −20.5 dB（比原 `amb_crowd` 的 −14.4 dB 低约 6 dB），`SceneBuilder` 的 `BuildRoomAmbience` 仍按厅级底噪 0.28 播放。
 
 ### 海厅 / 厝厅远景（程序生成图，无外部来源）
 

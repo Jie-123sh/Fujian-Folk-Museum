@@ -56,12 +56,16 @@ namespace ShanhaiBamin.EditorTools
             }
 
             // ---- 音频 ----
-            // amb_* 是厅级循环底噪，z1_* 是山厅器物的近距离音效，z0_* 是门厅入馆序。
+            // amb_* 是厅级循环底噪，z0_* 是门厅入馆序，z1..z4_* 是各厅器物的近距离音效。
             // 12/12 之前清单里只有 amb_*，新加的器物音效等于没被检查过。
+            // 12/14 补到 15 段器物音效：z1 山厅5 + z2 茶厅5 + z3 厝厅3 + z4 海厅2。
             string[] clips = {
-                "amb_sea", "amb_fire", "amb_wind", "amb_crowd", "amb_rain", "amb_cave",
+                "amb_sea", "amb_fire", "amb_wind", "amb_crowd", "amb_intro", "amb_rain", "amb_cave",
                 "z0_bell",
                 "z1_rammer", "z1_grind", "z1_cloth", "z1_box", "z1_bamboo",
+                "z2_roaster", "z2_sieve", "z2_bowl", "z2_pan", "z2_basket",
+                "z3_ridge", "z3_brick", "z3_stone",
+                "z4_net", "z4_head",
             };
             foreach (var name in clips)
             {
@@ -74,6 +78,27 @@ namespace ShanhaiBamin.EditorTools
 
                 sb.AppendLine($"[音频] {name}：{clip.length:0.0}s，{clip.frequency} Hz，" +
                               $"{clip.channels} 声道，加载类型={clip.loadType}");
+            }
+
+            // ---- C1 无缝贴图 ----
+            // 文件在了还不够：Wrap 要是 Repeat（否则平铺边缘直接断），mipmap 要开
+            // （不然 2 m 外远处闪烁），这两条都在 ResourceImportRules 里按前缀设。
+            string[] seamless = {
+                "Seamless_Plaster", "Seamless_FloorTile", "Seamless_WoodPlank",
+                "Seamless_RammedEarth", "Seamless_RedBrick",
+            };
+            foreach (var name in seamless)
+            {
+                string path = $"Assets/_Project/Art/Textures/Generated/{name}.png";
+                var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+                if (tex == null)
+                {
+                    sb.AppendLine($"[贴图] 缺失：{name}");
+                    continue;
+                }
+                var imp = AssetImporter.GetAtPath(path) as TextureImporter;
+                sb.AppendLine($"[贴图] {name}：{tex.width}×{tex.height}，" +
+                              $"Wrap={imp?.wrapMode}，Mipmap={(imp != null && imp.mipmapEnabled)}");
             }
 
             Debug.Log("[AssetCheck]\n" + sb);

@@ -5,6 +5,120 @@
 
 ---
 
+## 2026-12-14（夜）　门厅背景底噪替换为 amb_intro（程序合成）
+
+门厅原先与厝厅共用 `amb_crowd.ogg`（人群喧哗采样），进馆第一声就是一片喊话声，压过开馆磬；改为 `amb_intro.ogg`：24 s 无缝循环的暖色长音铺底（D 大调，73.42 Hz 起，双正弦轻微失谐 + 慢 LFO）叠低电平空气噪声，峰值 0.30、均值 −20.5 dB。
+
+- 新增 `Tools/gen_intro_ambience.py`（numpy + ffmpeg，48 kHz 单声道 Vorbis）；`amb_crowd.ogg` 留给厝厅人声
+- `SceneBuilder.BuildRoomAmbience` 门厅 clip 映射 `amb_crowd` → `amb_intro`
+- `AssetCheck.cs` 音频清单加入 `amb_intro`
+- `SOURCES.md` 登记自建，并更正环境声空间化说明为全 3D
+- `Main.unity`：仅改门厅 `Ambience` 的 `m_audioClip` 引用
+
+---
+
+## 2026-12-14（深夜）　C1 无缝贴图 5 种
+
+`Tools/gen_seamless_textures.py` 生成 5 张 1024×1024 PNG 到
+`Assets/_Project/Art/Textures/Generated/`：
+
+| 文件 | 用途 |
+|---|---|
+| `Seamless_Plaster.png` | 白灰墙 |
+| `Seamless_FloorTile.png` | 青灰方砖地 |
+| `Seamless_WoodPlank.png` | 穿斗木构 / 望板 |
+| `Seamless_RammedEarth.png` | 夯土墙 |
+| `Seamless_RedBrick.png` | 闽南红砖墙裙 |
+
+- `ResourceImportRules.cs` 按 `Seamless_` 前缀设 Repeat + mipmap + 4×各向异性；天空远景图规则不变
+- `AssetCheck.cs` 增加五张贴图的存在性、尺寸、Wrap、Mipmap 检查
+- `SOURCES.md` 登记为自建；`Surface.shader` 仍保留世界坐标程序化方案，不强行接线
+
+---
+
+## 2026-12-14（深夜）　器物级音效补齐 15 段（D2）
+
+### 新增音效（程序合成，自建）
+`Tools/gen_artifact_audio.py` 一次生成 10 段 48 kHz 单声道 Ogg Vorbis，6 s 循环：
+
+| 文件 | 器物 | 声音 |
+|---|---|---|
+| `z2_roaster.ogg` | 茶厅 焙茶笼 | 炭火细声 + 竹篾受热吱呀 |
+| `z2_sieve.ogg` | 茶厅 茶筛 | 5 Hz 往复筛声 + 竹圈轻磕 |
+| `z2_bowl.ogg` | 茶厅 建盏 | 指节轻敲盏沿的非谐釉响 |
+| `z2_pan.ogg` | 茶厅 炒茶锅 | 铁锅低嗡 + 茶叶细爆 |
+| `z2_basket.ogg` | 茶厅 竹焙篓 | 竹篾挤压吱呀 + 透风细声 |
+| `z3_ridge.ogg` | 厝厅 燕尾脊 | 风擦脊尾 + 剪瓷片轻碰 |
+| `z3_brick.ogg` | 厝厅 烟炙红砖 | 两块砖相碰的闷响 |
+| `z3_stone.ogg` | 厝厅 天井石 | 檐口滴水与石板回声 |
+| `z4_net.ogg` | 海厅 手抄网 | 远处浪头 + 麻线受绷 |
+| `z4_head.ogg` | 海厅 蟳埔女头饰 | 银簪贝壳的细碎叮当 |
+
+### 接线
+- 茶厅 5 件在 `HallArtifacts.TeaModels.cs` 的 `Finish*` 收尾挂 `AddProximityAudio`
+- 厝厅 3 件 + 海厅 2 件在 `HallArtifacts.Far.cs` 对应构建器收尾挂 `AddProximityAudio`
+- `AssetCheck.cs` 音频清单 12 → 22 项（6 底噪 + 入馆序 + 15 器物）
+
+---
+
+## 2026-12-14（晚）　加三组贴图 + 全套法线映射
+
+### 新增贴图（Poly Haven CC0）
+| 贴图 | 用在哪 | 材质 |
+|---|---|---|
+| `brick_4` | 厝厅烟炙红砖 + 燕尾脊砖体 | `M_TexBrick` |
+| `denim_fabric_03` | 山厅客家蓝衫 | `M_TexDenim` |
+| `velour_velvet` | 海厅妈祖像红袍 | `M_TexRobe` |
+
+### 法线贴图
+- 七种材质全部配 1K `nor_gl` 法线贴图，`_BumpScale` 0.5–0.8
+- `Textured.shader` 的 Input 加了 `INTERNAL_DATA`（写了 `o.Normal` 之后 Unity 的硬性要求），
+  世界法线改走 `WorldNormalVector` 取；不改会整片粉红
+
+### 踩的坑
+- `denim_fabric` 中间有一条拉链（牛仔裤门襟），贴在蓝衫上像夹克，换成 `denim_fabric_03` 才干净
+
+### 关于免费模型（试过，没接入）
+- Poly Pizza 的搜索结果页抓不到有效模型 id
+- Sketchfab API 搜 `stone lion` CC0 只有 6 个，全是欧洲石狮（Löwe / Lion sculpture），不是闽南石狮；`mazu` 搜出来是 Mazus 植物
+- Sketchfab 下载要 OAuth 授权，且风格不符；结论是维持 Primitive 自拼，或走 README 的 Sculta / WorkBuddy 生成通道
+
+---
+
+## 2026-12-14（傍晚）　四张 Poly Haven CC0 贴图接入
+
+| 贴图 | 用在哪 | 材质 |
+|---|---|---|
+| `brown_mud_02_diff_1k.jpg` | 山厅土楼剖面 48 段环墙 | `M_TexEarth` |
+| `wood_planks_diff_1k.jpg` | 海厅福船船壳 / 船台 / 艉楼 | `M_TexHull` |
+| `granite_tile_04_diff_1k.jpg` | 厝厅石狮与石座 | `M_TexStone` |
+| `clay_roof_tiles_02_diff_1k.jpg` | 厝厅燕尾脊屋面红瓦 | `M_TexTile` |
+
+- 贴图落在 `Assets/_Project/Art/Downloaded/PolyHaven/`，1K JPG，CC0，已在 `SOURCES.md` 登记
+- 新写 `ShanhaiBamin/Textured` shader：世界空间三平面投影，和 `Gallery` 共用 `_AmbientTint` / `_GlobalWetness` / `_Highlight`
+- 数值：`_TextureStrength = 0.85`，`_Color` 取器物基调色；`_Tiling` 初版设大了（船板 2.6 → 每块 3.8 cm），远看被 mipmap 平均成平色，改到 0.5（每块 20 cm）后才看得出
+
+---
+
+## 2026-12-14（下午）　土楼剖面与福船两件主角大件细化
+
+### 土楼剖面（Z1_06，山厅圆心）
+- 每层 8 道径向房间隔墙（三层共 24 道；顶层矮 0.20 m，避免从瓦顶扎出）
+- 内环回廊墙 24 段，留一个门洞
+- 两部楼梯（各 6 级）
+- 檐口压边 36 段连续成环
+- 圆心祖堂加双柱与香案
+- 删掉了第一版"径向瓦垄 + 小瓦当"（实机看像屋顶撒杂物，且伸出瓦盘）
+
+### 福船（Z4_16，海厅船台）
+- 保留原有船体 / 桅帆 / 艉楼 / 舵的轮廓
+- 补细节：舷墙栏杆柱 14 根、甲板与舱口、五个隔舱顶梁、帆的 5 道竹撑条、
+  前支索与两根侧支索、锚（杆 + 横杆 + 锚爪）、艉楼灯笼（自发光）、
+  船头两侧的龙目（白圈黑瞳）
+- 新增 `HeroPreview`：福船 / 土楼各三角度特写
+
+---
+
 ## 2026-12-14　石狮 / 妈祖像 / 蟳埔女头饰 三件重做
 
 三件都是"人/兽"类展品，原版是几个 Primitive 拼的示意件，读不出形制。

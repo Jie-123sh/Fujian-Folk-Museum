@@ -499,15 +499,15 @@ namespace ShanhaiBamin.EditorTools
 
         /// <summary>
         /// 每个展厅的环境声。对应关系见 SOURCES.md：
-        /// 门厅=人群（进场）、山厅=风（雾中山路）、茶厅=火（炭焙）、
-        /// 厝厅=人群（市井）、海厅=海浪。
+        /// 门厅=静场暖色铺底（进馆先听磬，不放人群）、山厅=风（雾中山路）、
+        /// 茶厅=火（炭焙）、厝厅=人群（市井）、海厅=海浪。
         /// 雨声留给走廊，因为福建多雨，但厅内不该下雨。
         /// </summary>
         static void BuildRoomAmbience(Transform roomRoot, RoomDef r)
         {
             string clipName = r.index switch
             {
-                0 => "amb_crowd",   // 门厅：人流与低语
+                0 => "amb_intro",   // 门厅：安静的长音铺底，不抢开馆磬
                 1 => "amb_wind",    // 山厅：山风穿雾
                 2 => "amb_fire",    // 茶厅：炭焙火声
                 3 => "amb_crowd",   // 厝厅：市井人声
@@ -535,7 +535,10 @@ namespace ShanhaiBamin.EditorTools
             src.clip = clip;
             src.loop = true;
             src.playOnAwake = true;
-            src.spatialBlend = 0.35f;   // 略偏 3D，保留方向感但不至于走进角落就没声
+            // 必须全 3D（spatialBlend = 1）。这个参数是 0~1 的 2D/3D 混合权重：
+            // 0.35 的意思不是「偏 3D」，而是 65% 不随距离衰减——五个厅的底噪
+            // 会同时以接近满音量叠在一起，进门就是一团嘈杂的糊声。
+            src.spatialBlend = 1f;
             src.rolloffMode = AudioRolloffMode.Linear;
             src.minDistance = r.width * 0.6f;
             src.maxDistance = r.width * 1.8f;
@@ -877,7 +880,8 @@ namespace ShanhaiBamin.EditorTools
                 src.clip = rain;
                 src.loop = true;
                 src.playOnAwake = true;
-                src.spatialBlend = 0.25f;
+                // 同 BuildRoomAmbience：全 3D 才随距离衰减；0.25 会让六条走廊的雨声满音量叠在一起
+                src.spatialBlend = 1f;
                 src.rolloffMode = AudioRolloffMode.Linear;
                 src.minDistance = 3f;
                 src.maxDistance = 12f;
