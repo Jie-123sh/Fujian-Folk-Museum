@@ -5,6 +5,31 @@
 
 ---
 
+## 2026-12-14（深夜）　器物级音效补齐 15 段（D2）
+
+### 新增音效（程序合成，自建）
+`Tools/gen_artifact_audio.py` 一次生成 10 段 48 kHz 单声道 Ogg Vorbis，6 s 循环：
+
+| 文件 | 器物 | 声音 |
+|---|---|---|
+| `z2_roaster.ogg` | 茶厅 焙茶笼 | 炭火细声 + 竹篾受热吱呀 |
+| `z2_sieve.ogg` | 茶厅 茶筛 | 5 Hz 往复筛声 + 竹圈轻磕 |
+| `z2_bowl.ogg` | 茶厅 建盏 | 指节轻敲盏沿的非谐釉响 |
+| `z2_pan.ogg` | 茶厅 炒茶锅 | 铁锅低嗡 + 茶叶细爆 |
+| `z2_basket.ogg` | 茶厅 竹焙篓 | 竹篾挤压吱呀 + 透风细声 |
+| `z3_ridge.ogg` | 厝厅 燕尾脊 | 风擦脊尾 + 剪瓷片轻碰 |
+| `z3_brick.ogg` | 厝厅 烟炙红砖 | 两块砖相碰的闷响 |
+| `z3_stone.ogg` | 厝厅 天井石 | 檐口滴水与石板回声 |
+| `z4_net.ogg` | 海厅 手抄网 | 远处浪头 + 麻线受绷 |
+| `z4_head.ogg` | 海厅 蟳埔女头饰 | 银簪贝壳的细碎叮当 |
+
+### 接线
+- 茶厅 5 件在 `HallArtifacts.TeaModels.cs` 的 `Finish*` 收尾挂 `AddProximityAudio`
+- 厝厅 3 件 + 海厅 2 件在 `HallArtifacts.Far.cs` 对应构建器收尾挂 `AddProximityAudio`
+- `AssetCheck.cs` 音频清单 12 → 22 项（6 底噪 + 入馆序 + 15 器物）
+
+---
+
 ## 2026-12-14（晚）　加三组贴图 + 全套法线映射
 
 ### 新增贴图（Poly Haven CC0）

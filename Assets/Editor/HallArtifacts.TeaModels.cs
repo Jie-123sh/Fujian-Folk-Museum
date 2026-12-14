@@ -135,6 +135,7 @@ namespace ShanhaiBamin.EditorTools
                 "毛竹", "竹篾编制，笼底留炭火孔");
             WireExhibit(root, info, 2.0f);
             MakeCrank(root, Vector3.up, 540f, springBack: false);
+            AddProximityAudio(root, "z2_roaster", 0.42f);
         }
 
         static void FinishTeaSieve(Transform root)
@@ -145,6 +146,7 @@ namespace ShanhaiBamin.EditorTools
                 "竹篾·细绢", "双层篾圈绷绢，按筛目分级");
             WireExhibit(root, info, 2.0f);
             MakeCrank(root, Vector3.up, 360f, springBack: true);
+            AddProximityAudio(root, "z2_sieve", 0.40f);
         }
 
         static void FinishJianBowl(Transform root)
@@ -155,6 +157,7 @@ namespace ShanhaiBamin.EditorTools
                 "铁胎黑釉", "龙窑柴烧，窑变出兔毫油滴");
             WireExhibit(root, info, 1.6f);
             MakeGrabbable(root, info, inspect: true, anchorDistance: 0.28f);
+            AddProximityAudio(root, "z2_bowl", 0.38f);
         }
 
         static void FinishTeaPan(Transform root)
@@ -165,6 +168,7 @@ namespace ShanhaiBamin.EditorTools
                 "生铁", "翻砂浇铸，锅底厚、锅沿薄");
             WireExhibit(root, info, 1.8f);
             MakeGrabbable(root, info, inspect: true, anchorDistance: 0.35f);
+            AddProximityAudio(root, "z2_pan", 0.45f);
         }
 
         static void FinishTeaBasket(Transform root)
@@ -175,6 +179,7 @@ namespace ShanhaiBamin.EditorTools
                 "毛竹", "六角眼编法，篓口加盖");
             WireExhibit(root, info, 2.0f);
             MakeGrabbable(root, info, inspect: true, anchorDistance: 0.55f);
+            AddProximityAudio(root, "z2_basket", 0.40f);
         }
     }
 }
