@@ -65,10 +65,9 @@ namespace ShanhaiBamin.EditorTools
             // 留言台朝北：从北门进来正对着它，写东西的人挡不住后面看结语墙的
             BuildDesk(museumRoot, new Vector3(TailX - 4.6f, 0f, 32.6f), new Vector3(0f, 0f, 1f));
 
-            // 长凳在东侧、斜对着结语墙（坐下去抬眼就是那两句话）
-            // 12/13 深夜：原来的位置 (33.6, 32.6) 正好横在文创店和厅心之间，
-            // 从门口看进去板凳像翻倒在过道上。挪到西侧贴墙，朝东对着货架。
-            BuildBench(museumRoot, new Vector3(26.6f, 0f, 33.4f), new Vector3(0.92f, 0f, -0.39f));
+            // 长凳：贴南墙西段、面朝北。原来斜放在留言台旁边（(26.6, 33.4)），
+            // 既横在从北门进来的动线上，又和留言台挤成一堆；贴墙后让出厅心的通道。
+            BuildBench(museumRoot, new Vector3(25.2f, 0f, 29.45f), new Vector3(0f, 0f, 1f));
 
             BuildQiaopi(museumRoot);
             BuildWashLamps(museumRoot);

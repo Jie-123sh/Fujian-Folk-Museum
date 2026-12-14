@@ -159,20 +159,65 @@ namespace ShanhaiBamin.EditorTools
             EnsureTexturedMaterials();
             var root = MakeArtifact(plinthRoot, index, "Artifact_IndigoShirt");
 
-            Part(root, "Body", PrimitiveType.Cube,
-                new Vector3(0f, 0.40f, 0f), new Vector3(0.58f, 0.8f, 0.04f), matDenimTex, new Vector3(-8f, 0f, 0f));
-            // 袖子往衣身里收了 3 厘米、外翻角从 12° 收到 8°：
-            // 原来两个袖只跟衣身叠 2 厘米，插肩处留出一条缝，正视像两片布浮在衣服两边
-            Part(root, "Sleeve_L", PrimitiveType.Cube,
-                new Vector3(-0.32f, 0.58f, 0.03f), new Vector3(0.16f, 0.42f, 0.04f), matDenimTex, new Vector3(-8f, 0f, 8f));
-            Part(root, "Sleeve_R", PrimitiveType.Cube,
-                new Vector3(0.32f, 0.58f, 0.03f), new Vector3(0.16f, 0.42f, 0.04f), matDenimTex, new Vector3(-8f, 0f, -8f));
-            Part(root, "Collar", PrimitiveType.Cube,
-                new Vector3(0f, 0.83f, 0.04f), new Vector3(0.14f, 0.05f, 0.05f), matDenimTex, Vector3.zero);
+            // 深一号的靛蓝做襟线、袖口与领：衣身换了织物贴图，这些细节用纯色压边才读得出边界
+            var trim = LoadOrCreate("M_ArtIndigoTrim", Palette.Hex("#1C2F49"));
 
-            // 衣架横杆：没有它蓝衫像一块悬空的布
-            Part(root, "Hanger", PrimitiveType.Cylinder,
-                new Vector3(0f, 0.88f, -0.02f), new Vector3(0.03f, 0.36f, 0.03f), matWood, new Vector3(0f, 0f, 90f));
+            // 衣身前倾 8°，像真挂在衣架上；所有贴在衣身正面的部件都用同一个姿态对齐
+            var lean = Quaternion.Euler(-8f, 0f, 0f);
+            var bodyCenter = new Vector3(0f, 0.40f, 0f);
+            Vector3 OnBody(float x, float y, float z) => bodyCenter + lean * new Vector3(x, y, z);
+
+            Part(root, "Body", PrimitiveType.Cube, bodyCenter,
+                new Vector3(0.50f, 0.78f, 0.04f), matDenimTex, new Vector3(-8f, 0f, 0f));
+            // 下摆往外阔 2 cm：直身衣服也是下摆比胸口宽
+            Part(root, "Hem", PrimitiveType.Cube, OnBody(0f, -0.35f, 0f),
+                new Vector3(0.54f, 0.08f, 0.042f), matDenimTex, new Vector3(-8f, 0f, 0f));
+            // 肩线：把衣身与袖子之间那条缝盖住（原来两片布浮在身子两边）
+            Part(root, "Shoulder", PrimitiveType.Cube, OnBody(0f, 0.35f, 0.001f),
+                new Vector3(0.56f, 0.06f, 0.045f), matDenimTex, new Vector3(-8f, 0f, 0f));
+
+            // 大襟（右衽）：一条窄襟线从领口落到右肋，襟上三颗布纽。
+            // 观众站在展台局部 -Z 一侧，所以"正面"是负 Z；写在正 Z 会整面看不见。
+            Part(root, "Placket", PrimitiveType.Cube, OnBody(0.10f, -0.02f, -0.022f),
+                new Vector3(0.026f, 0.62f, 0.006f), trim, new Vector3(-8f, 0f, 0f));
+            foreach (float by in new[] { 0.22f, 0.0f, -0.22f })
+            {
+                Part(root, "Button", PrimitiveType.Sphere, OnBody(0.10f, by, -0.027f),
+                    new Vector3(0.022f, 0.022f, 0.010f), matBrass, Vector3.zero);
+            }
+
+            // 立领：两片斜领围出一个 V 口
+            foreach (var cs in new[] { -1f, 1f })
+            {
+                Part(root, cs < 0 ? "Collar_L" : "Collar_R", PrimitiveType.Cube,
+                    OnBody(cs * 0.055f, 0.395f, -0.02f),
+                    new Vector3(0.11f, 0.04f, 0.05f), trim, new Vector3(-8f, 0f, cs * 26f));
+            }
+
+            // 袖子拆成上袖 + 袖口两段：上袖略窄，袖口收一圈深色边。
+            // 袖口必须落在上袖的下端延长线上——之前写成了往外平移，看着像侧边贴了两块小牌子
+            foreach (var ss in new[] { -1f, 1f })
+            {
+                var side = ss < 0 ? "L" : "R";
+                Part(root, $"Sleeve_{side}", PrimitiveType.Cube,
+                    new Vector3(ss * 0.295f, 0.62f, 0.02f), new Vector3(0.14f, 0.32f, 0.04f),
+                    matDenimTex, new Vector3(-8f, 0f, ss * -9f));
+                Part(root, $"Cuff_{side}", PrimitiveType.Cube,
+                    new Vector3(ss * 0.2645f, 0.427f, 0.02f), new Vector3(0.15f, 0.07f, 0.045f),
+                    trim, new Vector3(-8f, 0f, ss * -9f));
+            }
+
+            // 衣架：两根斜臂 + 颈柱 + 挂钩，不再是光秃秃一根横杆
+            Part(root, "Hanger_L", PrimitiveType.Cube, new Vector3(-0.15f, 0.845f, -0.02f),
+                new Vector3(0.30f, 0.025f, 0.025f), matWood, new Vector3(0f, 0f, 12f));
+            Part(root, "Hanger_R", PrimitiveType.Cube, new Vector3(0.15f, 0.845f, -0.02f),
+                new Vector3(0.30f, 0.025f, 0.025f), matWood, new Vector3(0f, 0f, -12f));
+            Part(root, "Hanger_Neck", PrimitiveType.Cube, new Vector3(0f, 0.885f, -0.02f),
+                new Vector3(0.035f, 0.06f, 0.028f), matWood, Vector3.zero);
+            Part(root, "Hanger_Hook", PrimitiveType.Cylinder, new Vector3(0f, 0.945f, -0.02f),
+                new Vector3(0.012f, 0.04f, 0.012f), matBrass, Vector3.zero);
+            Part(root, "Hanger_HookTip", PrimitiveType.Cube, new Vector3(0.02f, 0.99f, -0.02f),
+                new Vector3(0.04f, 0.012f, 0.012f), matBrass, new Vector3(0f, 0f, 30f));
 
             FitCollider(root);
             var info = MakeInfo("Z1_03_IndigoShirt", "客家蓝衫", "民国", "闽西客家",
@@ -214,14 +259,46 @@ namespace ShanhaiBamin.EditorTools
         {
             var root = MakeArtifact(plinthRoot, index, "Artifact_GrainBasket");
 
-            Part(root, "Body", PrimitiveType.Cylinder,
-                new Vector3(0f, 0.24f, 0f), new Vector3(0.6f, 0.24f, 0.6f), matBamboo, Vector3.zero);
-            Part(root, "Rim", PrimitiveType.Cylinder,
-                new Vector3(0f, 0.49f, 0f), new Vector3(0.64f, 0.03f, 0.64f), matBamboo, Vector3.zero);
-            Part(root, "Handle_L", PrimitiveType.Cylinder,
-                new Vector3(-0.3f, 0.55f, 0f), new Vector3(0.04f, 0.06f, 0.04f), matWood, Vector3.zero);
-            Part(root, "Handle_R", PrimitiveType.Cylinder,
-                new Vector3(0.3f, 0.55f, 0f), new Vector3(0.04f, 0.06f, 0.04f), matWood, Vector3.zero);
+            const float R = 0.30f;
+            const float H = 0.48f;
+
+            // 箩身缩 6 mm，好让竖篾浮在外面——原来是一根光溜溜的圆柱，
+            // 看不出是竹编的，也分不出篾条的层次
+            Part(root, "Body", PrimitiveType.Cylinder, new Vector3(0f, H * 0.5f, 0f),
+                new Vector3((R - 0.006f) * 2f, H * 0.5f, (R - 0.006f) * 2f), matBamboo, Vector3.zero);
+
+            // 口沿一圈更粗的篾，底下再加一道底箍
+            Part(root, "Rim", PrimitiveType.Cylinder, new Vector3(0f, H + 0.018f, 0f),
+                new Vector3(R * 2f + 0.03f, 0.035f, R * 2f + 0.03f), matBamboo, Vector3.zero);
+            Part(root, "Foot", PrimitiveType.Cylinder, new Vector3(0f, 0.012f, 0f),
+                new Vector3(R * 2f + 0.02f, 0.012f, R * 2f + 0.02f), matWood, Vector3.zero);
+
+            // 三道横篾：颜色压深，把「一层一层编上去」的层次读出来
+            foreach (float bandY in new[] { 0.14f, 0.27f, 0.39f })
+            {
+                Part(root, "Band", PrimitiveType.Cylinder, new Vector3(0f, bandY, 0f),
+                    new Vector3(R * 2f + 0.012f, 0.009f, R * 2f + 0.012f), matWood, Vector3.zero);
+            }
+
+            // 18 根竖篾：绕一圈，相邻两根之间留出篾缝
+            for (int i = 0; i < 18; i++)
+            {
+                float a = i * (Mathf.PI * 2f / 18f);
+                Part(root, $"Rib_{i}", PrimitiveType.Cube,
+                    new Vector3(Mathf.Cos(a) * (R - 0.004f), H * 0.5f, Mathf.Sin(a) * (R - 0.004f)),
+                    new Vector3(0.012f, H - 0.04f, 0.018f), matBamboo,
+                    new Vector3(0f, -a * Mathf.Rad2Deg, 0f));
+            }
+
+            // 提梁：两根立柱 + 一根横梁，替代原来那两个小凸起
+            foreach (var ps in new[] { -1f, 1f })
+            {
+                Part(root, ps < 0 ? "Post_L" : "Post_R", PrimitiveType.Cylinder,
+                    new Vector3(ps * 0.27f, H + 0.065f, 0f), new Vector3(0.035f, 0.055f, 0.035f),
+                    matWood, Vector3.zero);
+            }
+            Part(root, "Handle", PrimitiveType.Cylinder, new Vector3(0f, H + 0.14f, 0f),
+                new Vector3(0.04f, 0.28f, 0.04f), matWood, new Vector3(0f, 0f, 90f));
 
             FitCollider(root);
             var info = MakeInfo("Z1_05_GrainBasket", "竹编谷箩", "民国", "闽西客家",
