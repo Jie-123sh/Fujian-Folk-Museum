@@ -60,7 +60,7 @@ namespace ShanhaiBamin.EditorTools
             // 12/12 之前清单里只有 amb_*，新加的器物音效等于没被检查过。
             // 12/14 补到 15 段器物音效：z1 山厅5 + z2 茶厅5 + z3 厝厅3 + z4 海厅2。
             string[] clips = {
-                "amb_sea", "amb_fire", "amb_wind", "amb_crowd", "amb_rain", "amb_cave",
+                "amb_sea", "amb_fire", "amb_wind", "amb_crowd", "amb_intro", "amb_rain", "amb_cave",
                 "z0_bell",
                 "z1_rammer", "z1_grind", "z1_cloth", "z1_box", "z1_bamboo",
                 "z2_roaster", "z2_sieve", "z2_bowl", "z2_pan", "z2_basket",
