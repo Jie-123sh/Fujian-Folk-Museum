@@ -529,7 +529,10 @@ namespace ShanhaiBamin.EditorTools
             src.clip = clip;
             src.loop = true;
             src.playOnAwake = true;
-            src.spatialBlend = 0.35f;   // 略偏 3D，保留方向感但不至于走进角落就没声
+            // 必须全 3D（spatialBlend = 1）。这个参数是 0~1 的 2D/3D 混合权重：
+            // 0.35 的意思不是「偏 3D」，而是 65% 不随距离衰减——五个厅的底噪
+            // 会同时以接近满音量叠在一起，进门就是一团嘈杂的糊声。
+            src.spatialBlend = 1f;
             src.rolloffMode = AudioRolloffMode.Linear;
             src.minDistance = r.width * 0.6f;
             src.maxDistance = r.width * 1.8f;
@@ -841,7 +844,8 @@ namespace ShanhaiBamin.EditorTools
                 src.clip = rain;
                 src.loop = true;
                 src.playOnAwake = true;
-                src.spatialBlend = 0.25f;
+                // 同 BuildRoomAmbience：全 3D 才随距离衰减；0.25 会让六条走廊的雨声满音量叠在一起
+                src.spatialBlend = 1f;
                 src.rolloffMode = AudioRolloffMode.Linear;
                 src.minDistance = 3f;
                 src.maxDistance = 12f;
