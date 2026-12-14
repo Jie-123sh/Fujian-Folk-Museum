@@ -347,6 +347,7 @@ namespace ShanhaiBamin.EditorTools
                 "工字脊三层叠砌，束腰贴剪瓷雕，尾端起翘约 80° 后分叉成燕尾");
             WireExhibit(root, info, 2.2f);
             MakeGrabbable(root, info, inspect: true, anchorDistance: 0.55f);
+            AddProximityAudio(root, "z3_ridge", 0.42f);
         }
 
         /// <summary>
@@ -627,6 +628,7 @@ namespace ShanhaiBamin.EditorTools
                 "闽南红壤黏土", "砖窑闷水成红色，砖面留斜纹");
             WireExhibit(root, info, 1.8f);
             MakeGrabbable(root, info, inspect: true, anchorDistance: 0.3f);
+            AddProximityAudio(root, "z3_brick", 0.40f);
         }
 
         /// <summary>
@@ -841,6 +843,7 @@ namespace ShanhaiBamin.EditorTools
                 "花岗岩", "条石铺砌，中间留排水孔");
             WireExhibit(root, info, 2.0f);
             MakeGrabbable(root, info, inspect: true, anchorDistance: 0.5f);
+            AddProximityAudio(root, "z3_stone", 0.42f);
         }
 
         // ================= 海厅 · 闽南沿海 =================
@@ -1160,6 +1163,7 @@ namespace ShanhaiBamin.EditorTools
                 "麻线·杉木柄", "手工打结，钢圈绷口，兜底收成一撮");
             WireExhibit(root, info, 2.2f);
             MakeGrabbable(root, info, inspect: true, anchorDistance: 0.75f);
+            AddProximityAudio(root, "z4_net", 0.42f);
         }
 
         /// <summary>
@@ -1472,6 +1476,7 @@ namespace ShanhaiBamin.EditorTools
                 "螺旋髻四层，花环由内向外四圈、花色交错，垂花六串");
             WireExhibit(root, info, 1.8f);
             MakeGrabbable(root, info, inspect: true, anchorDistance: 0.32f);
+            AddProximityAudio(root, "z4_head", 0.40f);
         }
 
         /// <summary>20 海螺号：出海号令，螺声一响全村知道船要走了。</summary>
