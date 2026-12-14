@@ -2,9 +2,9 @@
 # 把 DemoFilm 录出的 PNG 序列合成 mp4。
 #
 # 用法（在工程根目录）：
-#   tools/film_encode.sh                       # 双语字幕版：film/      → 03_Submission/视频/双语字幕_bilingual
-#   tools/film_encode.sh --src en              # 全英文版：  film_en/   → 03_Submission/视频/全英文_english
-#   tools/film_encode.sh --src none            # 无字幕版：  film_none/ → 03_Submission/视频/无字幕_nosub
+#   tools/film_encode.sh                       # 双语字幕版：film/      → 03_Submission/Video/bilingual
+#   tools/film_encode.sh --src en              # 全英文版：  film_en/   → 03_Submission/Video/english
+#   tools/film_encode.sh --src none            # 无字幕版：  film_none/ → 03_Submission/Video/no_subtitles
 #   tools/film_encode.sh --only 02_mountain               # 只出这一段（可跟 --src/--out）
 #
 # 三版来自同一份 exe 的两条启动参数：-lang:en|zh|both 与 -sub:bi|en|none。
@@ -21,12 +21,17 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SUBMIT="${ROOT}/../../03_Submission"
 
 SRC_TAG=""
-OUT_NAME="视频/双语字幕_bilingual"
+OUT_NAME="Video/bilingual"
 ONLY=()
 
 while [ $# -gt 0 ]; do
   case "$1" in
-    --src)  SRC_TAG="$2"; OUT_NAME="视频/$2"; shift 2 ;;   # en → 视频/en
+    --src)  SRC_TAG="$2"; shift 2
+            case "$SRC_TAG" in
+              en)   OUT_NAME="Video/english" ;;
+              none) OUT_NAME="Video/no_subtitles" ;;
+              *)    OUT_NAME="Video/$SRC_TAG" ;;
+            esac ;;
     --out)  OUT_NAME="$2"; shift 2 ;;
     --only) ONLY+=("$2"); shift 2 ;;
     *)      ONLY+=("$1"); shift ;;
