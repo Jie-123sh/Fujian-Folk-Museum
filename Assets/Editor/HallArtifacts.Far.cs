@@ -882,7 +882,93 @@ namespace ShanhaiBamin.EditorTools
             fill.color = new Color(1f, 0.92f, 0.82f);
             fill.shadows = LightShadows.None;
 
+            // ---------- 细节（12/14 补）----------
+            // 原版船体只有 15 个方块，走近看是"箱子船"。这一层不动船体轮廓，
+            // 只补能读出工艺的细节：栏杆柱、舱口、隔舱顶、帆撑条、索具、灯笼、
+            // 船眼、锚。
+
+            // 栏杆柱：舷墙上一排短柱，福船的舷墙是木柱夹板
+            for (int s2 = -1; s2 <= 1; s2 += 2)
+            {
+                for (int i = 0; i < 7; i++)
+                {
+                    Part(root, $"Post_{s2}_{i}", PrimitiveType.Cube,
+                        new Vector3(s2 * 0.78f, 1.14f, -1.05f + i * 0.35f),
+                        new Vector3(0.06f, 0.10f, 0.06f), matBrick, Vector3.zero);
+                }
+            }
+
+            // 甲板与舱口
+            Part(root, "Deck", PrimitiveType.Cube,
+                new Vector3(0f, 0.80f, 0f), new Vector3(1.42f, 0.03f, 2.20f), matWood, Vector3.zero);
+            Part(root, "Hatch", PrimitiveType.Cube,
+                new Vector3(0f, 0.825f, 0.42f), new Vector3(0.50f, 0.03f, 0.62f), matMast, Vector3.zero);
+            Part(root, "HatchRim_F", PrimitiveType.Cube,
+                new Vector3(0f, 0.845f, 0.75f), new Vector3(0.56f, 0.028f, 0.05f), matWood, Vector3.zero);
+            Part(root, "HatchRim_B", PrimitiveType.Cube,
+                new Vector3(0f, 0.845f, 0.09f), new Vector3(0.56f, 0.028f, 0.05f), matWood, Vector3.zero);
+
+            // 隔舱顶：五道横梁，让"水密隔舱"在甲板上看得见
+            for (int i = 0; i < 5; i++)
+            {
+                Part(root, $"Bulkhead_{i}", PrimitiveType.Cube,
+                    new Vector3(0f, 0.815f, -0.86f + i * 0.42f),
+                    new Vector3(1.40f, 0.026f, 0.05f), matMast, Vector3.zero);
+            }
+
+            // 帆撑条：福船的硬帆是一道道竹条撑起来的
+            for (int i = 0; i < 5; i++)
+            {
+                Part(root, $"Batten_{i}", PrimitiveType.Cube,
+                    new Vector3(0f, 1.12f + i * 0.28f, -0.312f),
+                    new Vector3(1.34f, 0.020f, 0.026f), matMast, Vector3.zero);
+            }
+
+            // 索具：桅顶到船首一根前支索、两侧各一根侧支索
+            Part(root, "Stay_Fore", PrimitiveType.Cube,
+                new Vector3(0f, 2.30f, 0.95f), new Vector3(0.018f, 0.018f, 2.05f), matMast, new Vector3(-26f, 0f, 0f));
+            for (int s2 = -1; s2 <= 1; s2 += 2)
+            {
+                Part(root, $"Shroud_{s2}", PrimitiveType.Cube,
+                    new Vector3(s2 * 0.34f, 2.16f, 0.15f), new Vector3(0.016f, 1.20f, 0.016f),
+                    matMast, new Vector3(0f, 0f, s2 * 13f));
+            }
+
+            // 锚：挂在船首侧面
+            Part(root, "AnchorShaft", PrimitiveType.Cube,
+                new Vector3(-0.74f, 0.92f, 1.15f), new Vector3(0.04f, 0.34f, 0.04f), matIron, new Vector3(0f, 0f, 12f));
+            Part(root, "AnchorStock", PrimitiveType.Cube,
+                new Vector3(-0.74f, 1.08f, 1.15f), new Vector3(0.24f, 0.038f, 0.038f), matIron, new Vector3(0f, 0f, 12f));
+            Part(root, "AnchorFluke", PrimitiveType.Cube,
+                new Vector3(-0.74f, 0.74f, 1.15f), new Vector3(0.20f, 0.05f, 0.05f), matIron, new Vector3(0f, 0f, 12f));
+
+            // 艉楼灯笼：夜馆里唯一的暖色点
+            Part(root, "LanternArm", PrimitiveType.Cube,
+                new Vector3(0f, 1.54f, -1.24f), new Vector3(0.03f, 0.18f, 0.03f), matMast, Vector3.zero);
+            var lantern = Part(root, "Lantern", PrimitiveType.Sphere,
+                new Vector3(0f, 1.42f, -1.24f), new Vector3(0.12f, 0.15f, 0.12f), matLantern, Vector3.zero);
+            var lanternMat = new Material(lantern.GetComponent<Renderer>().sharedMaterial) { name = "M_FuchuanLantern" };
+            if (lanternMat.HasProperty("_EmissionColor"))
+            {
+                lanternMat.EnableKeyword("_EMISSION");
+                lanternMat.SetColor("_EmissionColor", new Color(1f, 0.45f, 0.25f) * 1.8f);
+                lanternMat.SetFloat("_EmissionStrength", 1.8f);
+            }
+            lantern.GetComponent<Renderer>().sharedMaterial = lanternMat;
+
+            // 船眼：闽南船头两侧的龙目，白圈黑瞳
+            for (int s2 = -1; s2 <= 1; s2 += 2)
+            {
+                Part(root, $"EyeRing_{s2}", PrimitiveType.Cylinder,
+                    new Vector3(s2 * 0.52f, 0.92f, 1.34f), new Vector3(0.12f, 0.011f, 0.12f),
+                    matSail, new Vector3(90f, 0f, s2 * 14f));
+                Part(root, $"EyePupil_{s2}", PrimitiveType.Cylinder,
+                    new Vector3(s2 * 0.52f, 0.92f, 1.352f), new Vector3(0.06f, 0.013f, 0.06f),
+                    matGlaze, new Vector3(90f, 0f, s2 * 14f));
+            }
+
             FitCollider(root);
+
             var info = MakeInfo("Z4_16_Fuchuan", "福船（1:2 复原）", "明代形制", "闽南沿海",
                 "尖底、水密隔舱，一舱破进水其余舱仍密闭，远洋不沉。船头朝海，出门就是它要去的方向。",
                 "杉木·桐油灰", "水密隔舱，榫接钉合后捻缝");

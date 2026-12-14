@@ -302,6 +302,91 @@ namespace ShanhaiBamin.EditorTools
             Part(root, "Roof", PrimitiveType.Cylinder,
                 new Vector3(0f, 1.93f, 0f), new Vector3(2.84f, 0.10f, 2.84f), matStone, Vector3.zero);
 
+            // ---------- 12/14 细化：每层房间、内环回廊、楼梯、瓦垄 ----------
+            // 原版从缺口看进去是三个空圆盘，读不出"一圈夯土墙里塞满房间"。
+            // 这一层补三样：每层 8 道径向隔墙、内环回廊墙、两部楼梯；
+            // 屋顶再加径向瓦垄与檐口，把"圆楼"从墩子变成楼。
+
+            // 1) 每层 8 道径向隔墙（避开东侧缺口 ±40°）
+            for (int f = 0; f < 3; f++)
+            {
+                float floorY = 0.62f + f * 0.52f;
+
+                for (int k = 0; k < 8; k++)
+                {
+                    float deg = 55f + 35f * k;          // 55°…300°
+                    float a = deg * Mathf.Deg2Rad;
+                    var dir = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+
+                    // 三层顶层的房间矮一截：楼板在 1.66，瓦顶压在 1.93，
+                    // 墙做满 0.42 会从瓦顶里扎出来，屋顶上看着像撒了一地木条。
+                    float h = f == 2 ? 0.20f : 0.42f;
+                    var wall = Part(root, $"Room_{f}_{k}", PrimitiveType.Cube,
+                        new Vector3(dir.x * 0.92f, floorY + h * 0.5f, dir.z * 0.92f),
+                        new Vector3(0.035f, h, 0.74f), matWood, Vector3.zero);
+                    wall.transform.localRotation = Quaternion.LookRotation(dir);
+                }
+            }
+
+            // 2) 内环回廊墙：贴着祖堂那圈，开两个口子当走廊
+            for (int i = 0; i < 24; i++)
+            {
+                float deg = 20f + 320f * i / 23f;
+                if (deg > 150f && deg < 180f)
+                {
+                    continue;   // 留一个门洞
+                }
+
+                float a = deg * Mathf.Deg2Rad;
+                var dir = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+                Part(root, $"InnerWall_{i:00}", PrimitiveType.Cube,
+                    new Vector3(dir.x * 0.60f, 0.95f, dir.z * 0.60f),
+                    new Vector3(0.03f, 1.50f, 0.16f), matWood, Vector3.zero)
+                    .transform.localRotation = Quaternion.LookRotation(dir);
+            }
+
+            // 3) 两部楼梯：从一层到二层、二层到三层，梯段沿半径方向
+            for (int f = 0; f < 2; f++)
+            {
+                float baseY = 0.62f + f * 0.52f;
+                float deg = 195f;
+                float a = deg * Mathf.Deg2Rad;
+                var dir = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+
+                for (int s = 0; s < 6; s++)
+                {
+                    float r = 0.70f + s * 0.095f;
+                    Part(root, $"Stair_{f}_{s}", PrimitiveType.Cube,
+                        new Vector3(dir.x * r, baseY + 0.04f + s * 0.075f, dir.z * r),
+                        new Vector3(0.20f, 0.045f, 0.11f), matWood,
+                        new Vector3(0f, -deg + 90f, 0f));
+                }
+            }
+
+            // 4) 檐口：一整圈压边。
+            // 第一版做的是 24 道径向瓦垄 + 一圈小瓦当，实机看像屋顶上撒了一把杂物，
+            // 而且径向瓦会伸出瓦盘边缘。土楼瓦顶是缓坡、不是硬山，一圈压边足够。
+            for (int i = 0; i < 36; i++)
+            {
+                float deg = i * 10f;
+                float a = deg * Mathf.Deg2Rad;
+                var dir = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+
+                Part(root, $"Eave_{i:00}", PrimitiveType.Cube,
+                    new Vector3(dir.x * 1.395f, 1.955f, dir.z * 1.395f),
+                    new Vector3(0.30f, 0.045f, 0.09f), matStone, Vector3.zero)
+                    .transform.localRotation = Quaternion.LookRotation(dir);
+            }
+
+            // 6) 祖堂前的两根柱与香案
+            for (int s = -1; s <= 1; s += 2)
+            {
+                Part(root, s < 0 ? "AncestralPost_L" : "AncestralPost_R", PrimitiveType.Cylinder,
+                    new Vector3(s * 0.34f, 0.36f, 0.32f), new Vector3(0.05f, 0.30f, 0.05f), matBrass, Vector3.zero);
+            }
+            Part(root, "Altar", PrimitiveType.Cube,
+                new Vector3(0f, 0.30f, 0.40f), new Vector3(0.52f, 0.08f, 0.18f), matBrass, Vector3.zero);
+
             FitCollider(root);
             var info = MakeInfo("Z1_06_Tulou", "土楼剖面模型", "清代形制", "闽西客家",
                 "圆楼三四层，一圈夯土墙里几十间房，中央祖堂祭祖议事——你脚下的这座圆厅，就是照它做的。",
