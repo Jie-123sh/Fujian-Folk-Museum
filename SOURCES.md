@@ -136,7 +136,7 @@ All twenty exhibits were checked one by one against real museum and intangible-h
 - Tea Hall #9 tea caddy → **tea-frying pan**: Wuyi rock tea (Da Hong Pao) processing is a first-batch national intangible heritage, its sequence including "double firing and double rolling"; the Ruiqun Rock Tea Museum's inventory of traditional tools includes a frying pan (`szb.fjjxu.edu.cn/2024/0715/c858a106992/page.htm`, `mingchawenhua.com/html/33/32210.html`)
 - Sea Hall #20 conch horn → **Wangchuan (ship-burning) model**: UNESCO Representative List of the Intangible Cultural Heritage of Humanity, "Wangchuan ceremony and related practices for maintaining the sustainable connection between man and the ocean", most elaborate at Fumei Temple, Quanzhou (`szb.qzwb.com/qzwb/pc/cons/202404/09/content_76335.html`)
 
-The remaining evidence (the Hakka Museum pounded-tea reconstruction, the Shanghang Hakka Genealogy Museum, Yongding tulou construction technique, Jian ware, Quanzhou red-brick houses and the Cai family residence, the 663 objects of the Quanzhou Maritime Museum, the 62 objects of the Xunpu women's custom) is listed in full in section 5 of `05_Final_Project/展品清单_网络核对.md`.
+The remaining evidence (the Hakka Museum pounded-tea reconstruction, the Shanghang Hakka Genealogy Museum, Yongding tulou construction technique, Jian ware, Quanzhou red-brick houses and the Cai family residence, the 663 objects of the Quanzhou Maritime Museum, the 62 objects of the Xunpu women's custom) is listed in full in section 5 of `05_Final_Project/01_Docs/展品清单_网络核对.md`.
 
 ### Mountain Hall object sounds (synthesised, no external samples)
 
