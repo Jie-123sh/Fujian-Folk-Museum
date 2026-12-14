@@ -284,7 +284,7 @@ namespace ShanhaiBamin.EditorTools
                 Part(slope, "Deck", PrimitiveType.Cube,
                     new Vector3(0f, 0f, s * roofDrop * 0.5f),
                     new Vector3(span + 0.20f, 0.022f, roofDrop),
-                    matTileRed, Vector3.zero);
+                    matTileTex, Vector3.zero);
 
                 // 筒瓦垄
                 for (int i = 0; i < 7; i++)
@@ -293,7 +293,7 @@ namespace ShanhaiBamin.EditorTools
                     Part(slope, $"Tile_{i}", PrimitiveType.Cube,
                         new Vector3(x, 0.020f, s * roofDrop * 0.5f),
                         new Vector3(0.05f, 0.020f, roofDrop - 0.02f),
-                        matTileRed, new Vector3(s * 4f, 0f, 0f));
+                        matTileTex, new Vector3(s * 4f, 0f, 0f));
                 }
 
                 // 檐口瓦当（圆片）+ 滴水（菱形，转 45°）
@@ -303,12 +303,12 @@ namespace ShanhaiBamin.EditorTools
                     Part(slope, $"Wadang_{i}", PrimitiveType.Cylinder,
                         new Vector3(x, 0.004f, s * (roofDrop - 0.006f)),
                         new Vector3(0.055f, 0.004f, 0.055f),
-                        matTileRed, new Vector3(90f, 0f, 0f));
+                        matTileTex, new Vector3(90f, 0f, 0f));
 
                     Part(slope, $"Dishui_{i}", PrimitiveType.Cube,
                         new Vector3(x + 0.085f, -0.004f, s * (roofDrop + 0.012f)),
                         new Vector3(0.05f, 0.05f, 0.008f),
-                        matTileRed, new Vector3(0f, 0f, 45f));
+                        matTileTex, new Vector3(0f, 0f, 45f));
                 }
             }
 
@@ -492,6 +492,65 @@ namespace ShanhaiBamin.EditorTools
         }
 
         static Material matCeramicBlue, matCeramicGreen, matTileRed;
+
+        /// <summary>带贴图的材质（Poly Haven CC0）。</summary>
+        static Material matEarthTex, matHullTex, matStoneTex, matTileTex;
+
+        static void EnsureTexturedMaterials()
+        {
+            if (matEarthTex != null)
+            {
+                return;
+            }
+
+            const string dir = "Assets/_Project/Art/Downloaded/PolyHaven/";
+            // 贴图原色混合固有色，所以 _Color 取器物的基调色，不是白色
+            matEarthTex = LoadOrCreateTextured("M_TexEarth", dir + "brown_mud_02_diff_1k.jpg", Palette.Hex("#D8B487"), 0.05f, 0.55f);
+            matHullTex = LoadOrCreateTextured("M_TexHull", dir + "wood_planks_diff_1k.jpg", Palette.Hex("#9A7A4E"), 0.22f, 0.5f);
+            matStoneTex = LoadOrCreateTextured("M_TexStone", dir + "granite_tile_04_diff_1k.jpg", Palette.Hex("#CFCDC8"), 0.18f, 0.9f);
+            matTileTex = LoadOrCreateTextured("M_TexTile", dir + "clay_roof_tiles_02_diff_1k.jpg", Palette.Hex("#C05E45"), 0.12f, 1.1f);
+        }
+
+        /// <summary>建带贴图的材质（ShanhaiBamin/Textured，世界空间三平面投影）。</summary>
+        static Material LoadOrCreateTextured(string name, string texPath, Color tint, float gloss, float tiling)
+        {
+            string matPath = $"Assets/_Project/Materials/{name}.mat";
+            var shader = Shader.Find("ShanhaiBamin/Textured");
+            if (shader == null)
+            {
+                Debug.LogError($"[HallArtifacts] 找不到 ShanhaiBamin/Textured，{name} 退回纯色");
+                return LoadOrCreate(name, tint);
+            }
+
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(matPath);
+            if (mat == null)
+            {
+                mat = new Material(shader) { name = name };
+                AssetDatabase.CreateAsset(mat, matPath);
+            }
+            else if (mat.shader != shader)
+            {
+                mat.shader = shader;
+            }
+
+            var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(texPath);
+            if (tex == null)
+            {
+                Debug.LogWarning($"[HallArtifacts] 找不到贴图 {texPath}，{name} 只有底色");
+            }
+            else
+            {
+                mat.SetTexture("_MainTex", tex);
+            }
+
+            mat.SetColor("_Color", tint);
+            mat.SetFloat("_Glossiness", gloss);
+            mat.SetFloat("_Tiling", tiling);
+            mat.SetFloat("_TextureStrength", 0.85f);
+            EditorUtility.SetDirty(mat);
+            return mat;
+        }
+
         /// <summary>人物类展品的材质：红衣、肤色，以及簪花围用的三种花色与银。</summary>
         static Material matRobe, matSkin, matSilver, matFlowerPink, matFlowerWhite, matFlowerYellow;
 
@@ -553,6 +612,7 @@ namespace ShanhaiBamin.EditorTools
         /// </summary>
         static void BuildStoneLion(Transform plinthRoot)
         {
+            EnsureTexturedMaterials();
             var root = MakeAt(plinthRoot, 12, 3, "Artifact_StoneLion");
             if (root == null)
             {
@@ -565,51 +625,51 @@ namespace ShanhaiBamin.EditorTools
 
             // ---------- 须弥座：下枋 / 束腰 / 上枋 ----------
             Part(root, "Pedestal_Low", PrimitiveType.Cube,
-                new Vector3(0f, 0.025f, 0f), new Vector3(0.46f, 0.050f, 0.36f), matStone, Vector3.zero);
+                new Vector3(0f, 0.025f, 0f), new Vector3(0.46f, 0.050f, 0.36f), matStoneTex, Vector3.zero);
             Part(root, "Pedestal_Waist", PrimitiveType.Cube,
-                new Vector3(0f, 0.062f, 0f), new Vector3(0.40f, 0.026f, 0.31f), matStone, Vector3.zero);
+                new Vector3(0f, 0.062f, 0f), new Vector3(0.40f, 0.026f, 0.31f), matStoneTex, Vector3.zero);
             Part(root, "Pedestal_Top", PrimitiveType.Cube,
-                new Vector3(0f, 0.088f, 0f), new Vector3(0.44f, 0.026f, 0.34f), matStone, Vector3.zero);
+                new Vector3(0f, 0.088f, 0f), new Vector3(0.44f, 0.026f, 0.34f), matStoneTex, Vector3.zero);
 
             // ---------- 蹲坐的躯干 ----------
             // 臀部靠后、胸廓靠前，两段球体叠出蹲姿的重心
             Part(root, "Haunch", PrimitiveType.Sphere,
-                new Vector3(0f, 0.20f, -0.075f), new Vector3(0.255f, 0.215f, 0.235f), matStone, Vector3.zero);
+                new Vector3(0f, 0.20f, -0.075f), new Vector3(0.255f, 0.215f, 0.235f), matStoneTex, Vector3.zero);
             Part(root, "Chest", PrimitiveType.Sphere,
-                new Vector3(0f, 0.285f, 0.030f), new Vector3(0.200f, 0.190f, 0.165f), matStone, Vector3.zero);
+                new Vector3(0f, 0.285f, 0.030f), new Vector3(0.200f, 0.190f, 0.165f), matStoneTex, Vector3.zero);
             Part(root, "Back", PrimitiveType.Cube,
-                new Vector3(0f, 0.275f, -0.020f), new Vector3(0.185f, 0.170f, 0.190f), matStone, Vector3.zero);
+                new Vector3(0f, 0.275f, -0.020f), new Vector3(0.185f, 0.170f, 0.190f), matStoneTex, Vector3.zero);
 
             // 后腿蹲下、前腿直立，爪前伸——这是"蹲狮"与"立狮"的分界
             for (int s = -1; s <= 1; s += 2)
             {
                 Part(root, s < 0 ? "HindLeg_L" : "HindLeg_R", PrimitiveType.Cylinder,
                     new Vector3(s * 0.095f, 0.145f, -0.055f), new Vector3(0.075f, 0.055f, 0.080f),
-                    matStone, new Vector3(0f, 0f, s * 12f));
+                    matStoneTex, new Vector3(0f, 0f, s * 12f));
                 Part(root, s < 0 ? "HindPaw_L" : "HindPaw_R", PrimitiveType.Cube,
                     new Vector3(s * 0.100f, 0.108f, 0.010f), new Vector3(0.085f, 0.036f, 0.120f),
-                    matStone, Vector3.zero);
+                    matStoneTex, Vector3.zero);
 
                 Part(root, s < 0 ? "FrontLeg_L" : "FrontLeg_R", PrimitiveType.Cylinder,
                     new Vector3(s * 0.082f, 0.215f, 0.170f), new Vector3(0.058f, 0.100f, 0.058f),
-                    matStone, Vector3.zero);
+                    matStoneTex, Vector3.zero);
                 Part(root, s < 0 ? "FrontPaw_L" : "FrontPaw_R", PrimitiveType.Cube,
                     new Vector3(s * 0.082f, 0.118f, 0.205f), new Vector3(0.080f, 0.040f, 0.105f),
-                    matStone, Vector3.zero);
+                    matStoneTex, Vector3.zero);
 
                 for (int t = 0; t < 3; t++)
                 {
                     Part(root, $"Toe_{s}_{t}", PrimitiveType.Cube,
                         new Vector3(s * 0.082f + (t - 1) * 0.024f, 0.112f, 0.255f),
-                        new Vector3(0.016f, 0.024f, 0.030f), matStone, Vector3.zero);
+                        new Vector3(0.016f, 0.024f, 0.030f), matStoneTex, Vector3.zero);
                 }
             }
 
             // ---------- 头 ----------
             Part(root, "Head", PrimitiveType.Sphere,
-                new Vector3(0f, 0.462f, 0.112f), new Vector3(0.235f, 0.220f, 0.215f), matStone, Vector3.zero);
+                new Vector3(0f, 0.462f, 0.112f), new Vector3(0.235f, 0.220f, 0.215f), matStoneTex, Vector3.zero);
             Part(root, "Muzzle", PrimitiveType.Cube,
-                new Vector3(0f, 0.432f, 0.258f), new Vector3(0.130f, 0.100f, 0.090f), matStone, Vector3.zero);
+                new Vector3(0f, 0.432f, 0.258f), new Vector3(0.130f, 0.100f, 0.090f), matStoneTex, Vector3.zero);
 
             // 张口露齿
             Part(root, "Mouth", PrimitiveType.Cube,
@@ -627,7 +687,7 @@ namespace ShanhaiBamin.EditorTools
             }
 
             Part(root, "Nose", PrimitiveType.Sphere,
-                new Vector3(0f, 0.456f, 0.290f), new Vector3(0.062f, 0.046f, 0.046f), matStone, Vector3.zero);
+                new Vector3(0f, 0.456f, 0.290f), new Vector3(0.062f, 0.046f, 0.046f), matStoneTex, Vector3.zero);
             for (int s = -1; s <= 1; s += 2)
             {
                 Part(root, s < 0 ? "Eye_L" : "Eye_R", PrimitiveType.Sphere,
@@ -635,10 +695,10 @@ namespace ShanhaiBamin.EditorTools
                     matGlaze, Vector3.zero);
                 Part(root, s < 0 ? "Brow_L" : "Brow_R", PrimitiveType.Cube,
                     new Vector3(s * 0.070f, 0.516f, 0.252f), new Vector3(0.076f, 0.022f, 0.032f),
-                    matStone, new Vector3(0f, 0f, s * -16f));
+                    matStoneTex, new Vector3(0f, 0f, s * -16f));
                 Part(root, s < 0 ? "Ear_L" : "Ear_R", PrimitiveType.Cube,
                     new Vector3(s * 0.118f, 0.500f, 0.100f), new Vector3(0.048f, 0.062f, 0.036f),
-                    matStone, new Vector3(0f, 0f, s * 20f));
+                    matStoneTex, new Vector3(0f, 0f, s * 20f));
             }
 
             // ---------- 螺旋卷毛：三圈共 24 颗 ----------
@@ -665,7 +725,7 @@ namespace ShanhaiBamin.EditorTools
                     float size = (i % 2 == 0) ? 0.040f : 0.033f;
                     Part(root, $"Curl_{row}_{i}", PrimitiveType.Sphere,
                         new Vector3(Mathf.Cos(a) * radius, y, zc + 0.085f),
-                        new Vector3(size, size, size), matStone, Vector3.zero);
+                        new Vector3(size, size, size), matStoneTex, Vector3.zero);
                 }
             }
 
@@ -679,22 +739,22 @@ namespace ShanhaiBamin.EditorTools
             // ---------- 尾巴 ----------
             Part(root, "Tail_A", PrimitiveType.Cube,
                 new Vector3(0f, 0.215f, -0.195f), new Vector3(0.050f, 0.130f, 0.045f),
-                matStone, new Vector3(-28f, 0f, 0f));
+                matStoneTex, new Vector3(-28f, 0f, 0f));
             Part(root, "Tail_B", PrimitiveType.Cube,
                 new Vector3(0f, 0.310f, -0.235f), new Vector3(0.055f, 0.110f, 0.050f),
-                matStone, new Vector3(-58f, 0f, 0f));
+                matStoneTex, new Vector3(-58f, 0f, 0f));
             Part(root, "Tail_Tuft", PrimitiveType.Sphere,
-                new Vector3(0f, 0.365f, -0.245f), new Vector3(0.075f, 0.070f, 0.070f), matStone, Vector3.zero);
+                new Vector3(0f, 0.365f, -0.245f), new Vector3(0.075f, 0.070f, 0.070f), matStoneTex, Vector3.zero);
 
             // ---------- 绣球：公狮踩球 ----------
             Part(root, "Ball", PrimitiveType.Sphere,
-                new Vector3(0.115f, 0.118f, 0.215f), new Vector3(0.125f, 0.125f, 0.125f), matStone, Vector3.zero);
+                new Vector3(0.115f, 0.118f, 0.215f), new Vector3(0.125f, 0.125f, 0.125f), matStoneTex, Vector3.zero);
             Part(root, "Ribbon_A", PrimitiveType.Cube,
                 new Vector3(0.115f, 0.118f, 0.215f), new Vector3(0.135f, 0.020f, 0.135f),
-                matStone, new Vector3(24f, 0f, 32f));
+                matStoneTex, new Vector3(24f, 0f, 32f));
             Part(root, "Ribbon_B", PrimitiveType.Cube,
                 new Vector3(0.115f, 0.118f, 0.215f), new Vector3(0.135f, 0.020f, 0.135f),
-                matStone, new Vector3(-24f, 0f, -32f));
+                matStoneTex, new Vector3(-24f, 0f, -32f));
 
             FitCollider(root);
             var info = MakeInfo("Z3_13_StoneLion", "石狮", "清代", "闽南",
@@ -794,7 +854,7 @@ namespace ShanhaiBamin.EditorTools
             platform.transform.position = new Vector3(30f, 0f, 57.3f);
 
             var deck = Part(platform.transform, "Deck", PrimitiveType.Cube,
-                new Vector3(0f, 0.25f, 0f), new Vector3(2.8f, 0.5f, 1.5f), matWood, Vector3.zero);
+                new Vector3(0f, 0.25f, 0f), new Vector3(2.8f, 0.5f, 1.5f), matHullTex, Vector3.zero);
             // Part 会把部件碰撞体删掉统一收口，但船台不是抓取件，
             // 没有碰撞体玩家会直接走进船身，这里单独补回一个。
             deck.AddComponent<BoxCollider>();
@@ -805,17 +865,19 @@ namespace ShanhaiBamin.EditorTools
                 new Vector3(0f, 0.35f, -0.76f), new Vector3(0.5f, 0.22f, 0.02f),
                 LoadOrCreate("M_Plate", Palette.Hex("#2E2C28")), new Vector3(-12f, 0f, 0f));
 
+            EnsureTexturedMaterials();
+
             var root = new GameObject("Hero_Fuchuan").transform;
             root.SetParent(platform.transform, false);
             root.localPosition = new Vector3(0f, 0.5f, 0.05f);
 
             // 船身：龙骨以上高约 1 m，总长 3 m，艏艉上翘是福船的识别特征
             Part(root, "HullMid", PrimitiveType.Cube,
-                new Vector3(0f, 0.45f, 0f), new Vector3(1.5f, 0.7f, 1.8f), matWood, Vector3.zero);
+                new Vector3(0f, 0.45f, 0f), new Vector3(1.5f, 0.7f, 1.8f), matHullTex, Vector3.zero);
             Part(root, "HullBow", PrimitiveType.Cube,
-                new Vector3(0f, 0.6f, 1.3f), new Vector3(1.0f, 0.6f, 0.7f), matWood, new Vector3(-16f, 0f, 0f));
+                new Vector3(0f, 0.6f, 1.3f), new Vector3(1.0f, 0.6f, 0.7f), matHullTex, new Vector3(-16f, 0f, 0f));
             Part(root, "HullStern", PrimitiveType.Cube,
-                new Vector3(0f, 0.62f, -1.28f), new Vector3(1.2f, 0.65f, 0.55f), matWood, new Vector3(12f, 0f, 0f));
+                new Vector3(0f, 0.62f, -1.28f), new Vector3(1.2f, 0.65f, 0.55f), matHullTex, new Vector3(12f, 0f, 0f));
 
             // 舷墙：两侧各一条，红砖色舷墙把深色船体勾出轮廓
             Part(root, "Rail_L", PrimitiveType.Cube,
@@ -832,17 +894,17 @@ namespace ShanhaiBamin.EditorTools
 
             // 舵：福船的平衡舵拖在船尾外，是它区别于沙船的细节
             Part(root, "Rudder", PrimitiveType.Cube,
-                new Vector3(0f, 0.5f, -1.62f), new Vector3(0.06f, 0.7f, 0.4f), matWood, new Vector3(18f, 0f, 0f));
+                new Vector3(0f, 0.5f, -1.62f), new Vector3(0.06f, 0.7f, 0.4f), matHullTex, new Vector3(18f, 0f, 0f));
 
             // 艉楼：福船尾部有高于甲板的操舵楼，轮廓立刻从"一堆箱子"变成"船"
             Part(root, "Castle", PrimitiveType.Cube,
-                new Vector3(0f, 1.0f, -0.95f), new Vector3(1.2f, 0.4f, 0.6f), matWood, Vector3.zero);
+                new Vector3(0f, 1.0f, -0.95f), new Vector3(1.2f, 0.4f, 0.6f), matHullTex, Vector3.zero);
             Part(root, "CastleRoof", PrimitiveType.Cube,
                 new Vector3(0f, 1.24f, -0.95f), new Vector3(1.32f, 0.06f, 0.72f), matMast, Vector3.zero);
 
             // 艏柱：船头再竖一块前倾的封板，收住上翘的船首
             Part(root, "Prow", PrimitiveType.Cube,
-                new Vector3(0f, 0.98f, 1.62f), new Vector3(0.55f, 0.5f, 0.08f), matWood, new Vector3(-24f, 0f, 0f));
+                new Vector3(0f, 0.98f, 1.62f), new Vector3(0.55f, 0.5f, 0.08f), matHullTex, new Vector3(-24f, 0f, 0f));
 
             // 龙骨垫 + 前后支墩：船长 3.1 m 出了船台，两端要有垫，不能悬空。
             // 垫料用浅色石料，跟深色船体拉开层次，不然整船糊成一团深棕。
@@ -900,13 +962,13 @@ namespace ShanhaiBamin.EditorTools
 
             // 甲板与舱口
             Part(root, "Deck", PrimitiveType.Cube,
-                new Vector3(0f, 0.80f, 0f), new Vector3(1.42f, 0.03f, 2.20f), matWood, Vector3.zero);
+                new Vector3(0f, 0.80f, 0f), new Vector3(1.42f, 0.03f, 2.20f), matHullTex, Vector3.zero);
             Part(root, "Hatch", PrimitiveType.Cube,
                 new Vector3(0f, 0.825f, 0.42f), new Vector3(0.50f, 0.03f, 0.62f), matMast, Vector3.zero);
             Part(root, "HatchRim_F", PrimitiveType.Cube,
-                new Vector3(0f, 0.845f, 0.75f), new Vector3(0.56f, 0.028f, 0.05f), matWood, Vector3.zero);
+                new Vector3(0f, 0.845f, 0.75f), new Vector3(0.56f, 0.028f, 0.05f), matHullTex, Vector3.zero);
             Part(root, "HatchRim_B", PrimitiveType.Cube,
-                new Vector3(0f, 0.845f, 0.09f), new Vector3(0.56f, 0.028f, 0.05f), matWood, Vector3.zero);
+                new Vector3(0f, 0.845f, 0.09f), new Vector3(0.56f, 0.028f, 0.05f), matHullTex, Vector3.zero);
 
             // 隔舱顶：五道横梁，让"水密隔舱"在甲板上看得见
             for (int i = 0; i < 5; i++)

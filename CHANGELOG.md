@@ -5,6 +5,21 @@
 
 ---
 
+## 2026-12-14（傍晚）　四张 Poly Haven CC0 贴图接入
+
+| 贴图 | 用在哪 | 材质 |
+|---|---|---|
+| `brown_mud_02_diff_1k.jpg` | 山厅土楼剖面 48 段环墙 | `M_TexEarth` |
+| `wood_planks_diff_1k.jpg` | 海厅福船船壳 / 船台 / 艉楼 | `M_TexHull` |
+| `granite_tile_04_diff_1k.jpg` | 厝厅石狮与石座 | `M_TexStone` |
+| `clay_roof_tiles_02_diff_1k.jpg` | 厝厅燕尾脊屋面红瓦 | `M_TexTile` |
+
+- 贴图落在 `Assets/_Project/Art/Downloaded/PolyHaven/`，1K JPG，CC0，已在 `SOURCES.md` 登记
+- 新写 `ShanhaiBamin/Textured` shader：世界空间三平面投影，和 `Gallery` 共用 `_AmbientTint` / `_GlobalWetness` / `_Highlight`
+- 数值：`_TextureStrength = 0.85`，`_Color` 取器物基调色；`_Tiling` 初版设大了（船板 2.6 → 每块 3.8 cm），远看被 mipmap 平均成平色，改到 0.5（每块 20 cm）后才看得出
+
+---
+
 ## 2026-12-14（下午）　土楼剖面与福船两件主角大件细化
 
 ### 土楼剖面（Z1_06，山厅圆心）
