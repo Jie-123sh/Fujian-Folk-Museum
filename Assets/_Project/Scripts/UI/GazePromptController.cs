@@ -403,6 +403,14 @@ namespace ShanhaiBamin.UI
                 return;
             }
 
+            // 离开物件后 target 已清空，但提示条还在淡出（0.15 s）。
+            // 这段只更新透明度，不能再取 target.prompt —— 否则每帧一个 NullReferenceException。
+            if (target == null)
+            {
+                promptGroup.alpha = promptAlpha;
+                return;
+            }
+
             if (!promptCanvas.gameObject.activeSelf)
             {
                 promptCanvas.gameObject.SetActive(true);

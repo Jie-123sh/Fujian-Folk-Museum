@@ -797,6 +797,14 @@ namespace ShanhaiBamin.EditorTools
         static void BuildDoorGod(Transform plinthRoot)
         {
             var root = MakeAt(plinthRoot, 13, 3, "Artifact_DoorGod");
+            if (root == null)
+            {
+                return;
+            }
+
+            // 展台在厝厅是转 220° 贴墙摆的，门神默认朝 +Z 就等于面朝墙。
+            // 和石狮、妈祖一样转 180°，让彩绘正面朝通道。
+            root.localRotation = Quaternion.Euler(0f, 180f, 0f);
 
             Part(root, "Board", PrimitiveType.Cube,
                 new Vector3(0f, 0.6f, 0f), new Vector3(0.5f, 1.15f, 0.05f), matWood, Vector3.zero);
@@ -1299,6 +1307,26 @@ namespace ShanhaiBamin.EditorTools
                 new Vector3(0f, 0.398f, 0f), new Vector3(0.036f, 0.018f, 0.036f), matSkin, Vector3.zero);
             Part(root, "Head", PrimitiveType.Sphere,
                 new Vector3(0f, 0.448f, 0f), new Vector3(0.098f, 0.108f, 0.096f), matSkin, Vector3.zero);
+
+            // 面部：原来是一颗光球，远看就是个没有五官的蛋。
+            // 彩绘木雕的五官是画上去的，所以这里用深色薄片贴面、不做雕刻起伏；
+            // 头部正面朝局部 +Z（发髻在 -Z 一侧）。
+            foreach (var es in new[] { -1f, 1f })
+            {
+                Part(root, es < 0 ? "Eye_L" : "Eye_R", PrimitiveType.Sphere,
+                    new Vector3(es * 0.020f, 0.455f, 0.0425f), new Vector3(0.016f, 0.009f, 0.010f),
+                    matGlaze, Vector3.zero);
+                Part(root, es < 0 ? "Brow_L" : "Brow_R", PrimitiveType.Cube,
+                    new Vector3(es * 0.021f, 0.4675f, 0.0405f), new Vector3(0.024f, 0.0045f, 0.006f),
+                    matGlaze, new Vector3(0f, 0f, es * -10f));
+                Part(root, es < 0 ? "Ear_L" : "Ear_R", PrimitiveType.Sphere,
+                    new Vector3(es * 0.049f, 0.452f, 0f), new Vector3(0.012f, 0.022f, 0.016f),
+                    matSkin, Vector3.zero);
+            }
+            Part(root, "Nose", PrimitiveType.Sphere,
+                new Vector3(0f, 0.441f, 0.047f), new Vector3(0.013f, 0.020f, 0.016f), matSkin, Vector3.zero);
+            Part(root, "Mouth", PrimitiveType.Sphere,
+                new Vector3(0f, 0.426f, 0.044f), new Vector3(0.018f, 0.006f, 0.008f), matGlaze, Vector3.zero);
 
             for (int s = -1; s <= 1; s += 2)
             {
