@@ -317,16 +317,16 @@ namespace ShanhaiBamin.EditorTools
 
             Part(upper, "Ridge_Lower", PrimitiveType.Cube,
                 new Vector3(0f, ridgeBase, 0f), new Vector3(span, 0.05f, 0.26f),
-                matBrick, Vector3.zero);
+                matBrickTex, Vector3.zero);
 
             // 束腰（脊堵）：窄一圈，正面贴剪瓷雕
             Part(upper, "Ridge_Waist", PrimitiveType.Cube,
                 new Vector3(0f, ridgeBase + 0.048f, 0f), new Vector3(span - 0.06f, 0.058f, 0.19f),
-                matBrick, Vector3.zero);
+                matBrickTex, Vector3.zero);
 
             Part(upper, "Ridge_Upper", PrimitiveType.Cube,
                 new Vector3(0f, ridgeBase + 0.10f, 0f), new Vector3(span, 0.046f, 0.25f),
-                matBrick, Vector3.zero);
+                matBrickTex, Vector3.zero);
 
             // 脊顶白灰压条
             Part(upper, "Ridge_Cap", PrimitiveType.Cube,
@@ -495,6 +495,9 @@ namespace ShanhaiBamin.EditorTools
 
         /// <summary>带贴图的材质（Poly Haven CC0）。</summary>
         static Material matEarthTex, matHullTex, matStoneTex, matTileTex;
+        static Material matBrickTex, matDenimTex, matRobeTex;
+
+        const string TexDir = "Assets/_Project/Art/Downloaded/PolyHaven/";
 
         static void EnsureTexturedMaterials()
         {
@@ -503,16 +506,25 @@ namespace ShanhaiBamin.EditorTools
                 return;
             }
 
-            const string dir = "Assets/_Project/Art/Downloaded/PolyHaven/";
             // 贴图原色混合固有色，所以 _Color 取器物的基调色，不是白色
-            matEarthTex = LoadOrCreateTextured("M_TexEarth", dir + "brown_mud_02_diff_1k.jpg", Palette.Hex("#D8B487"), 0.05f, 0.55f);
-            matHullTex = LoadOrCreateTextured("M_TexHull", dir + "wood_planks_diff_1k.jpg", Palette.Hex("#9A7A4E"), 0.22f, 0.5f);
-            matStoneTex = LoadOrCreateTextured("M_TexStone", dir + "granite_tile_04_diff_1k.jpg", Palette.Hex("#CFCDC8"), 0.18f, 0.9f);
-            matTileTex = LoadOrCreateTextured("M_TexTile", dir + "clay_roof_tiles_02_diff_1k.jpg", Palette.Hex("#C05E45"), 0.12f, 1.1f);
+            matEarthTex = LoadOrCreateTextured("M_TexEarth", TexDir + "brown_mud_02_diff_1k.jpg",
+                Palette.Hex("#D8B487"), 0.05f, 0.55f, TexDir + "brown_mud_02_nor_gl_1k.jpg", 0.7f);
+            matHullTex = LoadOrCreateTextured("M_TexHull", TexDir + "wood_planks_diff_1k.jpg",
+                Palette.Hex("#9A7A4E"), 0.22f, 0.5f, TexDir + "wood_planks_nor_gl_1k.jpg", 0.7f);
+            matStoneTex = LoadOrCreateTextured("M_TexStone", TexDir + "granite_tile_04_diff_1k.jpg",
+                Palette.Hex("#CFCDC8"), 0.18f, 0.9f, TexDir + "granite_tile_04_nor_gl_1k.jpg", 0.5f);
+            matTileTex = LoadOrCreateTextured("M_TexTile", TexDir + "clay_roof_tiles_02_diff_1k.jpg",
+                Palette.Hex("#C05E45"), 0.12f, 1.1f, TexDir + "clay_roof_tiles_02_nor_gl_1k.jpg", 0.8f);
+            matBrickTex = LoadOrCreateTextured("M_TexBrick", TexDir + "brick_4_diff_1k.jpg",
+                Palette.Hex("#A65A44"), 0.10f, 0.8f, TexDir + "brick_4_nor_gl_1k.jpg", 0.8f);
+            matDenimTex = LoadOrCreateTextured("M_TexDenim", TexDir + "denim_fabric_03_diff_1k.jpg",
+                Palette.Hex("#3F5A78"), 0.08f, 1.6f, TexDir + "denim_fabric_03_nor_gl_1k.jpg", 0.5f);
+            matRobeTex = LoadOrCreateTextured("M_TexRobe", TexDir + "velour_velvet_diff_1k.jpg",
+                Palette.Hex("#A63A2E"), 0.18f, 1.4f, TexDir + "velour_velvet_nor_gl_1k.jpg", 0.5f);
         }
 
         /// <summary>建带贴图的材质（ShanhaiBamin/Textured，世界空间三平面投影）。</summary>
-        static Material LoadOrCreateTextured(string name, string texPath, Color tint, float gloss, float tiling)
+        static Material LoadOrCreateTextured(string name, string texPath, Color tint, float gloss, float tiling, string bumpPath = null, float bumpScale = 0.6f)
         {
             string matPath = $"Assets/_Project/Materials/{name}.mat";
             var shader = Shader.Find("ShanhaiBamin/Textured");
@@ -541,6 +553,20 @@ namespace ShanhaiBamin.EditorTools
             else
             {
                 mat.SetTexture("_MainTex", tex);
+            }
+
+            if (!string.IsNullOrEmpty(bumpPath))
+            {
+                var bump = AssetDatabase.LoadAssetAtPath<Texture2D>(bumpPath);
+                if (bump != null)
+                {
+                    mat.SetTexture("_BumpMap", bump);
+                    mat.SetFloat("_BumpScale", bumpScale);
+                }
+                else
+                {
+                    Debug.LogWarning($"[HallArtifacts] 找不到法线贴图 {bumpPath}");
+                }
             }
 
             mat.SetColor("_Color", tint);
@@ -581,18 +607,18 @@ namespace ShanhaiBamin.EditorTools
             {
                 Part(root, $"BrickFlat_{i}", PrimitiveType.Cube,
                     new Vector3(-0.14f + i * 0.28f, 0.03f, 0f), new Vector3(0.24f, 0.06f, 0.12f),
-                    matBrick, Vector3.zero);
+                    matBrickTex, Vector3.zero);
             }
 
             Part(root, "BrickUp", PrimitiveType.Cube,
-                new Vector3(0f, 0.12f, 0f), new Vector3(0.24f, 0.12f, 0.06f), matBrick, Vector3.zero);
+                new Vector3(0f, 0.12f, 0f), new Vector3(0.24f, 0.12f, 0.06f), matBrickTex, Vector3.zero);
 
             // 白石一块，红白相间才是"出砖入石"
             Part(root, "Stone", PrimitiveType.Cube,
                 new Vector3(0.3f, 0.05f, 0f), new Vector3(0.18f, 0.1f, 0.14f), matStone, new Vector3(0f, 14f, 0f));
 
             Part(root, "BrickLean", PrimitiveType.Cube,
-                new Vector3(-0.3f, 0.09f, 0f), new Vector3(0.24f, 0.06f, 0.12f), matBrick,
+                new Vector3(-0.3f, 0.09f, 0f), new Vector3(0.24f, 0.06f, 0.12f), matBrickTex,
                 new Vector3(0f, 0f, 24f));
 
             FitCollider(root);
@@ -1213,14 +1239,14 @@ namespace ShanhaiBamin.EditorTools
             {
                 Part(root, $"Skirt_{i}", PrimitiveType.Cylinder,
                     new Vector3(0f, skirtY[i], 0f),
-                    new Vector3(skirtR[i], 0.019f, skirtR[i]), matRobe, Vector3.zero);
+                    new Vector3(skirtR[i], 0.019f, skirtR[i]), matRobeTex, Vector3.zero);
             }
             for (int i = 0; i < 8; i++)
             {
                 float a = Mathf.PI * 2f * i / 8f;
                 Part(root, $"Pleat_{i}", PrimitiveType.Cube,
                     new Vector3(Mathf.Cos(a) * 0.175f, 0.145f, Mathf.Sin(a) * 0.175f),
-                    new Vector3(0.016f, 0.135f, 0.030f), matRobe,
+                    new Vector3(0.016f, 0.135f, 0.030f), matRobeTex,
                     new Vector3(0f, -a * Mathf.Rad2Deg, 0f));
             }
 
@@ -1232,9 +1258,9 @@ namespace ShanhaiBamin.EditorTools
 
             // ---------- 上身 ----------
             Part(root, "Torso", PrimitiveType.Cylinder,
-                new Vector3(0f, 0.300f, 0f), new Vector3(0.118f, 0.045f, 0.112f), matRobe, Vector3.zero);
+                new Vector3(0f, 0.300f, 0f), new Vector3(0.118f, 0.045f, 0.112f), matRobeTex, Vector3.zero);
             Part(root, "Shoulder", PrimitiveType.Sphere,
-                new Vector3(0f, 0.352f, 0f), new Vector3(0.215f, 0.105f, 0.150f), matRobe, Vector3.zero);
+                new Vector3(0f, 0.352f, 0f), new Vector3(0.215f, 0.105f, 0.150f), matRobeTex, Vector3.zero);
             Part(root, "Collar", PrimitiveType.Cube,
                 new Vector3(0f, 0.360f, 0.085f), new Vector3(0.115f, 0.030f, 0.020f), matGold, Vector3.zero);
 
@@ -1243,11 +1269,11 @@ namespace ShanhaiBamin.EditorTools
             {
                 Part(root, s < 0 ? "UpperArm_L" : "UpperArm_R", PrimitiveType.Cube,
                     new Vector3(s * 0.128f, 0.312f, 0.020f), new Vector3(0.058f, 0.110f, 0.058f),
-                    matRobe, new Vector3(0f, 0f, s * 18f));
+                    matRobeTex, new Vector3(0f, 0f, s * 18f));
 
                 Part(root, s < 0 ? "Forearm_L" : "Forearm_R", PrimitiveType.Cube,
                     new Vector3(s * 0.100f, 0.248f, 0.090f), new Vector3(0.052f, 0.095f, 0.052f),
-                    matRobe, new Vector3(48f, 0f, s * 8f));
+                    matRobeTex, new Vector3(48f, 0f, s * 8f));
 
                 Part(root, s < 0 ? "Hand_L" : "Hand_R", PrimitiveType.Sphere,
                     new Vector3(s * 0.055f, 0.215f, 0.135f), new Vector3(0.045f, 0.040f, 0.055f),

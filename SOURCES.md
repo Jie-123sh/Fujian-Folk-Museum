@@ -17,6 +17,9 @@
 | **Wood Planks** | 海厅福船船壳 / 船台 / 艉楼的木材质 `M_TexHull` | Poly Haven | https://polyhaven.com/a/wood_planks | CC0 |
 | **Granite Tile 04** | 厝厅石狮与石座的石材质 `M_TexStone` | Poly Haven | https://polyhaven.com/a/granite_tile_04 | CC0 |
 | **Clay Roof Tiles 02** | 厝厅燕尾脊的屋面红瓦材质 `M_TexTile` | Poly Haven | https://polyhaven.com/a/clay_roof_tiles_02 | CC0 |
+| **Brick 4** | 厝厅烟炙红砖与燕尾脊砖体 `M_TexBrick` | Poly Haven | https://polyhaven.com/a/brick_4 | CC0 |
+| **Denim Fabric 03** | 山厅客家蓝衫 `M_TexDenim` | Poly Haven | https://polyhaven.com/a/denim_fabric_03 | CC0 |
+| **Velour Velvet** | 海厅妈祖像红袍 `M_TexRobe` | Poly Haven | https://polyhaven.com/a/velour_velvet | CC0 |
 
 ### 音频处理说明
 
@@ -38,6 +41,10 @@
 - 与 `ShanhaiBamin/Gallery` 共用同一套全局变量（`_AmbientTint` / `_GlobalWetness` / `_Highlight`），
   换厅染色、潮气、悬停高亮行为一致
 - 材质里 `_Color` 取器物基调色、贴图乘上去，`_TextureStrength = 0.85` 留一点固有色，避免照片感太强
+- 每张 diffuse 都配了 `nor_gl` 法线贴图（1K），`_BumpScale` 0.5–0.8；
+  法线强度压得低，一是 Quest 上省一截光照，二是法线的切线空间与网格默认 UV 不完全对齐，
+  强度大了会出现方向不对的高光
+- `denim_fabric` 换成 `denim_fabric_03`：前者中间有一条牛仔裤门襟拉链，贴在传统蓝衫上不对
 
 ## 自建件（无外部来源）
 

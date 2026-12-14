@@ -5,6 +5,30 @@
 
 ---
 
+## 2026-12-14（晚）　加三组贴图 + 全套法线映射
+
+### 新增贴图（Poly Haven CC0）
+| 贴图 | 用在哪 | 材质 |
+|---|---|---|
+| `brick_4` | 厝厅烟炙红砖 + 燕尾脊砖体 | `M_TexBrick` |
+| `denim_fabric_03` | 山厅客家蓝衫 | `M_TexDenim` |
+| `velour_velvet` | 海厅妈祖像红袍 | `M_TexRobe` |
+
+### 法线贴图
+- 七种材质全部配 1K `nor_gl` 法线贴图，`_BumpScale` 0.5–0.8
+- `Textured.shader` 的 Input 加了 `INTERNAL_DATA`（写了 `o.Normal` 之后 Unity 的硬性要求），
+  世界法线改走 `WorldNormalVector` 取；不改会整片粉红
+
+### 踩的坑
+- `denim_fabric` 中间有一条拉链（牛仔裤门襟），贴在蓝衫上像夹克，换成 `denim_fabric_03` 才干净
+
+### 关于免费模型（试过，没接入）
+- Poly Pizza 的搜索结果页抓不到有效模型 id
+- Sketchfab API 搜 `stone lion` CC0 只有 6 个，全是欧洲石狮（Löwe / Lion sculpture），不是闽南石狮；`mazu` 搜出来是 Mazus 植物
+- Sketchfab 下载要 OAuth 授权，且风格不符；结论是维持 Primitive 自拼，或走 README 的 Sculta / WorkBuddy 生成通道
+
+---
+
 ## 2026-12-14（傍晚）　四张 Poly Haven CC0 贴图接入
 
 | 贴图 | 用在哪 | 材质 |

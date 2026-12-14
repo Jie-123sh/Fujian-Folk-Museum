@@ -12,6 +12,8 @@ Shader "ShanhaiBamin/Textured"
     Properties
     {
         _MainTex ("贴图", 2D) = "white" {}
+        _BumpMap ("法线贴图", 2D) = "bump" {}
+        _BumpScale ("法线强度", Range(0, 2)) = 0.6
         _Color ("基础色", Color) = (0.78, 0.78, 0.78, 1)
         _Glossiness ("光滑度", Range(0, 1)) = 0.2
         _Metallic ("金属度", Range(0, 1)) = 0.0
@@ -32,6 +34,8 @@ Shader "ShanhaiBamin/Textured"
         #pragma target 3.0
 
         sampler2D _MainTex;
+        sampler2D _BumpMap;
+        half _BumpScale;
         fixed4 _Color;
         half _Glossiness;
         half _Metallic;
@@ -48,11 +52,16 @@ Shader "ShanhaiBamin/Textured"
         {
             float3 viewDir;
             float3 worldNormal;
+            INTERNAL_DATA
             float3 worldPos;
         };
 
         void surf(Input IN, inout SurfaceOutputStandard o)
         {
+            // 写了 o.Normal 之后 Unity 要求 Input 带 INTERNAL_DATA，
+            // 之后世界法线必须走 WorldNormalVector 取，不能直接读 IN.worldNormal。
+            float3 wn = WorldNormalVector(IN, float3(0, 0, 1));
+
             fixed3 tint = _AmbientTint.rgb;
             if (dot(tint, tint) < 0.0001)
             {
@@ -60,7 +69,7 @@ Shader "ShanhaiBamin/Textured"
             }
 
             // 世界空间三平面投影：按法线的主导轴选投影面
-            float3 n = abs(IN.worldNormal);
+            float3 n = abs(wn);
             float2 uv;
             if (n.y > n.x && n.y > n.z)
             {
@@ -75,15 +84,24 @@ Shader "ShanhaiBamin/Textured"
                 uv = IN.worldPos.xy;
             }
 
-            fixed3 tex = tex2D(_MainTex, uv * _Tiling).rgb;
+            fixed2 tuv = uv * _Tiling;
+            fixed3 tex = tex2D(_MainTex, tuv).rgb;
             fixed3 texCol = lerp(fixed3(1, 1, 1), tex, _TextureStrength);
+
+            // 法线贴图：切线空间解包后交给 surface shader。
+            // 注意：网格的切线来自 Primitive 的默认 UV，和我们这里的世界投影不是一套，
+            // 所以法线的"方向"并不精确、但起伏幅度是对的；石/土/木这类噪声纹理
+            // 用起来是"表面有颗粒"的观感，不会出现明显错方向的高光。强度压到 0.6。
+            fixed3 nrm = UnpackNormal(tex2D(_BumpMap, tuv));
+            nrm.xy *= _BumpScale;
+            o.Normal = normalize(nrm);
 
             fixed3 albedo = _Color.rgb * tint * texCol;
 
             half hl = saturate(_Highlight);
             albedo = lerp(albedo, _HighlightColor.rgb, hl * 0.25);
 
-            half rim = 1.0 - saturate(dot(normalize(IN.viewDir), normalize(IN.worldNormal)));
+            half rim = 1.0 - saturate(dot(normalize(IN.viewDir), wn));
             half wet = saturate(_GlobalWetness);
             albedo *= lerp(1.0, 0.72, wet);
 
