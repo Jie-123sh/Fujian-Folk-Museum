@@ -13,6 +13,10 @@
 | **Crowd Shouting/Speaking Ambience** | 门厅与厝厅人声 `amb_crowd.ogg` | （见原页） | https://opengameart.org/content/crowd-shoutingspeaking-ambience | CC0 |
 | **Dripping Water / Dungeon Ambience** | 备用底噪 `amb_cave.ogg`（暂未挂载） | （见原页） | https://opengameart.org/content/dripping-water-loop | CC0 |
 | **Rain** | 四条走廊雨声 `amb_rain.ogg` | （见原页） | https://opengameart.org/content/rain | CC0 |
+| **Brown Mud 02** | 山厅土楼剖面环墙的夯土材质 `M_TexEarth`（1K 贴图 815 KB） | Poly Haven（Rob Tuytel 等，见原页） | https://polyhaven.com/a/brown_mud_02 | CC0 |
+| **Wood Planks** | 海厅福船船壳 / 船台 / 艉楼的木材质 `M_TexHull` | Poly Haven | https://polyhaven.com/a/wood_planks | CC0 |
+| **Granite Tile 04** | 厝厅石狮与石座的石材质 `M_TexStone` | Poly Haven | https://polyhaven.com/a/granite_tile_04 | CC0 |
+| **Clay Roof Tiles 02** | 厝厅燕尾脊的屋面红瓦材质 `M_TexTile` | Poly Haven | https://polyhaven.com/a/clay_roof_tiles_02 | CC0 |
 
 ### 音频处理说明
 
@@ -24,6 +28,16 @@
 | 导入设置 | `loadType = Streaming`，不预加载 | 六段底噪若按默认整段解压，会占用几十兆内存，Quest 上直接吃掉大半预算 |
 | 音量 | 厅内 0.28，走廊 0.18 | 底噪必须压在讲解音与交互反馈之下 |
 | 空间化 | `spatialBlend` 0.25–0.35，线性衰减 | 保留方向感，但不至于走到角落就完全没声 |
+
+### 贴图接入说明（12/14）
+
+四张 Poly Haven 贴图统一放在 `Assets/_Project/Art/Downloaded/PolyHaven/`，1K JPG。
+
+- 不进原生 UV：器物是 Primitive 拼的，Cube 的默认 UV 一缩放就被拉长。
+  新写了 `ShanhaiBamin/Textured` shader，按世界坐标做三平面投影，任意缩放旋转纹理密度一致
+- 与 `ShanhaiBamin/Gallery` 共用同一套全局变量（`_AmbientTint` / `_GlobalWetness` / `_Highlight`），
+  换厅染色、潮气、悬停高亮行为一致
+- 材质里 `_Color` 取器物基调色、贴图乘上去，`_TextureStrength = 0.85` 留一点固有色，避免照片感太强
 
 ## 自建件（无外部来源）
 

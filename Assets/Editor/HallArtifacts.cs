@@ -243,6 +243,8 @@ namespace ShanhaiBamin.EditorTools
         /// </summary>
         static void BuildHeroTulou(Transform museumRoot)
         {
+            EnsureTexturedMaterials();
+
             var root = new GameObject("Hero_Tulou").transform;
             root.SetParent(museumRoot, false);
             root.localPosition = new Vector3(0f, 0f, 15f); // 圆厅圆心
@@ -266,7 +268,7 @@ namespace ShanhaiBamin.EditorTools
 
                 var seg = Part(root, $"Wall_{i:00}", PrimitiveType.Cube,
                     new Vector3(ringR * Mathf.Cos(a), 0.95f, ringR * Mathf.Sin(a)),
-                    new Vector3(segLen, 1.7f, 0.08f), matEarth, Vector3.zero);
+                    new Vector3(segLen, 1.7f, 0.08f), matEarthTex, Vector3.zero);
                 seg.transform.localRotation = Quaternion.LookRotation(new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)));
             }
 
