@@ -1,262 +1,237 @@
-# 素材来源清单
+# Sources & Credits
 
-报告里 `List all sources` 那 5 分由这张表直接生成。**每加一个外部资源立刻补一行，不要攒到最后。**
+This table generates the 5 marks for *List all sources* in the report. **Add a row the moment an external resource enters the project — do not save them up to the end.**
 
-下载的东西统一放 `Assets/_Project/Art/Downloaded/<来源>/`。CC-BY 的必须署名，遗漏等于抄袭。
+Every download lives under `Assets/_Project/Art/Downloaded/<source>/`. CC-BY requires attribution; a missing credit counts as plagiarism.
 
-| 资源 | 用途 | 作者 | 链接 | 许可 |
+| Resource | Used for | Author | Link | Licence |
 |---|---|---|---|---|
-| **Noto Sans CJK SC（思源黑体）** | 信息卡片与铭牌的中文字体，子集化至 3902 字（1.6 MB） | Google / Adobe | https://github.com/googlefonts/noto-cjk | SIL Open Font License 1.1 |
-| **Ocean Waves** | 海厅环境声 `amb_sea.ogg` | Jasinski | https://opengameart.org/content/beach-ocean-waves | CC0 |
-| **Fireplace Sound Loop** | 茶厅炭焙火声 `amb_fire.ogg` | （见原页） | https://opengameart.org/content/fireplace-sound-loop | CC0 |
-| **Wind Whoosh Loop** | 山厅山风 `amb_wind.ogg` | （见原页） | https://opengameart.org/content/wind-whoosh-loop | CC0 |
-| **Crowd Shouting/Speaking Ambience** | 厝厅人声 `amb_crowd.ogg` | （见原页） | https://opengameart.org/content/crowd-shoutingspeaking-ambience | CC0 |
-| **Dripping Water / Dungeon Ambience** | 备用底噪 `amb_cave.ogg`（暂未挂载） | （见原页） | https://opengameart.org/content/dripping-water-loop | CC0 |
-| **Rain** | 四条走廊雨声 `amb_rain.ogg` | （见原页） | https://opengameart.org/content/rain | CC0 |
-| **Brown Mud 02** | 山厅土楼剖面环墙的夯土材质 `M_TexEarth`（1K 贴图 815 KB） | Poly Haven（Rob Tuytel 等，见原页） | https://polyhaven.com/a/brown_mud_02 | CC0 |
-| **Wood Planks** | 海厅福船船壳 / 船台 / 艉楼的木材质 `M_TexHull` | Poly Haven | https://polyhaven.com/a/wood_planks | CC0 |
-| **Granite Tile 04** | 厝厅石狮与石座的石材质 `M_TexStone` | Poly Haven | https://polyhaven.com/a/granite_tile_04 | CC0 |
-| **Clay Roof Tiles 02** | 厝厅燕尾脊的屋面红瓦材质 `M_TexTile` | Poly Haven | https://polyhaven.com/a/clay_roof_tiles_02 | CC0 |
-| **Brick 4** | 厝厅烟炙红砖与燕尾脊砖体 `M_TexBrick` | Poly Haven | https://polyhaven.com/a/brick_4 | CC0 |
-| **Denim Fabric 03** | 山厅客家蓝衫 `M_TexDenim` | Poly Haven | https://polyhaven.com/a/denim_fabric_03 | CC0 |
-| **Velour Velvet** | 海厅妈祖像红袍 `M_TexRobe` | Poly Haven | https://polyhaven.com/a/velour_velvet | CC0 |
+| **Noto Sans CJK SC** | Chinese glyphs for the info cards and exhibit plates, subset to 3,902 characters (1.6 MB) | Google / Adobe | https://github.com/googlefonts/noto-cjk | SIL Open Font License 1.1 |
+| **Ocean Waves** | Sea Hall ambience `amb_sea.ogg` | Jasinski | https://opengameart.org/content/beach-ocean-waves | CC0 |
+| **Fireplace Sound Loop** | Tea Hall charcoal-roasting fire `amb_fire.ogg` | (see source page) | https://opengameart.org/content/fireplace-sound-loop | CC0 |
+| **Wind Whoosh Loop** | Mountain Hall wind `amb_wind.ogg` | (see source page) | https://opengameart.org/content/wind-whoosh-loop | CC0 |
+| **Crowd Shouting/Speaking Ambience** | Minnan Hall crowd `amb_crowd.ogg` | (see source page) | https://opengameart.org/content/crowd-shoutingspeaking-ambience | CC0 |
+| **Dripping Water / Dungeon Ambience** | Spare bed `amb_cave.ogg` (not currently mounted) | (see source page) | https://opengameart.org/content/dripping-water-loop | CC0 |
+| **Rain** | Rain along the four corridors `amb_rain.ogg` | (see source page) | https://opengameart.org/content/rain | CC0 |
+| **Brown Mud 02** | Rammed-earth material for the tulou cutaway ring `M_TexEarth` (1K, 815 KB) | Poly Haven (Rob Tuytel et al., see source page) | https://polyhaven.com/a/brown_mud_02 | CC0 |
+| **Wood Planks** | Hull / slipway / stern-castle timber of the Fuchuan `M_TexHull` | Poly Haven | https://polyhaven.com/a/wood_planks | CC0 |
+| **Granite Tile 04** | Stone lion and its plinth in the Minnan Hall `M_TexStone` | Poly Haven | https://polyhaven.com/a/granite_tile_04 | CC0 |
+| **Clay Roof Tiles 02** | Roof tiles of the swallowtail ridge `M_TexTile` | Poly Haven | https://polyhaven.com/a/clay_roof_tiles_02 | CC0 |
+| **Brick 4** | Smoke-fired red brick and ridge masonry `M_TexBrick` | Poly Haven | https://polyhaven.com/a/brick_4 | CC0 |
+| **Denim Fabric 03** | Hakka indigo shirt `M_TexDenim` | Poly Haven | https://polyhaven.com/a/denim_fabric_03 | CC0 |
+| **Velour Velvet** | Red robe of the Mazu statue `M_TexRobe` | Poly Haven | https://polyhaven.com/a/velour_velvet | CC0 |
 
-### 音频处理说明
+### Audio processing
 
-六段音频均为 CC0，原始文件格式与体积不一（其中 `fire.wav` 为 9.9 MB 未压缩）。统一做了以下处理，报告「技术实现」一节可写：
+All six ambience files are CC0, but their original formats and sizes varied (one, `fire.wav`, was 9.9 MB uncompressed). Every file was processed identically — this belongs in the report's technical section:
 
-| 处理 | 参数 | 原因 |
+| Step | Setting | Why |
 |---|---|---|
-| 转码 | ffmpeg → Ogg Vorbis，单声道 44.1 kHz，质量 3 | 环境声不需要立体声与高码率；15 MB → 1.5 MB |
-| 导入设置 | `loadType = Streaming`，不预加载 | 六段底噪若按默认整段解压，会占用几十兆内存，Quest 上直接吃掉大半预算 |
-| 音量 | 厅内 0.28，走廊 0.18 | 底噪必须压在讲解音与交互反馈之下 |
-| 空间化 | `spatialBlend = 1`（全 3D），线性衰减 | 曾用 0.25–0.35，等价于 65–75% 不随距离衰减的 2D 分量，五厅六廊底噪会满音量叠成一团糊声，12/14 已修复 |
+| Transcode | ffmpeg → Ogg Vorbis, mono 44.1 kHz, quality 3 | Ambience needs neither stereo nor a high bitrate; 15 MB → 1.5 MB |
+| Import | `loadType = Streaming`, no preload | Six beds decoded in full would reserve tens of MB and eat most of the Quest's memory budget |
+| Volume | 0.28 in halls, 0.18 in corridors | The bed has to sit under narration and interaction feedback |
+| Spatialisation | `spatialBlend = 1` (fully 3D), linear rolloff | Previously 0.25–0.35, i.e. 65–75 % of the signal was 2D and did not attenuate with distance, so five halls and six corridors stacked into one muddy wash. Fixed on 12/14 |
 
-### 贴图接入说明（12/14）
+### How the textures were wired in (12/14)
 
-四张 Poly Haven 贴图统一放在 `Assets/_Project/Art/Downloaded/PolyHaven/`，1K JPG。
+Four Poly Haven textures sit in `Assets/_Project/Art/Downloaded/PolyHaven/`, 1K JPG.
 
-- 不进原生 UV：器物是 Primitive 拼的，Cube 的默认 UV 一缩放就被拉长。
-  新写了 `ShanhaiBamin/Textured` shader，按世界坐标做三平面投影，任意缩放旋转纹理密度一致
-- 与 `ShanhaiBamin/Gallery` 共用同一套全局变量（`_AmbientTint` / `_GlobalWetness` / `_Highlight`），
-  换厅染色、潮气、悬停高亮行为一致
-- 材质里 `_Color` 取器物基调色、贴图乘上去，`_TextureStrength = 0.85` 留一点固有色，避免照片感太强
-- 每张 diffuse 都配了 `nor_gl` 法线贴图（1K），`_BumpScale` 0.5–0.8；
-  法线强度压得低，一是 Quest 上省一截光照，二是法线的切线空间与网格默认 UV 不完全对齐，
-  强度大了会出现方向不对的高光
-- `denim_fabric` 换成 `denim_fabric_03`：前者中间有一条牛仔裤门襟拉链，贴在传统蓝衫上不对
+- They do not use native UVs: objects are assembled from primitives, and a Cube's default UVs stretch the moment it is scaled. A new `ShanhaiBamin/Textured` shader projects triplanar in world space, so texel density stays constant under any scale or rotation.
+- It shares the global parameters of `ShanhaiBamin/Gallery` (`_AmbientTint` / `_GlobalWetness` / `_Highlight`), so per-hall tinting, dampness and hover highlight behave identically.
+- `_Color` carries the object's base tone multiplied by the texture, with `_TextureStrength = 0.85` keeping some of the flat colour so it never looks photographic.
+- Each diffuse ships with a matching `nor_gl` normal map (1K), `_BumpScale` 0.5–0.8. Normal strength is kept low: it saves lighting cost on the Quest, and tangent space does not line up exactly with the primitives' default UVs, so a strong normal produces highlights pointing the wrong way.
+- `denim_fabric` was replaced by `denim_fabric_03`: the former has a jeans fly zipper down the middle, which is wrong on a traditional indigo shirt.
 
-## 自建件（无外部来源）
+## Self-built assets (no external source)
 
-这些是用 Unity 基础几何体拼的，报告里写「自建」，不需要标外部来源。尺寸与拼法见 `Assets/Editor/HallArtifacts.cs`。
+Assembled from Unity primitives, so the report lists them as self-built and no external credit is needed. Dimensions and assembly are in `Assets/Editor/HallArtifacts.cs`.
 
-| 器物 | 厅 | 构件 | 材质 |
+| Object | Hall | Construction | Materials |
 |---|---|---|---|
-| 夯杵 | 山厅 | 圆柱柄 + 石制杵头 | 木棕 / 石青 |
-| 擂茶钵 | 山厅 | 圆柱钵身 + 薄壁沿 + 独立杵节 | 陶土 / 木棕 |
-| 客家蓝衫 | 山厅 | 薄板衣身 + 两袖 + 领 + 木衣架 | 靛蓝 / 木棕 |
-| 族谱箱 | 山厅 | 箱体 + 箱盖 + 铜箍 + 铜扣 | 木棕 / 黄铜 |
-| 竹编谷箩 | 山厅 | 圆柱箩身 + 箩沿 + 两个提手 | 竹黄 / 木棕 |
+| Rammed-earth rammer | Mountain | Cylinder handle + stone head | Wood brown / stone blue |
+| Pounded-tea bowl | Mountain | Cylinder body + thin rim + separate pestle section | Clay / wood brown |
+| Hakka indigo shirt | Mountain | Thin board body + two sleeves + collar + wooden hanger | Indigo / wood brown |
+| Genealogy chest | Mountain | Body + lid + brass hoops + brass clasp | Wood brown / brass |
+| Bamboo grain basket | Mountain | Cylinder body + rim + two handles | Bamboo yellow / wood brown |
 
-### 自建模型（茶厅 A2，Blender 生成，无外部来源）
+### Self-built models (Tea Hall A2, generated in Blender, no external source)
 
-这五件不是拿现成模型改的，也不是从素材库下的：几何体由脚本程序化生成，导出 OBJ 后进
-`Assets/_Project/Art/Models/Sculta/`，Unity 侧按网格名映射回 `M_Art*` 调色板材质。
-报告里写「自建」，不需要标外部来源。
+These five are neither retouched models nor downloads: the geometry is generated procedurally by script, exported as OBJ into `Assets/_Project/Art/Models/Sculta/`, and Unity maps them back to the `M_Art*` palette materials by mesh name. The report lists them as self-built.
 
-| 器物 | 厅 | 模型文件 | 面数 | 材质 |
+| Object | Hall | Model file | Triangles | Materials |
 |---|---|---|---|---|
-| 焙茶笼 | 茶厅 | `Z2_06_TeaRoaster.obj` | 1154 | 竹黄 / 木棕 |
-| 茶筛 | 茶厅 | `Z2_07_TeaSieve.obj` | 1048 | 竹黄 / 陶土 / 木棕 |
-| 建盏 | 茶厅 | `Z2_08_JianBowl.obj` | 720 | 黑釉 |
-| 炒茶锅 | 茶厅 | `Z2_09_TeaFryingPan.obj` | 852 | 铸铁 / 深铁 / 木棕 |
-| 竹焙篓 | 茶厅 | `Z2_10_TeaBasket.obj` | 1350 | 竹黄 / 木棕 |
+| Tea roasting basket | Tea | `Z2_06_TeaRoaster.obj` | 1154 | Bamboo yellow / wood brown |
+| Tea sieve | Tea | `Z2_07_TeaSieve.obj` | 1048 | Bamboo yellow / clay / wood brown |
+| Jian ware bowl | Tea | `Z2_08_JianBowl.obj` | 720 | Black glaze |
+| Tea-frying pan | Tea | `Z2_09_TeaFryingPan.obj` | 852 | Cast iron / dark iron / wood brown |
+| Bamboo roasting basket | Tea | `Z2_10_TeaBasket.obj` | 1350 | Bamboo yellow / wood brown |
 
-### 墙面 / 地面 / 天花材质（程序化着色器，无外部贴图）
+### Wall / floor / ceiling materials (procedural shader, no external textures)
 
-`Assets/_Project/Art/Shader/Surface.shader` 里的四个图案全部由 HLSL 现场算出，没有引入任何贴图、材质包或扫描纹理：
+All four patterns in `Assets/_Project/Art/Shader/Surface.shader` are computed in HLSL at run time; no texture, material pack or scanned surface was imported:
 
-| 图案 | 做法 | 依据 |
+| Pattern | Method | Reference |
 |---|---|---|
-| 0 墙 | 白灰墙身 + 1.05 m 清水红砖墙裙 + 灰石压顶 + 竖向木柱 + 檐口 | 闽南「出砖入石」的下段砌法，砖 24 × 6 cm |
-| 1 地 | 60 × 60 青灰方砖平铺，1.2 cm 勾缝 | 祠堂、馆舍常见的方砖地面 |
-| 2 顶 | 穿斗式木构：主梁 3.0 m 一道 + 椽条 0.30 m 一道 + 望板 | 闽东、闽北穿斗式梁架 |
-| 3 夯土 | 34 cm 一层夯筑，层缝弱，带草筋 | 客家土楼外墙 |
+| 0 Wall | Lime-washed wall + 1.05 m fair-faced red brick dado + grey stone coping + vertical timber posts + eaves band | The lower-course brick-and-stone bond of Minnan architecture, bricks 24 × 6 cm |
+| 1 Floor | 60 × 60 cm grey-blue square tiles, 1.2 cm joints | The square-tile floors typical of ancestral halls |
+| 2 Ceiling | Through-tenon timber frame: main beam every 3.0 m + rafters every 0.30 m + boarding | Through-tenon roof frames of eastern and northern Fujian |
+| 3 Rammed earth | 34 cm lifts, weak bed joints, straw temper | Hakka tulou outer walls |
 
-图案按世界坐标以「米」为单位铺，因此墙体换尺寸、换厅都不需要重排 UV；全馆共用一个材质资产，任何改动一次生效到六厅与六走廊。报告里可写作「程序化材质，无外部来源」。
+Patterns tile in world space in metres, so changing a wall's size or the hall itself needs no UV rework; the whole museum shares one material asset, and any edit applies to six halls and six corridors at once. The report can state "procedural material, no external source".
 
-### 走廊挂展画芯 8 幅（ImageGen 生成，12/14 晚换）
+### Corridor prints, 8 panels (ImageGen, replaced on the evening of 12/14)
 
-原来八幅是 `ArtPlate.shader` 按 `_Pattern` 现场算的（红底门神、几何世系方块），
-远看是色块、近看还是几何体。现全部换成 **ImageGen 生成的纸本画**，落在
-`Assets/_Project/Art/Textures/Generated/CorrArt_*.jpg`（各 1024×1466，合计 4.0 MB），
-由 `M_Art01–08` 的 `_PlateTex` 通道接管；程序化那套保留为找不到图时的兜底。
+The eight panels used to be computed live by `ArtPlate.shader` from `_Pattern` (red-ground door gods, geometric genealogy blocks) — colour blocks from afar, still geometry up close. All eight are now **ImageGen-produced paper works** stored in `Assets/_Project/Art/Textures/Generated/CorrArt_*.jpg` (1024×1466 each, 4.0 MB total) and fed through the `_PlateTex` channel of `M_Art01–08`; the procedural set stays as a fallback when an image is missing.
 
-| 文件 | 展项 | 生成时的画面要求 |
+| File | Exhibit | Brief given to the generator |
 |---|---|---|
-| CorrArt_C1_01_Nianhua.jpg | 木版年画·门神 | 漳州木版年画一对门神并立，红 / 石绿 / 赭黄平涂套色，粗墨线，纸本泛黄有折痕 |
-| CorrArt_C1_02_Papercut.jpg | 剪纸·围屋窗花 | 朱红剪纸，中心圆形土楼，四周缠枝牡丹与蝙蝠纹，裱在米白纸上 |
-| CorrArt_C2_03_Genealogy.jpg | 族谱世系图 | 竖排手书墨迹按五代分格，朱线连成世系，纸本水渍与褐斑 |
-| CorrArt_C2_04_TeaChart.jpg | 岩茶焙火工序图 | 绢本设色立轴分三段，茶农绕竹焙笼、炭炉与拣茶桌 |
-| CorrArt_C3_05_Lacquer.jpg | 漆线雕挂屏 | 黑漆底金线盘绕四爪龙与云纹，线脚凸起，漆面开片 |
-| CorrArt_C3_06_RidgeDraft.jpg | 燕尾脊墨线样图 | 纸本墨线正样，燕尾脊起翘、瓦垄、斗拱、梁架，无数字标注 |
-| CorrArt_C4_07_RouteMap.jpg | 海上丝路航线图 | 绢本海图，闽海岸线与群岛、朱红虚线航路、罗盘、波涛边饰 |
-| CorrArt_C4_08_Qiaopi.jpg | 侨批银信 | 单页竖格信笺，行书墨迹，下沿红条封边与朱印 |
+| CorrArt_C1_01_Nianhua.jpg | Woodblock New Year print, door gods | A pair of Zhangzhou door gods side by side, flat red / malachite / ochre colour blocks, heavy ink outlines, yellowed paper with creases |
+| CorrArt_C1_02_Papercut.jpg | Papercut, round-house window flower | Vermilion papercut, a round tulou at the centre, scrolling peony and bat motifs around it, mounted on off-white paper |
+| CorrArt_C2_03_Genealogy.jpg | Genealogy chart | Vertical handwritten ink in five generation bands, vermilion lines linking the lineage, water stains and foxing |
+| CorrArt_C2_04_TeaChart.jpg | Rock-tea roasting process chart | A three-register hanging scroll on silk, tea farmers around a bamboo roasting basket, a charcoal stove, a sorting table |
+| CorrArt_C3_05_Lacquer.jpg | Lacquer-thread carving panel | Gold threads coiled into a four-clawed dragon and cloud scrolls on black lacquer, raised threads, crazed surface |
+| CorrArt_C3_06_RidgeDraft.jpg | Swallowtail ridge ink drawing | A front-elevation ink drawing on paper: upswept ridge ends, tile courses, bracket sets, roof frame, no dimension figures |
+| CorrArt_C4_07_RouteMap.jpg | Maritime Silk Road chart | A silk sea chart: Fujian coastline and islands, vermilion dashed routes, compass rose, wave border |
+| CorrArt_C4_08_Qiaopi.jpg | Qiaopi remittance letter | A single ruled letter sheet in running script, red banded seal edge and a vermilion stamp along the bottom |
 
-**为什么画面里一个字都没有**：AI 生成中文必然错字，而这批展项的真实内容恰好全是文字
-（族谱、侨批、工序图注）。做法是把字画成**不可辨的笔迹**，信息交给展签、信息卡和导览图
-——真实博物馆里这类图版也是"远处看形制，近处读说明"。
-侨批第一版生成出了 `REPUBLIC OF CHINA` 拉丁字母邮票，已重做，现全图无字母。
+**Why there is not a single character in any image**: generated Chinese text is always wrong, and the real contents of these exhibits are precisely text (genealogies, remittance letters, process captions). So the writing is rendered as **illegible brushwork** and the information is carried by the exhibit plates, info cards and orientation board — real museums also let you read the form from afar and the label up close. The first qiaopi attempt produced a stamp reading `REPUBLIC OF CHINA`; it was redone and now contains no Latin letters at all.
 
-**生成工具与预处理**：ImageGen，一次出图 1024×1536。生成器在右下角加了一行工具水印，
-统一裁掉底部 70 px（不裁就是把自己的工具标记挂进展厅），故成品为 1024×1466；
-画芯板尺寸随之改为 0.78×1.117（比例 0.698），贴图零裁切、零拉伸。
-转换 JPEG 质量 90，8 张合计 4.0 MB。
+**Tool and pre-processing**: ImageGen, one 1024×1536 image per run. The generator stamps a tool watermark in the lower-right corner, so the bottom 70 px is cropped off uniformly (leaving it in would hang my own tool's mark in the gallery), giving 1024×1466. The panel boards were resized to 0.78×1.117 (aspect 0.698) to match, so the textures are neither cropped nor stretched. JPEG quality 90, 4.0 MB for all eight.
 
-**对评分规则的处理（重要）**：《GenAI usage policy》第 4 条禁止的是
-`Presenting AI-generated text, figures, or codes as your own original work`
-——即把 AI 生成的图**当成自己的原创且不声明**。这里把八幅画芯的工具、用途、
-画面要求全部登记在本节，报告 GenAI 声明段同步写明，属于政策第 5 条要求的"透明声明"。
-`ArtPlate.shader` 里那套纯代码算出来的图案仍在，作为兜底保留，可以说明"程序化与生成式两条路径都做过"。
+**How this sits with the marking policy (important)**: clause 4 of the *GenAI usage policy* prohibits `Presenting AI-generated text, figures, or codes as your own original work` — that is, passing generated images off as your own unacknowledged work. Here the tool, purpose and brief for all eight panels are recorded in this section, and the report's GenAI declaration states the same, which is the transparent disclosure clause 5 asks for. The purely coded patterns in `ArtPlate.shader` are still there as a fallback, so both routes — procedural and generative — are demonstrably implemented.
 
-#### 程序化图案（兜底，仍保留在 ArtPlate.shader）
+#### Procedural patterns (fallback, still in ArtPlate.shader)
 
-| 图案 | 做法 |
+| Pattern | Method |
 |---|---|
-| 0 木版年画·门神 | 红底对称构图，绿袍金边，几何脸谱 |
-| 1 剪纸 | 白纸红样，对称卷草 + 中心团花 |
-| 2 漆线雕挂屏 | 黑漆底，三条不同周期的金色盘线 |
-| 3 文书（侨批 / 图谱 / 墨线图） | 旧纸竖行墨字 + 右下朱印 |
-| 4 航线图 | 羊皮纸陆块 + 虚线航线 + 港口点 + 罗盘 |
-| 5 世系图 | 五代方框树 + 红色世代印记 |
+| 0 Woodblock print, door gods | Symmetrical composition on red, green robes with gold edging, geometric faces |
+| 1 Papercut | White paper, red motif, symmetrical scrollwork + central roundel |
+| 2 Lacquer-thread panel | Black lacquer ground, three gold coils at different periods |
+| 3 Documents (qiaopi / chart / ink drawing) | Aged paper with vertical ink columns + vermilion seal lower right |
+| 4 Route chart | Parchment landmasses + dashed routes + port dots + compass |
+| 5 Genealogy | Five-generation box tree + red generation stamps |
 
-八幅挂展（六条走廊两壁）共用这套材质 `M_Art01–08`，缺图时自动退回图案。
+The eight panels share the `M_Art01–08` materials and fall back to these patterns when an image is missing.
 
-### 无缝平铺贴图 5 种（C1，程序合成，无外部来源，12/14）
+### Five seamless tiling textures (C1, synthesised procedurally, no external source, 12/14)
 
-五张 1024×1024 PNG 由 `Tools/gen_seamless_textures.py`（numpy + Pillow）合成后放在
-`Assets/_Project/Art/Textures/Generated/`。所有噪声都是周期格点插值（格点下标取模），
-图案在 x / y 两个方向都是周期的，任意整数倍平移后接缝自然对得上，不是靠羽化或镜像凑的。
+Five 1024×1024 PNGs were synthesised by `Tools/gen_seamless_textures.py` (numpy + Pillow) into `Assets/_Project/Art/Textures/Generated/`. Every noise field is a periodic lattice interpolation (lattice indices taken modulo), so the pattern is periodic in both x and y and any integer translation joins seamlessly — not feathered or mirrored into place.
 
-| 文件 | 画的是什么 | 对应 Surface 图案 / 用在哪面墙 |
+| File | What it depicts | Surface pattern / which wall |
 |---|---|---|
-| `Seamless_Plaster.png` | 白灰墙：米白底 + 抹灰刀路竖纹 + 细颗粒 | 图案 0 墙身 |
-| `Seamless_FloorTile.png` | 青灰方砖：4×4 块 / 图，6–8 px 勾缝，逐块明暗差 | 图案 1 地面 |
-| `Seamless_WoodPlank.png` | 穿斗木构：顺纹木板 4 条 / 图，板缝 + 木节 | 图案 2 / 4 天花、望板 |
-| `Seamless_RammedEarth.png` | 夯土墙：十道水平夯层 + 草筋短条 | 图案 3 土楼墙 |
-| `Seamless_RedBrick.png` | 闽南红砖：8 皮错缝顺砌 + 浅灰砂浆缝 + 逐块色差 | 图案 0 红砖墙裙 |
+| `Seamless_Plaster.png` | Lime-washed wall: off-white ground + vertical trowel strokes + fine grain | Pattern 0, wall body |
+| `Seamless_FloorTile.png` | Grey-blue square tiles: 4×4 per tile-sheet, 6–8 px joints, per-tile tonal variation | Pattern 1, floor |
+| `Seamless_WoodPlank.png` | Through-tenon timber: four planks along the grain per sheet, plank gaps + knots | Patterns 2 / 4, ceiling and boarding |
+| `Seamless_RammedEarth.png` | Rammed earth: ten horizontal lifts + short straw temper | Pattern 3, tulou walls |
+| `Seamless_RedBrick.png` | Minnan red brick: eight courses running bond + pale mortar joints + per-brick colour variation | Pattern 0, brick dado |
 
-导入规则：`ResourceImportRules.cs` 对 `Seamless_` 前缀单独设为 Repeat + mipmap + 4×各向异性 + 压缩；
-同一目录下的天空远景图仍走 Clamp + 无 mipmap + 不压缩。`AssetCheck.cs` 已增加这五张的存在性与 Wrap/Mipmap 检查。
+Import rules: `ResourceImportRules.cs` treats the `Seamless_` prefix specially — Repeat + mipmaps + 4× anisotropy + compression; the sky backdrops in the same folder stay Clamp, no mipmaps, uncompressed. `AssetCheck.cs` now also verifies that these five exist and have the right wrap/mipmap settings.
 
-边界说明：`Surface.shader` 的注释明确写了「为什么不用贴图」（世界坐标程序化图案，拐角自动接上、换厅不用重排 UV），
-因此 C1 只把可用贴图落盘登记，不改 Surface 材质接线；若后续要贴图化，按上表的图案编号对应替换即可。
+Scope note: the comments in `Surface.shader` spell out why it does not use textures (world-space procedural patterns join automatically at corners and need no UV rework when a hall changes), so C1 only records the textures as delivered without rewiring the Surface materials; if the switch is ever made, the pattern numbers above map one-to-one.
 
+### Cross-checking the exhibit list against published sources (2026-12-12)
 
-### 展品清单网络核对（2026-12-12）
+All twenty exhibits were checked one by one against real museum and intangible-heritage records, one search round per hall. Eighteen stood as they were; two were replaced:
 
+- Tea Hall #9 tea caddy → **tea-frying pan**: Wuyi rock tea (Da Hong Pao) processing is a first-batch national intangible heritage, its sequence including "double firing and double rolling"; the Ruiqun Rock Tea Museum's inventory of traditional tools includes a frying pan (`szb.fjjxu.edu.cn/2024/0715/c858a106992/page.htm`, `mingchawenhua.com/html/33/32210.html`)
+- Sea Hall #20 conch horn → **Wangchuan (ship-burning) model**: UNESCO Representative List of the Intangible Cultural Heritage of Humanity, "Wangchuan ceremony and related practices for maintaining the sustainable connection between man and the ocean", most elaborate at Fumei Temple, Quanzhou (`szb.qzwb.com/qzwb/pc/cons/202404/09/content_76335.html`)
 
-20 件展品按四个厅各搜一轮真实展馆与非遗资料逐件核对，18 件直接有据，2 件替换：
+The remaining evidence (the Hakka Museum pounded-tea reconstruction, the Shanghang Hakka Genealogy Museum, Yongding tulou construction technique, Jian ware, Quanzhou red-brick houses and the Cai family residence, the 663 objects of the Quanzhou Maritime Museum, the 62 objects of the Xunpu women's custom) is listed in full in section 5 of `05_Final_Project/展品清单_网络核对.md`.
 
-- 茶厅 #9 茶则 → **炒茶锅**：武夷岩茶（大红袍）传统制作技艺首批国家级非遗，工序「双炒双揉」；瑞泉岩茶博物馆古法工具实物清单含炒茶锅（`szb.fjjxu.edu.cn/2024/0715/c858a106992/page.htm`、`mingchawenhua.com/html/33/32210.html`）
-- 海厅 #20 海螺号 → **送王船模型**：UNESCO 人类非遗代表作名录「送王船——有关人与海洋可持续联系的仪式及相关实践」，泉州富美宫最盛（`szb.qzwb.com/qzwb/pc/cons/202404/09/content_76335.html`）
+### Mountain Hall object sounds (synthesised, no external samples)
 
-其余考证依据（客家博物馆擂茶复原场景、上杭客家族谱博物馆、永定土楼营造技艺、建窑建盏、泉州红砖厝与蔡氏古民居、泉州海交馆 663 件文物、蟳埔女习俗 62 件实物）完整列表见 `05_Final_Project/展品清单_网络核对.md` 第五节。
+The object sounds that play as you approach a plinth are synthesised by `Tools/gen_z1_audio.py` (submitted with the project) from no sample library, so no licensing applies.
 
-### 山厅器物音效（程序合成，无外部采样）
-
-走近展台时播放的器物音效由 `Tools/gen_z1_audio.py`（随工程一同提交） 合成，不来自任何采样库，因此不涉及授权。
-
-| 文件 | 用途 | 合成方式 | 时长 |
+| File | Used for | Synthesis | Length |
 |---|---|---|---|
-| `z1_rammer.ogg` | 夯杵落土 | 55 Hz 正弦 + 110 Hz 泛音，指数包络；叠 900 Hz 低通噪声做杵头砂石感；尾部补土屑高频噪声 | 4.0 s |
-| `z1_grind.ogg` | 擂茶研磨 | 280–2600 Hz 带通噪声，3.6 次/秒的尖峰调制模拟往复推力 | 4.0 s |
-| `z1_cloth.ogg` | 蓝衫布料摩擦 | 1.8 kHz 高通噪声，三段错时的双峰包络 | 3.0 s |
-| `z1_box.ogg` | 族谱箱木扣 | 190 Hz + 330 Hz 衰减正弦，叠 1.4 kHz 低通噪声；后接 620→360 Hz 的下滑音做木轴吱呀 | 3.0 s |
-| `z1_bamboo.ogg` | 竹编谷箩 | 2.6 kHz 高通噪声 × 随机低频包络，做篾条一根一根摩擦的疏密；1.1 s 处补一次 420 Hz 轻磕 | 3.5 s |
+| `z1_rammer.ogg` | Rammer striking earth | 55 Hz sine + 110 Hz partial, exponential envelope; 900 Hz low-passed noise for the grit of the stone head; high-frequency soil debris at the tail | 4.0 s |
+| `z1_grind.ogg` | Grinding pounded tea | 280–2600 Hz band-passed noise, 3.6 peaks per second modelling the back-and-forth push | 4.0 s |
+| `z1_cloth.ogg` | Indigo shirt fabric | 1.8 kHz high-passed noise, three offset double-peak envelopes | 3.0 s |
+| `z1_box.ogg` | Genealogy chest clasp | 190 Hz + 330 Hz decaying sines over 1.4 kHz low-passed noise; a 620→360 Hz glide afterwards for the wooden hinge | 3.0 s |
+| `z1_bamboo.ogg` | Bamboo grain basket | 2.6 kHz high-passed noise × random low-frequency envelope for individual splines rubbing; a light 420 Hz knock at 1.1 s | 3.5 s |
 
-为什么不用 CC0 采样：器物模型本身是按统一色板自拼的，声音也要能对得上——夯杵要多闷、研磨要多粗，采样库里能挑到的往往是"别的馆"的音色。合成件每个参数都可复现，改一句代码就能重出。
+Why not CC0 samples: the objects themselves are assembled from one shared palette, and the sound has to match — how muffled the rammer is, how coarse the grinding is; whatever a sample library offers tends to be the timbre of *another* museum. Every parameter of a synthesised cue is reproducible; one line of code and it is regenerated.
 
-### 茶厅 / 厝厅 / 海厅器物音效（程序合成，无外部采样，12/14）
+### Tea / Minnan / Sea Hall object sounds (synthesised, no external samples, 12/14)
 
-D2 把器物级音效从山厅 5 段补齐到 15 段。新加的 10 段由 `Tools/gen_artifact_audio.py`（随工程一同提交，numpy + ffmpeg）合成，不下载、不采样，授权登记为自建。
+D2 extended object-level audio from five cues in the Mountain Hall to fifteen. The ten new ones are synthesised by `Tools/gen_artifact_audio.py` (numpy + ffmpeg, submitted with the project) — nothing downloaded, nothing sampled, registered as self-built.
 
-| 文件 | 对应器物 | 合成方式 | 时长 |
+| File | Object | Synthesis | Length |
 |---|---|---|---|
-| `z2_roaster.ogg` | 茶厅 焙茶笼 | 2.6–6.2 kHz 带通噪声做炭火细声，叠 7 次 190–250 Hz 短促竹篾吱呀 | 6.0 s |
-| `z2_sieve.ogg` | 茶厅 茶筛 | 5 Hz 往复的 1.2–4.2 kHz 噪声包络，偶发 500–1400 Hz 竹圈轻磕 | 6.0 s |
-| `z2_bowl.ogg` | 茶厅 建盏 | 两次指节敲击：523/787/1176/1569/2093 Hz 非谐分音各自衰减，尾音最长 2.4 s | 6.0 s |
-| `z2_pan.ogg` | 茶厅 炒茶锅 | 88/176/263 Hz 低嗡 + 慢速调幅；3.0–7.5 kHz 噪声嘶声 + 12 次细碎爆点 | 6.0 s |
-| `z2_basket.ogg` | 茶厅 竹焙篓 | 5 次 150–200 Hz 竹篾挤压吱呀 + 0.9–3 kHz 透风噪声 | 6.0 s |
-| `z3_ridge.ogg` | 厝厅 燕尾脊 | 0.5–2 kHz 风声 + 6 次 1.35–3.7 kHz 剪瓷片轻碰分音 | 6.0 s |
-| `z3_brick.ogg` | 厝厅 烟炙红砖 | 4 次 300–390 Hz 闷响 + 250–1300 Hz 短噪声，干、短、不脆 | 6.0 s |
-| `z3_stone.ogg` | 厝厅 天井石 | 6 滴水声：900→480 Hz 下滑音 + 180 Hz "咚"，0.14 s 后 35% 回声；300–1.1 kHz 空气底噪 | 6.0 s |
-| `z4_net.ogg` | 海厅 手抄网 | 120–900 Hz 海面起伏 + 3 次 130–180 Hz 麻线受绷吱呀 + 2.5–6 kHz 网线细响 | 6.0 s |
-| `z4_head.ogg` | 海厅 蟳埔女头饰 | 9 次 2.1–3.7 kHz 银簪/贝壳叮当（各带 1.47× 与 2.09× 分音），1.5–4 kHz 细底噪 | 6.0 s |
+| `z2_roaster.ogg` | Tea Hall, roasting basket | 2.6–6.2 kHz band-passed noise for charcoal hiss, plus seven short 190–250 Hz bamboo creaks | 6.0 s |
+| `z2_sieve.ogg` | Tea Hall, tea sieve | A 5 Hz reciprocating envelope on 1.2–4.2 kHz noise, occasional 500–1400 Hz knocks on the bamboo rim | 6.0 s |
+| `z2_bowl.ogg` | Tea Hall, Jian bowl | Two knuckle taps: 523/787/1176/1569/2093 Hz inharmonic partials decaying individually, tail up to 2.4 s | 6.0 s |
+| `z2_pan.ogg` | Tea Hall, frying pan | 88/176/263 Hz low hum with slow amplitude modulation; 3.0–7.5 kHz noise hiss plus twelve small crackles | 6.0 s |
+| `z2_basket.ogg` | Tea Hall, bamboo basket | Five 150–200 Hz spline creaks + 0.9–3 kHz air noise through the weave | 6.0 s |
+| `z3_ridge.ogg` | Minnan Hall, swallowtail ridge | 0.5–2 kHz wind + six light 1.35–3.7 kHz porcelain-shard clicks | 6.0 s |
+| `z3_brick.ogg` | Minnan Hall, smoke-fired brick | Four 300–390 Hz dull knocks + 250–1300 Hz short noise; dry, short, never bright | 6.0 s |
+| `z3_stone.ogg` | Minnan Hall, skywell stone | Six drips: 900→480 Hz glides + a 180 Hz thud, 35 % echo after 0.14 s; 300–1.1 kHz air bed | 6.0 s |
+| `z4_net.ogg` | Sea Hall, hand net | 120–900 Hz swell + three 130–180 Hz hemp-line creaks + 2.5–6 kHz line shimmer | 6.0 s |
+| `z4_head.ogg` | Sea Hall, Xunpu headdress | Nine 2.1–3.7 kHz silver-pin and shell chimes (each with 1.47× and 2.09× partials), 1.5–4 kHz fine bed | 6.0 s |
 
-合成方法要点：频带噪声用整段 FFT 滤波，天然按循环周期构造；点状事件按环形下标写入，尾巴绕回开头，循环无接缝。输出 48 kHz 单声道 Vorbis（`libvorbis -q:a 4`）。导入设置复用 `ResourceImportRules.cs` 对 `/Resources/Audio/` 的统一规则（Streaming、PreserveSampleRate）。十段分别在 `HallArtifacts.TeaModels.cs`（茶厅 5 件）和 `HallArtifacts.Far.cs`（燕尾脊、红砖、天井石、手抄网、头饰）的收尾处挂 `AddProximityAudio`，走近触发、离开 1.5 s 淡出由 `ExhibitPoint` 统一负责。`AssetCheck.cs` 的音频清单同步从 12 项扩到 22 项。
+Synthesis notes: band-limited noise is filtered over the whole buffer by FFT, which is inherently periodic; point events are written at wrapped indices so their tails fold back to the start, leaving a seamless loop. Output is 48 kHz mono Vorbis (`libvorbis -q:a 4`). Import settings reuse the `ResourceImportRules.cs` rule for `/Resources/Audio/` (Streaming, PreserveSampleRate). The ten cues are attached with `AddProximityAudio` at the end of `HallArtifacts.TeaModels.cs` (the five Tea Hall objects) and `HallArtifacts.Far.cs` (ridge, brick, skywell stone, net, headdress); triggering on approach and the 1.5 s fade on leaving are handled centrally by `ExhibitPoint`. The audio manifest in `AssetCheck.cs` grew from 12 to 22 entries.
 
-### 门厅入馆序（程序合成 + 程序化版面，无外部来源）
+### Entrance Hall sequence (synthesised audio + procedural layout, no external source)
 
-门厅介绍环节三件套：馆名匾、西墙导览图墙、开馆磬。匾与导览图的文字为排版文字（构建期画布），平面图由基础几何体按真实厅位比例拼出，无外部图片。开馆磬由 `Tools/gen_z0_intro.py`（随工程一同提交）合成。
+Three elements open the visit: the museum plaque, the orientation wall on the west side, and the opening chime. The plaque and board lettering is set type (a build-time canvas) and the floor plan is assembled from primitives to the real hall proportions, with no external images. The chime is synthesised by `Tools/gen_z0_intro.py` (submitted with the project).
 
-| 文件 | 用途 | 合成方式 | 时长 |
+| File | Used for | Synthesis | Length |
 |---|---|---|---|
-| `z0_bell.ogg` | 开馆磬（进馆即响，两短一长） | 520 Hz 磬：基频 + 2.76 / 5.40 非谐分音各自衰减，叠敲击噪声与前两声 0.16 s 回声；第三声 260 Hz 低八度、余音 1.8 s | 9.0 s |
+| `z0_bell.ogg` | Opening chime (sounds on entry, two short and one long) | A 520 Hz chime: fundamental plus 2.76 / 5.40 inharmonic partials decaying independently, with strike noise and a 0.16 s echo on the first two; the third is an octave down at 260 Hz with a 1.8 s tail | 9.0 s |
 
-转码与原环境声一致：ffmpeg → Ogg Vorbis 单声道 44.1 kHz；导入设置由 `ResourceImportRules.cs` 统一设为 Streaming。
+Transcoding matches the ambience: ffmpeg → Ogg Vorbis mono 44.1 kHz; `ResourceImportRules.cs` sets Streaming.
 
-### 门厅背景底噪（程序合成，无外部来源，12/14）
+### Entrance Hall background bed (synthesised, no external source, 12/14)
 
-门厅原先挂的是 `amb_crowd.ogg`（人群喧哗采样），走进馆先听见一片喊话声，压过开馆磬也把入馆气氛变成菜市场；现改为纯合成的 `amb_intro.ogg`，由 `Tools/gen_intro_ambience.py`（numpy + ffmpeg）生成，登记为自建，`amb_crowd.ogg` 只留给厝厅市井人声。
+The entrance originally played `amb_crowd.ogg` (a crowd sample): you walked in to a wall of shouting that buried the opening chime and turned the entry into a market. It is now the purely synthesised `amb_intro.ogg` from `Tools/gen_intro_ambience.py` (numpy + ffmpeg), registered as self-built, with `amb_crowd.ogg` kept for the Minnan Hall street bustle.
 
-| 文件 | 用途 | 合成方式 | 时长 |
+| File | Used for | Synthesis | Length |
 |---|---|---|---|
-| `amb_intro.ogg` | 门厅环境声（静场暖色铺底） | D 大调空五度＋三音（73.42 / 110 / 146.83 / 185 / 293.66 Hz）双正弦轻微失谐 + 慢速 LFO；180–1800 Hz 的 1/f^0.85 空气噪声压在 −35 dB 量级；26 s 生成后末尾 2 s 等功率交叠，得到 24 s 无缝循环 | 24.0 s |
+| `amb_intro.ogg` | Entrance ambience (warm, still bed) | D-major open fifth plus third (73.42 / 110 / 146.83 / 185 / 293.66 Hz) as two slightly detuned sines with a slow LFO; 1/f^0.85 air noise between 180 and 1800 Hz at about −35 dB; generated at 26 s then cross-faded with equal power over the last 2 s into a 24 s seamless loop | 24.0 s |
 
-响度：峰值 0.30、均值 −20.5 dB（比原 `amb_crowd` 的 −14.4 dB 低约 6 dB），`SceneBuilder` 的 `BuildRoomAmbience` 仍按厅级底噪 0.28 播放。
+Loudness: peak 0.30, mean −20.5 dB (about 6 dB below the old `amb_crowd` at −14.4 dB); `BuildRoomAmbience` in `SceneBuilder` still plays it at the hall-level 0.28.
 
-### 海厅 / 厝厅远景（程序生成图，无外部来源）
+### Sea Hall / Minnan Hall backdrops (generated images, no external source)
 
-两张远景图由 `gen_far_views.py`（随工程一同提交，纯 numpy + Pillow）生成，不下载、不调用任何生成服务，因此不涉及授权。
+Both backdrops are generated by `gen_far_views.py` (pure numpy + Pillow, submitted with the project): nothing downloaded, no generation service called, so no licensing applies.
 
-| 文件 | 用途 | 生成方式 | 尺寸 |
+| File | Used for | Generated by | Size |
 |---|---|---|---|
-| `FarSea_Sky.png` | 海厅北望《海天一线》，贴在一块 240×75 m 的无光照板上，板距北口 170 m | value noise 多层叠加：天空三段渐变（天顶深蓝 → 中段淡蓝 → 地平线米白）+ 成团云 + 地平线雾带；海面按"离开地平线的距离"算透视，三层正弦浪 + 颗粒；四座岛按 1.8 次幂的穹顶轮廓 + 噪声起伏压在地平线上 | 2048×640 |
-| `Skywell_Sky.png` | 厝厅天井仰视的天顶，贴在洞口上方 3.5 m、12×12 m 的板上 | 以画面中心为天顶的径向渐变（中心深蓝、边缘偏暖薄雾）+ 两层云 + 中心提亮 | 1024×1024 |
+| `FarSea_Sky.png` | Sea Hall, looking north at "where sea meets sky", on an unlit 240×75 m board 170 m beyond the north opening | Layered value noise: a three-stop sky gradient (deep blue zenith → pale blue middle → off-white horizon) + cloud clumps + a horizon haze band; the sea is perspective-corrected by distance from the horizon with three sine swells and grain; four islands as 1.8-power dome profiles plus noise, sitting on the horizon | 2048×640 |
+| `Skywell_Sky.png` | Minnan Hall, the sky seen up through the skywell, on a 12×12 m board 3.5 m above the opening | A radial gradient centred on the zenith (deep blue centre, warmer haze at the edge) + two cloud layers + a central lift | 1024×1024 |
 
-为什么自己画而不是下载全景图：CC0 海景图要么带太阳与船只（和"闽北海岸阴天"对不上），要么是 8K 等距柱状投影（Unity 里得再切成天空盒，相机 far 只有 200 m）。自己画的两张可以按地平线高度、雾色、岛的疏密逐个参数调，改一句就能重出。
+Why draw them instead of downloading a panorama: CC0 seascapes either include a sun and boats (wrong for an overcast northern Fujian coast) or are 8K equirectangular projections that would need slicing into a skybox, with the camera far plane at only 200 m. The two hand-built images let horizon height, haze colour and island density be tuned parameter by parameter; one line and they regenerate.
 
-### 剩余 15 件的来源决定（茶厅 / 厝厅 / 海厅）
+### Sourcing decision for the remaining fifteen objects (Tea / Minnan / Sea Halls)
 
-**全部继续用 Primitive 自拼，不下载 fbx。** 这个决定在 12/11 定下，理由记在这里，免得后面反复摇摆：
+**All continue as primitives, no fbx downloads.** The decision was made on 12/11 and is recorded here so it does not get relitigated:
 
-| 理由 | 说明 |
+| Reason | Detail |
 |---|---|
-| 风格统一 | 下载来的模型来自五六个不同作者，有卡通有写实，混进纯色材质场景会立刻显得杂乱。自拼件全部套同一套色板，视觉是一套语言 |
-| 体积与 LFS | 20 件 fbx 加上贴图会到几十兆，GitHub 免费 LFS 只有 1 GB 存储 + 1 GB/月流量，四人共用一个仓库很容易吃紧 |
-| 工时 | 山厅五件的实际工时是每件 10–20 分钟。剩下 15 件里 13 件是方盒与圆柱的组合，比找素材、调缩放、修材质更快 |
-| 报告能写 | 「用基础几何体与统一色板控制视觉语言」是设计决策；「我下载了 15 个模型」不是 |
+| Visual consistency | Downloaded models come from five or six different authors, some cartoon, some photoreal; dropped into a flat-colour scene they read immediately as a mess. Self-built pieces all share one palette, so the whole museum speaks one visual language |
+| Size and LFS | Twenty fbx files with textures run to tens of MB, and GitHub's free LFS gives 1 GB of storage and 1 GB/month of traffic — tight for four people sharing one repo |
+| Time | The five Mountain Hall pieces took 10–20 minutes each in practice. Thirteen of the remaining fifteen are box-and-cylinder assemblies, quicker than sourcing, rescaling and re-materialling |
+| Defensible in the report | "Controlling the visual language with primitives and a single palette" is a design decision; "I downloaded fifteen models" is not |
 
-唯一保留下载选项的是**福船**与**妈祖像**：这两件有明确的造型特征（尖底、水密隔舱、神像姿态），Primitive 拼出来容易变成「一堆盒子」。如果拼出来不像，再找 CC0 替代，届时补进上表。
+The only pieces that keep a download option are the **Fuchuan** and the **Mazu statue**: both have decisive silhouette features (pointed keel, watertight bulkheads, the pose of a deity) that primitives tend to turn into a pile of boxes. If the assembly does not read, a CC0 substitute will be sourced and added to the table above.
 
 ---
 
-## 软件与工具
+## Software and tools
 
-| 工具 | 版本 | 用途 |
+| Tool | Version | Used for |
 |---|---|---|
-| Unity | 2022.3.62f3c1 | 引擎 |
-| XR Interaction Toolkit | 2.5.4 | 抓取、射线、移动 |
-| OpenXR Plugin | 1.10.0 | Quest 运行时 |
-| XR Plug-in Management | 4.4.0 | loader 管理 |
-| Input System | 1.7.0 | 手柄输入 |
-| Blender | 5.3（Steam 版） | 模型微调与导出（若非必需可不列） |
+| Unity | 2022.3.62f3c1 | Engine |
+| XR Interaction Toolkit | 2.5.4 | Grab, ray, locomotion |
+| OpenXR Plugin | 1.10.0 | Quest runtime |
+| XR Plug-in Management | 4.4.0 | Loader management |
+| Input System | 1.7.0 | Controller input |
+| Blender | 5.3 (Steam) | Model touch-up and export (omit if not essential) |
 
-## 参考教程与代码
+## Tutorials and code referenced
 
-| 内容 | 链接 | 用在哪 |
+| Item | Link | Where used |
 |---|---|---|
 |  |  |  |
 
-> 代码里凡是参考了教程、别人仓库或论坛写法的，都要在这里登记，并在对应脚本注释里写明"参考了 X 的 Y 做法"。`Code Quality` 那 10 分考的就是这个。
+> Anything in the code that follows a tutorial, another repository or a forum post must be registered here, and the script comment must say "follows X's approach to Y". The 10 marks for *Code Quality* are graded on exactly this.
