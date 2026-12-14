@@ -5,6 +5,18 @@
 
 ---
 
+## 2026-12-14（夜）　门厅背景底噪替换为 amb_intro（程序合成）
+
+门厅原先与厝厅共用 `amb_crowd.ogg`（人群喧哗采样），进馆第一声就是一片喊话声，压过开馆磬；改为 `amb_intro.ogg`：24 s 无缝循环的暖色长音铺底（D 大调，73.42 Hz 起，双正弦轻微失谐 + 慢 LFO）叠低电平空气噪声，峰值 0.30、均值 −20.5 dB。
+
+- 新增 `Tools/gen_intro_ambience.py`（numpy + ffmpeg，48 kHz 单声道 Vorbis）；`amb_crowd.ogg` 留给厝厅人声
+- `SceneBuilder.BuildRoomAmbience` 门厅 clip 映射 `amb_crowd` → `amb_intro`
+- `AssetCheck.cs` 音频清单加入 `amb_intro`
+- `SOURCES.md` 登记自建，并更正环境声空间化说明为全 3D
+- `Main.unity`：仅改门厅 `Ambience` 的 `m_audioClip` 引用
+
+---
+
 ## 2026-12-14（深夜）　C1 无缝贴图 5 种
 
 `Tools/gen_seamless_textures.py` 生成 5 张 1024×1024 PNG 到

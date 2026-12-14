@@ -10,7 +10,7 @@
 | **Ocean Waves** | 海厅环境声 `amb_sea.ogg` | Jasinski | https://opengameart.org/content/beach-ocean-waves | CC0 |
 | **Fireplace Sound Loop** | 茶厅炭焙火声 `amb_fire.ogg` | （见原页） | https://opengameart.org/content/fireplace-sound-loop | CC0 |
 | **Wind Whoosh Loop** | 山厅山风 `amb_wind.ogg` | （见原页） | https://opengameart.org/content/wind-whoosh-loop | CC0 |
-| **Crowd Shouting/Speaking Ambience** | 门厅与厝厅人声 `amb_crowd.ogg` | （见原页） | https://opengameart.org/content/crowd-shoutingspeaking-ambience | CC0 |
+| **Crowd Shouting/Speaking Ambience** | 厝厅人声 `amb_crowd.ogg` | （见原页） | https://opengameart.org/content/crowd-shoutingspeaking-ambience | CC0 |
 | **Dripping Water / Dungeon Ambience** | 备用底噪 `amb_cave.ogg`（暂未挂载） | （见原页） | https://opengameart.org/content/dripping-water-loop | CC0 |
 | **Rain** | 四条走廊雨声 `amb_rain.ogg` | （见原页） | https://opengameart.org/content/rain | CC0 |
 | **Brown Mud 02** | 山厅土楼剖面环墙的夯土材质 `M_TexEarth`（1K 贴图 815 KB） | Poly Haven（Rob Tuytel 等，见原页） | https://polyhaven.com/a/brown_mud_02 | CC0 |
@@ -30,7 +30,7 @@
 | 转码 | ffmpeg → Ogg Vorbis，单声道 44.1 kHz，质量 3 | 环境声不需要立体声与高码率；15 MB → 1.5 MB |
 | 导入设置 | `loadType = Streaming`，不预加载 | 六段底噪若按默认整段解压，会占用几十兆内存，Quest 上直接吃掉大半预算 |
 | 音量 | 厅内 0.28，走廊 0.18 | 底噪必须压在讲解音与交互反馈之下 |
-| 空间化 | `spatialBlend` 0.25–0.35，线性衰减 | 保留方向感，但不至于走到角落就完全没声 |
+| 空间化 | `spatialBlend = 1`（全 3D），线性衰减 | 曾用 0.25–0.35，等价于 65–75% 不随距离衰减的 2D 分量，五厅六廊底噪会满音量叠成一团糊声，12/14 已修复 |
 
 ### 贴图接入说明（12/14）
 
@@ -173,6 +173,16 @@ D2 把器物级音效从山厅 5 段补齐到 15 段。新加的 10 段由 `Tool
 | `z0_bell.ogg` | 开馆磬（进馆即响，两短一长） | 520 Hz 磬：基频 + 2.76 / 5.40 非谐分音各自衰减，叠敲击噪声与前两声 0.16 s 回声；第三声 260 Hz 低八度、余音 1.8 s | 9.0 s |
 
 转码与原环境声一致：ffmpeg → Ogg Vorbis 单声道 44.1 kHz；导入设置由 `ResourceImportRules.cs` 统一设为 Streaming。
+
+### 门厅背景底噪（程序合成，无外部来源，12/14）
+
+门厅原先挂的是 `amb_crowd.ogg`（人群喧哗采样），走进馆先听见一片喊话声，压过开馆磬也把入馆气氛变成菜市场；现改为纯合成的 `amb_intro.ogg`，由 `Tools/gen_intro_ambience.py`（numpy + ffmpeg）生成，登记为自建，`amb_crowd.ogg` 只留给厝厅市井人声。
+
+| 文件 | 用途 | 合成方式 | 时长 |
+|---|---|---|---|
+| `amb_intro.ogg` | 门厅环境声（静场暖色铺底） | D 大调空五度＋三音（73.42 / 110 / 146.83 / 185 / 293.66 Hz）双正弦轻微失谐 + 慢速 LFO；180–1800 Hz 的 1/f^0.85 空气噪声压在 −35 dB 量级；26 s 生成后末尾 2 s 等功率交叠，得到 24 s 无缝循环 | 24.0 s |
+
+响度：峰值 0.30、均值 −20.5 dB（比原 `amb_crowd` 的 −14.4 dB 低约 6 dB），`SceneBuilder` 的 `BuildRoomAmbience` 仍按厅级底噪 0.28 播放。
 
 ### 海厅 / 厝厅远景（程序生成图，无外部来源）
 

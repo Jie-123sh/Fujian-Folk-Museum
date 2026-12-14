@@ -493,15 +493,15 @@ namespace ShanhaiBamin.EditorTools
 
         /// <summary>
         /// 每个展厅的环境声。对应关系见 SOURCES.md：
-        /// 门厅=人群（进场）、山厅=风（雾中山路）、茶厅=火（炭焙）、
-        /// 厝厅=人群（市井）、海厅=海浪。
+        /// 门厅=静场暖色铺底（进馆先听磬，不放人群）、山厅=风（雾中山路）、
+        /// 茶厅=火（炭焙）、厝厅=人群（市井）、海厅=海浪。
         /// 雨声留给走廊，因为福建多雨，但厅内不该下雨。
         /// </summary>
         static void BuildRoomAmbience(Transform roomRoot, RoomDef r)
         {
             string clipName = r.index switch
             {
-                0 => "amb_crowd",   // 门厅：人流与低语
+                0 => "amb_intro",   // 门厅：安静的长音铺底，不抢开馆磬
                 1 => "amb_wind",    // 山厅：山风穿雾
                 2 => "amb_fire",    // 茶厅：炭焙火声
                 3 => "amb_crowd",   // 厝厅：市井人声
