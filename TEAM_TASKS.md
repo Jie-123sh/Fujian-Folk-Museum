@@ -21,7 +21,7 @@
 
 自检口径：`展台 20 / 器物 19 / 可抓取 19 / 摇转 3 / 主角大件 2 / 有问题的器物 0`，`[SceneAudit] 通过`。
 
-代码与场景在 `github.com/Jie-123sh/Fujian-Folk-Museum`，分支 `feat/xr-tide-shop`，PR #3 里有逐条说明。
+代码与场景在 `github.com/Jie-123sh/Fujian-Folk-Museum`，主干 `main`（早期入口曾用 `feat/xr-tide-shop` / PR #3，之后全部通过 PR 合入 `main`）。
 
 ---
 
@@ -98,9 +98,11 @@
 
 | 组 | 内容 | 负责人 | 状态 |
 |---|---|---|---|
-| B1 | 走廊挂展 8 幅 |  | 未开始 |
-| B2 | 墙面图版 12 块 + 壁画 |  | 未开始 |
-| B3 | 导览图 + 文字层 |  | 未开始 |
-| C1 | 贴图 5 种 |  | 未开始 |
-| C2 | 远景 2 张 |  | 未开始 |
-| D2 | 器物音效 15 段 |  | 未开始 |
+| B1 | 走廊挂展 8 幅 | jieshihan | 主干已有实现（PR #2） |
+| B2 | 墙面图版 12 块 + 壁画 | jieshihan | 主干已有实现（PR #2/#11） |
+| B3 | 导览图 + 文字层 | jieshihan | 主干已有实现（PR #2） |
+| C1 | 贴图 5 种 | lichuang1112 | 已完成并合并（PR #17） |
+| C2 | 远景 2 张 | lichuang1112 | 已完成并合并（PR #7） |
+| D2 | 器物音效 15 段 | lichuang1112 | 已完成并合并（PR #16） |
+
+> 状态按 2026-12-14 晚 主干 `main` 实查更新；B1–B3 的代码与画芯实现已在主干（`HallArtifacts.Corridor.cs` 8 幅、`HallWallPanels.cs` 12 块 + 壁画、`IntroBuilder.cs` 导览图）。
