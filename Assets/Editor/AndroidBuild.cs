@@ -8,7 +8,7 @@ namespace ShanhaiBamin.EditorTools
     /// <summary>
     /// 构建 Android APK（Quest 侧载用）。
     ///
-    /// 产物落在 03_Submission/package/，日志在 02_Workspace/_logs/，与实验交付的结构一致。
+    /// 产物落在 03_Submission/04_构建/（2026-12-15 交付目录重整后由 package/ 改到这里）。
     /// 构建前先把 OpenXR 与 Android 播放器设置过一遍——这些设置存在 ProjectSettings 里，
     /// 谁把工程重置一次就没了，重跑这个菜单能补齐。
     ///
@@ -37,7 +37,7 @@ namespace ShanhaiBamin.EditorTools
         static bool Build()
         {
             string output = Path.GetFullPath(Path.Combine(
-                Application.dataPath, "../../../03_Submission/package/ShanhaiBamin.apk"));
+                Application.dataPath, "../../../03_Submission/04_构建/ShanhaiBamin.apk"));
             string dir = Path.GetDirectoryName(output);
             if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
             {
