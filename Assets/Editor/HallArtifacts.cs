@@ -578,6 +578,19 @@ namespace ShanhaiBamin.EditorTools
         /// </summary>
         static void AddProximityAudio(Transform root, string clipName, float targetVolume)
         {
+            // 12/15 全馆静音：音源与 clip 都留着（审计要求有 clip），只把目标音压到 0，
+            // ExhibitPoint 淡到 0 就是不出声。恢复时改 SceneAudioSwitches.ArtifactSfx。
+            if (!SceneAudioSwitches.ArtifactSfx)
+            {
+                targetVolume = 0f;
+            }
+            else
+            {
+                // 12/16：整体再压 30%。单声在 0.38~0.5 时空馆里显得冲，
+                // 观众退一步才发现是这里响的，压下来后才是「碰到了」的响度。
+                targetVolume *= SceneAudioSwitches.SfxGain;
+            }
+
             var clip = AssetDatabase.LoadAssetAtPath<AudioClip>($"Assets/_Project/Resources/Audio/{clipName}.ogg");
             if (clip == null)
             {
@@ -587,9 +600,11 @@ namespace ShanhaiBamin.EditorTools
 
             var src = root.gameObject.AddComponent<AudioSource>();
             src.clip = clip;
-            src.loop = true;
+            // 12/15：单次触发，不再 loop。循环播放会让十几件器物同时嗡鸣，
+            // 整馆听上去阴森；现在由 ExhibitPoint 走近 PlayOneShot 一次。
+            src.loop = false;
             src.playOnAwake = false;
-            src.volume = 0f;
+            src.volume = 1f;
             src.spatialBlend = 1f;
             src.rolloffMode = AudioRolloffMode.Linear;
             src.minDistance = 0.4f;

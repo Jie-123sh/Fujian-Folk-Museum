@@ -59,11 +59,30 @@ namespace ShanhaiBamin.UI
             {
                 nameText = existing.Find("Name")?.GetComponent<Text>();
                 metaText = existing.Find("Meta")?.GetComponent<Text>();
+                // 构建期画布可能先于牌子的旋转/位置生成，这里再对一次位。
+                Align(existing);
                 Refresh();
                 return;
             }
 
             Build();
+        }
+
+        /// <summary>把画布摆到牌子的正面（局部坐标算，父节点带 yaw 也不会歪）。</summary>
+        void Align(Transform canvas)
+        {
+            if (canvas == null || plate == null)
+            {
+                return;
+            }
+
+            if (canvas.parent != plate.parent)
+            {
+                canvas.SetParent(plate.parent, false);
+            }
+
+            canvas.localRotation = plate.localRotation;
+            canvas.localPosition = plate.localPosition + plate.localRotation * new Vector3(0f, 0f, -0.013f);
         }
 
         void OnEnable()
@@ -126,15 +145,12 @@ namespace ShanhaiBamin.UI
             // "屏幕相机从 -Z 看向 +Z"排顶点），所以直接用牌子的朝向即可；
             // 之前在这里又乘了一个 180°，20 块铭牌的字全部左右镜像，
             // 一直没发现是因为截图里字太小读不出来——12/12 晚做馆名匾才暴露。
-            if (plate != null)
-            {
-                canvasGo.transform.rotation = plate.rotation;
-                canvasGo.transform.position = plate.position + plate.rotation * new Vector3(0f, 0f, -0.013f);
-            }
-            else
-            {
-                canvasGo.transform.localPosition = new Vector3(0f, 0.74f, -0.535f);
-            }
+            //
+            // 12/16 改成**局部坐标**：展台本身带 yaw（六厅围成一圈，门朝哪都有），
+            // 原来写 plate.rotation（世界），父节点一转，画布与牌子的夹角就对不上，
+            // 结果画布斜插进牌子里，正面只看到一块空黑板。
+            // 用 plate 的 localRotation / localPosition 算，父节点怎么转都不会错。
+            Align(canvasGo.transform);
 
             var canvas = canvasGo.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.WorldSpace;

@@ -114,13 +114,15 @@ namespace ShanhaiBamin.EditorTools
 
             var src = go.AddComponent<AudioSource>();
             src.clip = clip;
-            src.playOnAwake = true;
+            // 12/15 换了音色：原来那版低频长尾 + 0.15 的空间混合，进门像敲丧钟。
+            // 现在是铜磬一击（1 s 内衰减完），全 2D、音量 0.3，只当「可以进了」的提示音。
+            src.playOnAwake = SceneAudioSwitches.IntroBell;
             src.loop = false;
-            src.spatialBlend = 0.15f;   // 几乎全馆可闻，只留一点方向感
+            src.spatialBlend = 0f;
             src.rolloffMode = AudioRolloffMode.Linear;
             src.minDistance = 4f;
             src.maxDistance = 22f;
-            src.volume = 0.55f;
+            src.volume = SceneAudioSwitches.IntroBell ? 0.22f : 0f;
         }
 
         // ---------- 馆名匾 ----------

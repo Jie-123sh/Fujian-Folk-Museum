@@ -34,18 +34,19 @@ namespace ShanhaiBamin.Exhibits
         public bool cardless;
 
         [Header("声音")]
-        [Tooltip("走进范围后的目标音量。四五个展台同时在响会糊成一片，所以不要给太高。")]
+        [Tooltip("走近时这一声的音量。12/15 起是单次触发，不再循环——" +
+                 "原来做循环时十几件器物一起嗡鸣，整个馆听起来阴森。")]
         [SerializeField, Range(0f, 1f)] float targetVolume = 0.55f;
 
-        [Tooltip("音量淡入淡出时长，避免走近时突然炸响。")]
-        [SerializeField, Range(0.05f, 2f)] float fadeSeconds = 0.5f;
+        [Tooltip("同一件器物两次发声之间至少隔多久，防止在触发边缘来回晃时反复响。")]
+        [SerializeField, Range(0.5f, 15f)] float repeatCooldown = 6f;
 
         [Header("调试")]
         [SerializeField] bool logProximity = false;
 
         ProximityTrigger trigger;
-        float currentVolume;
         bool active;
+        float lastPlayed = -999f;
 
         void Awake()
         {
@@ -59,9 +60,11 @@ namespace ShanhaiBamin.Exhibits
 
             if (ambientAudio != null)
             {
-                ambientAudio.loop = true;
+                // 单次触发：不走 loop，也不淡入淡出。PlayOneShot 的音量是
+                // 源自身 volume 乘传入值，所以这里给满，具体响度交给 targetVolume。
+                ambientAudio.loop = false;
                 ambientAudio.playOnAwake = false;
-                ambientAudio.volume = 0f;
+                ambientAudio.volume = 1f;
             }
         }
 
@@ -135,9 +138,13 @@ namespace ShanhaiBamin.Exhibits
                 Show();
             }
 
-            if (inside && ambientAudio != null && !ambientAudio.isPlaying)
+            // 走近响一声就结束。器物音效是「材质拟音」，不是环境层：
+            // 一声陶碗落桌、一声木夯击土，响完就静，观众才会觉得是自己碰到了它。
+            if (inside && ambientAudio != null && ambientAudio.clip != null &&
+                Time.unscaledTime - lastPlayed >= repeatCooldown)
             {
-                ambientAudio.Play();
+                lastPlayed = Time.unscaledTime;
+                ambientAudio.PlayOneShot(ambientAudio.clip, targetVolume);
             }
         }
 
@@ -187,27 +194,5 @@ namespace ShanhaiBamin.Exhibits
             }
         }
 
-        void Update()
-        {
-            if (ambientAudio == null)
-            {
-                return;
-            }
-
-            float target = active ? targetVolume : 0f;
-            if (Mathf.Approximately(currentVolume, target))
-            {
-                return;
-            }
-
-            currentVolume = Mathf.MoveTowards(currentVolume, target, Time.deltaTime / Mathf.Max(0.05f, fadeSeconds));
-            ambientAudio.volume = currentVolume;
-
-            // 声音完全淡出后停掉，省一点解码开销（Quest 上 20 路同时播是很贵的）
-            if (!active && currentVolume <= 0.001f && ambientAudio.isPlaying)
-            {
-                ambientAudio.Stop();
-            }
         }
-    }
 }

@@ -170,6 +170,9 @@ namespace ShanhaiBamin.EditorTools
             // 展厅墙面图版：茶厅制茶工序/茶路、厝厅材料讲究
             HallWallPanels.BuildAll(root);
 
+            // 海厅东墙：蚵壳厝一整面（条石基脚 + 蚝壳墙 + 格心窗 + 匾额对联 + 渔具 + 梁枋）
+            HallSeaWall.Build(root);
+
             // 尾厅：海厅西北斜角墙的结语墙 + 留言台 + 望海凳
             HallFinale.BuildAll(root);
 
@@ -192,6 +195,10 @@ namespace ShanhaiBamin.EditorTools
             var languageGo = new GameObject("LanguageDirector");
             languageGo.transform.SetParent(root, false);
             languageGo.AddComponent<ShanhaiBamin.UI.LanguageDirector>();
+
+            // 配乐总控：一条床垫式 BGM 从进门放到出门，换厅不停也不重来。
+            // 桌面 1/2/3 换曲、M 静音；门厅配乐牌走同一套接口（SelectTrack / ToggleMute）。
+            BuildMusicDirector(root);
 
             var profile = AssetDatabase.LoadAssetAtPath<LightingProfile>("Assets/_Project/Resources/LightingProfile.asset");
             if (profile != null)
@@ -502,9 +509,24 @@ namespace ShanhaiBamin.EditorTools
         /// 门厅=静场暖色铺底（进馆先听磬，不放人群）、山厅=风（雾中山路）、
         /// 茶厅=火（炭焙）、厝厅=人群（市井）、海厅=海浪。
         /// 雨声留给走廊，因为福建多雨，但厅内不该下雨。
+        ///
+        /// 12/15 决定：整层撤掉。原来从进门到出门一直有声音——6 条廊的雨声 +
+        /// 5 个厅的底噪 + 配乐，三层叠在一起，观众分不出哪层是展品、哪层是背景，
+        /// 器物音效被糊在里面。现在只留器物音效与配乐，馆里安静下来。
+        /// 要单独恢复某个厅，把 HallAmbience 打回 true 即可，代码原样都在。
         /// </summary>
+        internal const bool HallAmbience = SceneAudioSwitches.HallAmbience;
+
+        /// <summary>走廊雨声，12/15 与厅内底噪一起撤掉。单独想恢复只改这一处。</summary>
+        internal const bool CorridorRain = SceneAudioSwitches.CorridorRain;
+
         static void BuildRoomAmbience(Transform roomRoot, RoomDef r)
         {
+            if (!HallAmbience)
+            {
+                return;
+            }
+
             string clipName = r.index switch
             {
                 0 => "amb_intro",   // 门厅：安静的长音铺底，不抢开馆磬
@@ -543,6 +565,45 @@ namespace ShanhaiBamin.EditorTools
             src.minDistance = r.width * 0.6f;
             src.maxDistance = r.width * 1.8f;
             src.volume = 0.28f;         // 底噪要低，否则盖过讲解和交互反馈
+        }
+
+        /// <summary>
+        /// 配乐总控。
+        ///
+        /// 与厅里的 Ambience 分开：环境声是 3D、按厅分布、走近才响；
+        /// 配乐是全馆一条 2D 连续音轨，换厅不重来，否则两厅交界会反复淡入淡出。
+        /// 曲目首尾在导出前做过 2 s 交叉缝合（Tools/film_encode.sh 里同款做法），
+        /// loop 起来接缝听不出来。
+        /// </summary>
+        static void BuildMusicDirector(Transform root)
+        {
+            if (!SceneAudioSwitches.Music)
+            {
+                return;
+            }
+
+            var go = new GameObject("MusicDirector");
+            go.transform.SetParent(root, false);
+
+            var music = go.AddComponent<ShanhaiBamin.Environment.MusicDirector>();
+
+            string[] names = { "music_a", "music_b", "music_c" };
+            var so = new SerializedObject(music);
+            var arr = so.FindProperty("tracks");
+            arr.arraySize = names.Length;
+
+            for (int i = 0; i < names.Length; i++)
+            {
+                var clip = AssetDatabase.LoadAssetAtPath<AudioClip>($"Assets/_Project/Resources/Audio/{names[i]}.ogg");
+                if (clip == null)
+                {
+                    Debug.LogWarning($"[SceneBuilder] 缺少配乐 {names[i]}.ogg，第 {i + 1} 首留空");
+                }
+
+                arr.GetArrayElementAtIndex(i).objectReferenceValue = clip;
+            }
+
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         /// <summary>
@@ -869,7 +930,11 @@ namespace ShanhaiBamin.EditorTools
 
             // 走廊放雨声：福建多雨，厅内不宜下雨，走廊正好作为气候过渡。
             // 同时它把相邻两个厅的底噪隔开，避免两段环境声在门洞处直接拼接。
-            var rain = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Resources/Audio/amb_rain.ogg");
+            // 12/15：随厅内底噪一起撤。两层都去掉后只剩配乐，走廊再挂雨声反而
+            // 成了全馆最响的一段，把「安静」做成了「一会儿有雨一会儿没雨」。
+            var rain = CorridorRain
+                ? AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Resources/Audio/amb_rain.ogg")
+                : null;
             if (rain != null)
             {
                 var go = new GameObject("Ambience_Rain");
