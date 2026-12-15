@@ -60,8 +60,8 @@ namespace ShanhaiBamin.EditorTools
 
             // 匾额 + 一对木对联
             BuildPlaque(root, zc);
-            BuildCouplet(root, 51.55f, "一帆浮碧海");
-            BuildCouplet(root, 54.45f, "万壳叠沧桑");
+            BuildCouplet(root, 51.55f, "一帆浮碧海", "A single sail on the emerald sea");
+            BuildCouplet(root, 54.45f, "万壳叠沧桑", "A myriad shells piled through the ages");
 
             // 两端红砖壁柱：把蚵壳板收进墙体，不然两侧断面像贴上去的一块板
             Box(root, "PierL", new Vector3(WallX - 0.13f, 3.75f, ZMin + 0.02f),
@@ -154,11 +154,14 @@ namespace ShanhaiBamin.EditorTools
             Box(group, "SealB", new Vector3(-0.060f, -0.12f, 0.90f), new Vector3(0.014f, 0.115f, 0.115f), matSeal);
 
             WallText(group, "PlaqueText", "海不扬波",
-                new Vector3(-0.064f, 0f, 0f), 1.72f, 0.40f, 190,
+                new Vector3(-0.064f, 0.075f, 0f), 1.72f, 0.30f, 175,
                 new Color(0.94f, 0.86f, 0.60f), 1f);
+            WallText(group, "PlaqueTextEn", "CALM SEAS, FAIR WINDS",
+                new Vector3(-0.064f, -0.145f, 0f), 1.72f, 0.08f, 52,
+                new Color(0.82f, 0.74f, 0.52f), 1f);
         }
 
-        static void BuildCouplet(Transform parent, float z, string text)
+        static void BuildCouplet(Transform parent, float z, string text, string en)
         {
             var group = new GameObject($"Couplet_{z:F1}").transform;
             group.SetParent(parent, false);
@@ -175,6 +178,16 @@ namespace ShanhaiBamin.EditorTools
                 new Color(0.94f, 0.86f, 0.60f), 0.86f);
             // 联尾小红章
             Box(group, "CoupletSeal", new Vector3(-0.036f, -0.50f, 0f), new Vector3(0.014f, 0.07f, 0.07f), matSeal);
+
+            // 联下英文小牌：黑底金边，与匾额同一气
+            var cap = new GameObject($"CoupletEn_{z:F1}").transform;
+            cap.SetParent(parent, false);
+            cap.position = new Vector3(WallX - 0.085f, 1.64f, z);
+            Box(cap, "CapBody", Vector3.zero, new Vector3(0.035f, 0.16f, 0.98f), matDark);
+            Box(cap, "CapEdgeT", new Vector3(-0.02f, 0.085f, 0f), new Vector3(0.012f, 0.012f, 1.0f), matGold);
+            Box(cap, "CapEdgeB", new Vector3(-0.02f, -0.085f, 0f), new Vector3(0.012f, 0.012f, 1.0f), matGold);
+            WallText(cap, "CapText", en, new Vector3(-0.024f, 0f, 0f), 0.92f, 0.11f, 34,
+                new Color(0.86f, 0.78f, 0.56f), 1f);
         }
 
         static void BuildFishingGear(Transform parent)
