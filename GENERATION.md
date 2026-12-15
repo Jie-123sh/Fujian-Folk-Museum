@@ -52,7 +52,7 @@
 | 内容 | 原 prompt 的问题 | 实际做法 |
 |---|---|---|
 | 漳州木版年画 | 可用 | 一对门神并立，明确"两幅竖条拼一图"，套色压到红/石绿/赭黄三色 |
-| 剪纸 | 原写"fishing boat and waves"（闽南沿海题材），与展签"围屋窗花"不符 | 改成**圆形土楼**做中心团花，四周缠枝牡丹与蝙蝠 |
+| 土楼内景（原剪纸） | 原剪纸·围屋窗花太抽象，观众希望「有土楼的山厅」墙上有身临其境的内景 | 换成**圆形土楼天井内景**纸本水彩：站在天井仰望三四层木廊、红灯笼、晾衣、祖堂与圆形天窗（`CorrArt_C1_02_TulouInterior.jpg`，1024×1466） |
 | 漆线雕 | 可用，但没写"浮雕感" | 明写 `gold threads raised and glossy in relief like thick wire`，否则出成平面金龙画 |
 | 侨批 | 原写"handwritten Chinese ink characters"，AI 会写字且写错；第一版还生成了带 `REPUBLIC OF CHINA` 的邮票 | 改成**遗书体笔迹**（`fluid and illegible`），明禁 `no Latin letters / no postage stamps`，重做一版 |
 | 海上航线图 | 可用 | 加"罗盘 + 波涛边饰 + 朱红虚线航路"，让它在远处也读得出是海图 |

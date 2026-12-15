@@ -68,8 +68,8 @@ namespace ShanhaiBamin.EditorTools
         {
             new CorridorPiece(0, +1, -1.0f, 0f, "C1_01_Nianhua", "木版年画·门神", "清末", "闽南",
                 "门神成对贴门，秦琼敬德持锏执鞭，驱邪纳福。"),
-            new CorridorPiece(0, -1, +1.0f, 1f, "C1_02_Papercut", "剪纸·围屋窗花", "民国", "闽西客家",
-                "红纸剪出围屋轮廓与团花，贴在土楼的木窗上，透光不透风。"),
+            new CorridorPiece(0, -1, +1.0f, 1f, "C1_02_TulouInterior", "土楼·天井回廊", "清代", "闽西客家",
+                "站在天井抬头，三四层木廊一圈圈围拢，红灯笼与晾衣挂在廊下，一方圆天把光落进院里，一族人就住在这圈屋檐下。"),
             new CorridorPiece(1, +1, -1.0f, 5f, "C2_03_Genealogy", "族谱世系图", "清代", "闽西客家",
                 "一族五代挂在墙上，谱在人在，迁徙时先抬谱箱再抬祖宗牌。"),
             new CorridorPiece(1, -1, +1.0f, 3f, "C2_04_TeaChart", "岩茶焙火工序图", "清末", "闽北武夷",

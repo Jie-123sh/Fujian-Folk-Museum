@@ -33,19 +33,19 @@
    "replica": false
   },
   {
-   "asset": "C1_02_Papercut",
-   "name": "剪纸·围屋窗花",
-   "nameEn": "Papercut: window flower",
-   "period": "民国",
-   "periodEn": "Republic",
+   "asset": "C1_02_TulouInterior",
+   "name": "土楼·天井回廊",
+   "nameEn": "Inside a Tulou: the skywell",
+   "period": "清代",
+   "periodEn": "Qing",
    "region": "闽西客家",
    "regionEn": "Hakka, West Fujian",
    "material": "",
    "materialEn": "",
    "craft": "",
    "craftEn": "",
-   "description": "红纸折几折，几剪刀下去展开就是一围屋的轮廓。客家剪纸是女红，六七岁学起，样子存在花样簿里，一代代照着剪。贴在木窗上，透光不透风。",
-   "descriptionEn": "Folded red paper, a few cuts, and the outline of a walled Hakka compound opens out. Papercutting was a woman's craft, learned from about the age of six, its patterns kept in sample books and copied down the generations. On a timber window it lets light through but not the draught.",
+   "description": "站在天井抬头，三四层木廊一圈圈围拢，红灯笼与晾衣挂在廊下，一方圆天把光落进院里，一族人就住在这圈屋檐下。",
+   "descriptionEn": "Stand in the skywell and look up: three or four rings of timber galleries close overhead, red lanterns and washing hung along the railings. A circle of open sky pours daylight into the yard, and a whole clan lives under this one ring of eaves.",
    "replica": false
   },
   {

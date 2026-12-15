@@ -24,7 +24,7 @@ namespace ShanhaiBamin.EditorTools
 
         static readonly string[] Names =
         {
-            "C1_01_Nianhua", "C1_02_Papercut", "C2_03_Genealogy", "C2_04_TeaChart",
+            "C1_01_Nianhua", "C1_02_TulouInterior", "C2_03_Genealogy", "C2_04_TeaChart",
             "C3_05_Lacquer", "C3_06_RidgeDraft", "C4_07_RouteMap", "C4_08_Qiaopi",
         };
 

@@ -86,7 +86,7 @@ The eight panels used to be computed live by `ArtPlate.shader` from `_Pattern` (
 | File | Exhibit | Brief given to the generator |
 |---|---|---|
 | CorrArt_C1_01_Nianhua.jpg | Woodblock New Year print, door gods | A pair of Zhangzhou door gods side by side, flat red / malachite / ochre colour blocks, heavy ink outlines, yellowed paper with creases |
-| CorrArt_C1_02_Papercut.jpg | Papercut, round-house window flower | Vermilion papercut, a round tulou at the centre, scrolling peony and bat motifs around it, mounted on off-white paper |
+| CorrArt_C1_02_TulouInterior.jpg | Inside a round Hakka tulou, the skywell | Paper-watercolour rendering (AI-generated, 2026-12-16): looking up from the skywell through three or four rings of timber galleries hung with red lanterns and laundry, a tiled ancestral hall at the centre, open round sky pouring light into the yard |
 | CorrArt_C2_03_Genealogy.jpg | Genealogy chart | Vertical handwritten ink in five generation bands, vermilion lines linking the lineage, water stains and foxing |
 | CorrArt_C2_04_TeaChart.jpg | Rock-tea roasting process chart | A three-register hanging scroll on silk, tea farmers around a bamboo roasting basket, a charcoal stove, a sorting table |
 | CorrArt_C3_05_Lacquer.jpg | Lacquer-thread carving panel | Gold threads coiled into a four-clawed dragon and cloud scrolls on black lacquer, raised threads, crazed surface |
