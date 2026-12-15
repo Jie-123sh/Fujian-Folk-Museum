@@ -1,4 +1,4 @@
-using UnityEditor;
+﻿using UnityEditor;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit;
 using ShanhaiBamin.Core;
@@ -891,15 +891,16 @@ namespace ShanhaiBamin.EditorTools
             platform.transform.position = new Vector3(30f, 0f, 57.3f);
 
             var deck = Part(platform.transform, "Deck", PrimitiveType.Cube,
-                new Vector3(0f, 0.25f, 0f), new Vector3(2.8f, 0.5f, 1.5f), matHullTex, Vector3.zero);
+                new Vector3(0f, 0.25f, 0f), new Vector3(1.70f, 0.5f, 3.60f), matHullTex, Vector3.zero);
             // Part 会把部件碰撞体删掉统一收口，但船台不是抓取件，
             // 没有碰撞体玩家会直接走进船身，这里单独补回一个。
             deck.AddComponent<BoxCollider>();
 
             // 深色铭牌嵌在船台正面（朝南，观众进门先看到）。
             // M_Plate 与普通展台共用一块材质（SceneBuilder 已建过）。
+            // 船台改成 1.7 × 3.6（沿船长），船就不再两头悬 0.9 m；铭牌随之前移到南端面
             Part(platform.transform, "Plate", PrimitiveType.Cube,
-                new Vector3(0f, 0.35f, -0.76f), new Vector3(0.5f, 0.22f, 0.02f),
+                new Vector3(0f, 0.35f, -1.82f), new Vector3(0.5f, 0.22f, 0.02f),
                 LoadOrCreate("M_Plate", Palette.Hex("#2E2C28")), new Vector3(-12f, 0f, 0f));
 
             EnsureTexturedMaterials();
@@ -908,49 +909,69 @@ namespace ShanhaiBamin.EditorTools
             root.SetParent(platform.transform, false);
             root.localPosition = new Vector3(0f, 0.5f, 0.05f);
 
-            // 船身：龙骨以上高约 1 m，总长 3 m，艏艉上翘是福船的识别特征
-            Part(root, "HullMid", PrimitiveType.Cube,
-                new Vector3(0f, 0.45f, 0f), new Vector3(1.5f, 0.7f, 1.8f), matHullTex, Vector3.zero);
-            Part(root, "HullBow", PrimitiveType.Cube,
-                new Vector3(0f, 0.6f, 1.3f), new Vector3(1.0f, 0.6f, 0.7f), matHullTex, new Vector3(-16f, 0f, 0f));
-            Part(root, "HullStern", PrimitiveType.Cube,
-                new Vector3(0f, 0.62f, -1.28f), new Vector3(1.2f, 0.65f, 0.55f), matHullTex, new Vector3(12f, 0f, 0f));
+            // 12/15：船身换成 Z4_16_Fuchuan.obj（Tools/gen_fuchuan.py 生成，
+            // 3404 面、尖底、6 道水密隔舱、硬帆、平衡舵，Z-up 原点在底面中心）。
+            // obj 缺失时整段回退到下面这套图元拼法，场景照样能建——
+            // 图元版留着还有用：船台射灯和 FitCollider 的包围盒是按它调过的。
+            bool fromModel = TryBuildScultaModel(root, "Z4_16_Fuchuan");
+            if (!fromModel)
+            {
+                // 船身：龙骨以上高约 1 m，总长 3 m，艏艉上翘是福船的识别特征
+                Part(root, "HullMid", PrimitiveType.Cube,
+                    new Vector3(0f, 0.45f, 0f), new Vector3(1.5f, 0.7f, 1.8f), matHullTex, Vector3.zero);
+                Part(root, "HullBow", PrimitiveType.Cube,
+                    new Vector3(0f, 0.6f, 1.3f), new Vector3(1.0f, 0.6f, 0.7f), matHullTex, new Vector3(-16f, 0f, 0f));
+                Part(root, "HullStern", PrimitiveType.Cube,
+                    new Vector3(0f, 0.62f, -1.28f), new Vector3(1.2f, 0.65f, 0.55f), matHullTex, new Vector3(12f, 0f, 0f));
 
-            // 舷墙：两侧各一条，红砖色舷墙把深色船体勾出轮廓
-            Part(root, "Rail_L", PrimitiveType.Cube,
-                new Vector3(0.78f, 0.95f, 0f), new Vector3(0.08f, 0.35f, 2.6f), matBrick, Vector3.zero);
-            Part(root, "Rail_R", PrimitiveType.Cube,
-                new Vector3(-0.78f, 0.95f, 0f), new Vector3(0.08f, 0.35f, 2.6f), matBrick, Vector3.zero);
+                // 舷墙：两侧各一条，红砖色舷墙把深色船体勾出轮廓
+                Part(root, "Rail_L", PrimitiveType.Cube,
+                    new Vector3(0.78f, 0.95f, 0f), new Vector3(0.08f, 0.35f, 2.6f), matBrick, Vector3.zero);
+                Part(root, "Rail_R", PrimitiveType.Cube,
+                    new Vector3(-0.78f, 0.95f, 0f), new Vector3(0.08f, 0.35f, 2.6f), matBrick, Vector3.zero);
 
-            Part(root, "Mast", PrimitiveType.Cylinder,
-                new Vector3(0f, 1.75f, 0.15f), new Vector3(0.09f, 1.1f, 0.09f), matMast, Vector3.zero);
-            Part(root, "Sail", PrimitiveType.Cube,
-                new Vector3(0f, 1.7f, -0.28f), new Vector3(1.3f, 1.5f, 0.03f), matSail, Vector3.zero);
-            Part(root, "Yard", PrimitiveType.Cylinder,
-                new Vector3(0f, 2.5f, -0.28f), new Vector3(0.05f, 0.75f, 0.05f), matMast, new Vector3(0f, 0f, 90f));
+                Part(root, "Mast", PrimitiveType.Cylinder,
+                    new Vector3(0f, 1.75f, 0.15f), new Vector3(0.09f, 1.1f, 0.09f), matMast, Vector3.zero);
+                Part(root, "Sail", PrimitiveType.Cube,
+                    new Vector3(0f, 1.7f, -0.28f), new Vector3(1.3f, 1.5f, 0.03f), matSail, Vector3.zero);
+                Part(root, "Yard", PrimitiveType.Cylinder,
+                    new Vector3(0f, 2.5f, -0.28f), new Vector3(0.05f, 0.75f, 0.05f), matMast, new Vector3(0f, 0f, 90f));
 
-            // 舵：福船的平衡舵拖在船尾外，是它区别于沙船的细节
-            Part(root, "Rudder", PrimitiveType.Cube,
-                new Vector3(0f, 0.5f, -1.62f), new Vector3(0.06f, 0.7f, 0.4f), matHullTex, new Vector3(18f, 0f, 0f));
+                // 舵：福船的平衡舵拖在船尾外，是它区别于沙船的细节
+                Part(root, "Rudder", PrimitiveType.Cube,
+                    new Vector3(0f, 0.5f, -1.62f), new Vector3(0.06f, 0.7f, 0.4f), matHullTex, new Vector3(18f, 0f, 0f));
 
-            // 艉楼：福船尾部有高于甲板的操舵楼，轮廓立刻从"一堆箱子"变成"船"
-            Part(root, "Castle", PrimitiveType.Cube,
-                new Vector3(0f, 1.0f, -0.95f), new Vector3(1.2f, 0.4f, 0.6f), matHullTex, Vector3.zero);
-            Part(root, "CastleRoof", PrimitiveType.Cube,
-                new Vector3(0f, 1.24f, -0.95f), new Vector3(1.32f, 0.06f, 0.72f), matMast, Vector3.zero);
+                // 艉楼：福船尾部有高于甲板的操舵楼，轮廓立刻从"一堆箱子"变成"船"
+                Part(root, "Castle", PrimitiveType.Cube,
+                    new Vector3(0f, 1.0f, -0.95f), new Vector3(1.2f, 0.4f, 0.6f), matHullTex, Vector3.zero);
+                Part(root, "CastleRoof", PrimitiveType.Cube,
+                    new Vector3(0f, 1.24f, -0.95f), new Vector3(1.32f, 0.06f, 0.72f), matMast, Vector3.zero);
 
-            // 艏柱：船头再竖一块前倾的封板，收住上翘的船首
-            Part(root, "Prow", PrimitiveType.Cube,
-                new Vector3(0f, 0.98f, 1.62f), new Vector3(0.55f, 0.5f, 0.08f), matHullTex, new Vector3(-24f, 0f, 0f));
+                // 艏柱：船头再竖一块前倾的封板，收住上翘的船首
+                Part(root, "Prow", PrimitiveType.Cube,
+                    new Vector3(0f, 0.98f, 1.62f), new Vector3(0.55f, 0.5f, 0.08f), matHullTex, new Vector3(-24f, 0f, 0f));
+            }
 
             // 龙骨垫 + 前后支墩：船长 3.1 m 出了船台，两端要有垫，不能悬空。
             // 垫料用浅色石料，跟深色船体拉开层次，不然整船糊成一团深棕。
-            Part(root, "Keel", PrimitiveType.Cube,
-                new Vector3(0f, 0.05f, 0f), new Vector3(1.2f, 0.1f, 2.4f), matStone, Vector3.zero);
-            Part(root, "Cradle_F", PrimitiveType.Cube,
-                new Vector3(0f, 0.09f, 1.15f), new Vector3(1.0f, 0.18f, 0.35f), matStone, Vector3.zero);
-            Part(root, "Cradle_B", PrimitiveType.Cube,
-                new Vector3(0f, 0.09f, -1.15f), new Vector3(1.0f, 0.18f, 0.35f), matStone, Vector3.zero);
+            // 12/15 obj 版：船底是 V 形，1.2 m 宽的旧垫板会从两舷穿出来变成一块
+            // 悬空白板。改成窄垫木（0.22 × 1.40 × 0.10），船整体抬 10 cm 坐在上面；
+            // 船底中段才是最低点，1.4 m 足够承重，两端上翘本来也不接触。
+            if (fromModel)
+            {
+                root.localPosition = new Vector3(0f, 0.60f, 0.05f);
+                Part(root, "KeelBearer", PrimitiveType.Cube,
+                    new Vector3(0f, -0.045f, 0f), new Vector3(0.24f, 0.09f, 0.95f), matHullTex, Vector3.zero);
+            }
+            else
+            {
+                Part(root, "Keel", PrimitiveType.Cube,
+                    new Vector3(0f, 0.05f, 0f), new Vector3(1.2f, 0.1f, 2.4f), matStone, Vector3.zero);
+                Part(root, "Cradle_F", PrimitiveType.Cube,
+                    new Vector3(0f, 0.09f, 1.15f), new Vector3(1.0f, 0.18f, 0.35f), matStone, Vector3.zero);
+                Part(root, "Cradle_B", PrimitiveType.Cube,
+                    new Vector3(0f, 0.09f, -1.15f), new Vector3(1.0f, 0.18f, 0.35f), matStone, Vector3.zero);
+            }
 
             // 船台射灯：海厅底光冷暗，大件没有自己的灯就是一团黑影。
             // 角度放宽到 60°，把整船连桅带帆罩进去。
@@ -987,65 +1008,72 @@ namespace ShanhaiBamin.EditorTools
             // 船眼、锚。
 
             // 栏杆柱：舷墙上一排短柱，福船的舷墙是木柱夹板
-            for (int s2 = -1; s2 <= 1; s2 += 2)
+            // obj 版这些细节都在网格里（栏杆、舱口、隔舱横梁、撑条、索具、锚、船眼），
+            // 再补一遍就是双层几何，所以整段只在图元回退时建。
+            if (!fromModel)
             {
-                for (int i = 0; i < 7; i++)
+                for (int s2 = -1; s2 <= 1; s2 += 2)
                 {
-                    Part(root, $"Post_{s2}_{i}", PrimitiveType.Cube,
-                        new Vector3(s2 * 0.78f, 1.14f, -1.05f + i * 0.35f),
-                        new Vector3(0.06f, 0.10f, 0.06f), matBrick, Vector3.zero);
+                    for (int i = 0; i < 7; i++)
+                    {
+                        Part(root, $"Post_{s2}_{i}", PrimitiveType.Cube,
+                            new Vector3(s2 * 0.78f, 1.14f, -1.05f + i * 0.35f),
+                            new Vector3(0.06f, 0.10f, 0.06f), matBrick, Vector3.zero);
+                    }
                 }
+
+                // 甲板与舱口
+                Part(root, "Deck", PrimitiveType.Cube,
+                    new Vector3(0f, 0.80f, 0f), new Vector3(1.42f, 0.03f, 2.20f), matHullTex, Vector3.zero);
+                Part(root, "Hatch", PrimitiveType.Cube,
+                    new Vector3(0f, 0.825f, 0.42f), new Vector3(0.50f, 0.03f, 0.62f), matMast, Vector3.zero);
+                Part(root, "HatchRim_F", PrimitiveType.Cube,
+                    new Vector3(0f, 0.845f, 0.75f), new Vector3(0.56f, 0.028f, 0.05f), matHullTex, Vector3.zero);
+                Part(root, "HatchRim_B", PrimitiveType.Cube,
+                    new Vector3(0f, 0.845f, 0.09f), new Vector3(0.56f, 0.028f, 0.05f), matHullTex, Vector3.zero);
+
+                // 隔舱顶：五道横梁，让"水密隔舱"在甲板上看得见
+                for (int i = 0; i < 5; i++)
+                {
+                    Part(root, $"Bulkhead_{i}", PrimitiveType.Cube,
+                        new Vector3(0f, 0.815f, -0.86f + i * 0.42f),
+                        new Vector3(1.40f, 0.026f, 0.05f), matMast, Vector3.zero);
+                }
+
+                // 帆撑条：福船的硬帆是一道道竹条撑起来的
+                for (int i = 0; i < 5; i++)
+                {
+                    Part(root, $"Batten_{i}", PrimitiveType.Cube,
+                        new Vector3(0f, 1.12f + i * 0.28f, -0.312f),
+                        new Vector3(1.34f, 0.020f, 0.026f), matMast, Vector3.zero);
+                }
+
+                // 索具：桅顶到船首一根前支索、两侧各一根侧支索
+                Part(root, "Stay_Fore", PrimitiveType.Cube,
+                    new Vector3(0f, 2.30f, 0.95f), new Vector3(0.018f, 0.018f, 2.05f), matMast, new Vector3(-26f, 0f, 0f));
+                for (int s2 = -1; s2 <= 1; s2 += 2)
+                {
+                    Part(root, $"Shroud_{s2}", PrimitiveType.Cube,
+                        new Vector3(s2 * 0.34f, 2.16f, 0.15f), new Vector3(0.016f, 1.20f, 0.016f),
+                        matMast, new Vector3(0f, 0f, s2 * 13f));
+                }
+
+                // 锚：挂在船首侧面
+                Part(root, "AnchorShaft", PrimitiveType.Cube,
+                    new Vector3(-0.74f, 0.92f, 1.15f), new Vector3(0.04f, 0.34f, 0.04f), matIron, new Vector3(0f, 0f, 12f));
+                Part(root, "AnchorStock", PrimitiveType.Cube,
+                    new Vector3(-0.74f, 1.08f, 1.15f), new Vector3(0.24f, 0.038f, 0.038f), matIron, new Vector3(0f, 0f, 12f));
+                Part(root, "AnchorFluke", PrimitiveType.Cube,
+                    new Vector3(-0.74f, 0.74f, 1.15f), new Vector3(0.20f, 0.05f, 0.05f), matIron, new Vector3(0f, 0f, 12f));
             }
-
-            // 甲板与舱口
-            Part(root, "Deck", PrimitiveType.Cube,
-                new Vector3(0f, 0.80f, 0f), new Vector3(1.42f, 0.03f, 2.20f), matHullTex, Vector3.zero);
-            Part(root, "Hatch", PrimitiveType.Cube,
-                new Vector3(0f, 0.825f, 0.42f), new Vector3(0.50f, 0.03f, 0.62f), matMast, Vector3.zero);
-            Part(root, "HatchRim_F", PrimitiveType.Cube,
-                new Vector3(0f, 0.845f, 0.75f), new Vector3(0.56f, 0.028f, 0.05f), matHullTex, Vector3.zero);
-            Part(root, "HatchRim_B", PrimitiveType.Cube,
-                new Vector3(0f, 0.845f, 0.09f), new Vector3(0.56f, 0.028f, 0.05f), matHullTex, Vector3.zero);
-
-            // 隔舱顶：五道横梁，让"水密隔舱"在甲板上看得见
-            for (int i = 0; i < 5; i++)
-            {
-                Part(root, $"Bulkhead_{i}", PrimitiveType.Cube,
-                    new Vector3(0f, 0.815f, -0.86f + i * 0.42f),
-                    new Vector3(1.40f, 0.026f, 0.05f), matMast, Vector3.zero);
-            }
-
-            // 帆撑条：福船的硬帆是一道道竹条撑起来的
-            for (int i = 0; i < 5; i++)
-            {
-                Part(root, $"Batten_{i}", PrimitiveType.Cube,
-                    new Vector3(0f, 1.12f + i * 0.28f, -0.312f),
-                    new Vector3(1.34f, 0.020f, 0.026f), matMast, Vector3.zero);
-            }
-
-            // 索具：桅顶到船首一根前支索、两侧各一根侧支索
-            Part(root, "Stay_Fore", PrimitiveType.Cube,
-                new Vector3(0f, 2.30f, 0.95f), new Vector3(0.018f, 0.018f, 2.05f), matMast, new Vector3(-26f, 0f, 0f));
-            for (int s2 = -1; s2 <= 1; s2 += 2)
-            {
-                Part(root, $"Shroud_{s2}", PrimitiveType.Cube,
-                    new Vector3(s2 * 0.34f, 2.16f, 0.15f), new Vector3(0.016f, 1.20f, 0.016f),
-                    matMast, new Vector3(0f, 0f, s2 * 13f));
-            }
-
-            // 锚：挂在船首侧面
-            Part(root, "AnchorShaft", PrimitiveType.Cube,
-                new Vector3(-0.74f, 0.92f, 1.15f), new Vector3(0.04f, 0.34f, 0.04f), matIron, new Vector3(0f, 0f, 12f));
-            Part(root, "AnchorStock", PrimitiveType.Cube,
-                new Vector3(-0.74f, 1.08f, 1.15f), new Vector3(0.24f, 0.038f, 0.038f), matIron, new Vector3(0f, 0f, 12f));
-            Part(root, "AnchorFluke", PrimitiveType.Cube,
-                new Vector3(-0.74f, 0.74f, 1.15f), new Vector3(0.20f, 0.05f, 0.05f), matIron, new Vector3(0f, 0f, 12f));
-
-            // 艉楼灯笼：夜馆里唯一的暖色点
+            // 艉楼灯笼：夜馆里唯一的暖色点。obj 版艉楼顶在 1.16 m（图元版 1.24），
+            // 灯臂与灯球跟着降一档，否则悬在楼顶上方空着。
+            float lanternY = fromModel ? 1.30f : 1.54f;
+            float lanternBallY = fromModel ? 1.19f : 1.42f;
             Part(root, "LanternArm", PrimitiveType.Cube,
-                new Vector3(0f, 1.54f, -1.24f), new Vector3(0.03f, 0.18f, 0.03f), matMast, Vector3.zero);
+                new Vector3(0f, lanternY, -1.24f), new Vector3(0.03f, 0.18f, 0.03f), matMast, Vector3.zero);
             var lantern = Part(root, "Lantern", PrimitiveType.Sphere,
-                new Vector3(0f, 1.42f, -1.24f), new Vector3(0.12f, 0.15f, 0.12f), matLantern, Vector3.zero);
+                new Vector3(0f, lanternBallY, -1.24f), new Vector3(0.12f, 0.15f, 0.12f), matLantern, Vector3.zero);
             var lanternMat = new Material(lantern.GetComponent<Renderer>().sharedMaterial) { name = "M_FuchuanLantern" };
             if (lanternMat.HasProperty("_EmissionColor"))
             {
@@ -1055,15 +1083,18 @@ namespace ShanhaiBamin.EditorTools
             }
             lantern.GetComponent<Renderer>().sharedMaterial = lanternMat;
 
-            // 船眼：闽南船头两侧的龙目，白圈黑瞳
-            for (int s2 = -1; s2 <= 1; s2 += 2)
+            // 船眼：闽南船头两侧的龙目，白圈黑瞳（obj 版已在网格里）
+            if (!fromModel)
             {
-                Part(root, $"EyeRing_{s2}", PrimitiveType.Cylinder,
-                    new Vector3(s2 * 0.52f, 0.92f, 1.34f), new Vector3(0.12f, 0.011f, 0.12f),
-                    matSail, new Vector3(90f, 0f, s2 * 14f));
-                Part(root, $"EyePupil_{s2}", PrimitiveType.Cylinder,
-                    new Vector3(s2 * 0.52f, 0.92f, 1.352f), new Vector3(0.06f, 0.013f, 0.06f),
-                    matGlaze, new Vector3(90f, 0f, s2 * 14f));
+                for (int s2 = -1; s2 <= 1; s2 += 2)
+                {
+                    Part(root, $"EyeRing_{s2}", PrimitiveType.Cylinder,
+                        new Vector3(s2 * 0.52f, 0.92f, 1.34f), new Vector3(0.12f, 0.011f, 0.12f),
+                        matSail, new Vector3(90f, 0f, s2 * 14f));
+                    Part(root, $"EyePupil_{s2}", PrimitiveType.Cylinder,
+                        new Vector3(s2 * 0.52f, 0.92f, 1.352f), new Vector3(0.06f, 0.013f, 0.06f),
+                        matGlaze, new Vector3(90f, 0f, s2 * 14f));
+                }
             }
 
             FitCollider(root);

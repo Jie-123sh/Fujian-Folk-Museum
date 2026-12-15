@@ -459,23 +459,23 @@ namespace ShanhaiBamin.Demo
             yield return Wait(1.4f);
             yield return Subtitles("土楼剖面 · 直径 3.1 m，通高 1.44 m", "Cutaway tulou: 3.1 m across, 1.44 m tall", 2.2f);
 
-            // 绕半圈看背面的墙与瓦
-            // 绕东侧半圈。四角展台在 (±3.37, 15±2.17)，
-            // 半径压到 2.6 才擦不着它们——上一版走 3.6 m 的圈，画面里进了展柜玻璃。
+            // 绕东半圈看背面的墙与瓦。北侧两台展位在 (±3.37, 17.83)、东台在 (4.40, 15)，
+            // 走半径 2.8~3.0 的环道——土楼(1.74)与展台外沿(3.9)之间那 2.1 m 的中线。
             yield return WalkPath(new[]
             {
-                new Vector3(1.5f, 0f, 12.3f),
-                new Vector3(2.7f, 0f, 14.2f),
-                new Vector3(2.6f, 0f, 16.6f),
-                new Vector3(0.9f, 0f, 18.3f),
-                new Vector3(-1.6f, 0f, 18.6f),
-            }, 4.4f);
+                new Vector3(1.55f, 0f, 12.50f),
+                new Vector3(2.75f, 0f, 14.20f),
+                new Vector3(2.55f, 0f, 15.95f),
+                new Vector3(1.45f, 0f, 17.00f),
+                new Vector3(0f, 0f, 17.45f),
+            }, 6.4f);
             yield return LookAt(new Vector3(0f, 0.90f, 15f), 0.9f);
             yield return Wait(1.2f);
             yield return Subtitles("夯土墙层层收分，墙脚干砌卵石", "Rammed earth tapering to a cobble base", 2.0f);
 
-            // 蓝衫：完整检视
-            yield return WalkTo(new Vector3(-4.20f, 0f, 18.50f), 2.0f);
+            // 蓝衫：展台 (-3.37, 17.83) 铭牌朝厅心。观众站到它朝厅心一侧 1.85 m，
+            // 不能绕到台子背面隔着玻璃拍。
+            yield return WalkTo(new Vector3(-1.95f, 0f, 16.64f), 2.0f);
             yield return LookAt(new Vector3(-3.37f, 1.24f, 17.83f), 0.8f);
             yield return Subtitles("检视 · 拿起、翻转、缩放", "Inspect — pick up, turn, scale", 1.8f);
 
@@ -525,8 +525,14 @@ namespace ShanhaiBamin.Demo
                 yield return HandRaise(false);
             }
 
-            // 擂茶钵：摇出茶糊
-            yield return WalkTo(new Vector3(4.24f, 0f, 18.52f), 2.6f);
+            // 擂茶钵：展台 (3.37, 17.83)，同样站朝厅心一侧。直线穿过去会撞土楼，
+            // 沿北侧绕：两个途经点到厅心 2.9 m，到两侧展台各留 2.4 m。
+            yield return WalkPath(new[]
+            {
+                new Vector3(-0.95f, 0f, 17.78f),
+                new Vector3(0.95f, 0f, 17.78f),
+                new Vector3(1.95f, 0f, 16.64f),
+            }, 3.8f);
             yield return LookAt(new Vector3(3.37f, 1.20f, 17.83f), 0.9f);
             yield return Subtitles("摇转 · 杵转两圈，钵里长出茶糊", "Grind — paste rises as you turn", 2.0f);
 
@@ -548,13 +554,18 @@ namespace ShanhaiBamin.Demo
 
         IEnumerator Seg03Tea()
         {
-            rig.position = new Vector3(4.20f, 0f, 18.50f);
+            // 接 02 段末尾：擂茶钵前朝厅心那一侧
+            rig.position = new Vector3(1.95f, 0f, 16.64f);
             SetYawPitch(180f, 0f);
             yield return Wait(0.4f);
 
-            yield return WalkTo(new Vector3(0.6f, 0f, 20.2f), 2.2f);
-            yield return TurnTo(0f, 0f, 0.8f);
-            yield return WalkTo(new Vector3(0.4f, 0f, 22.2f), 1.8f);
+            // 出门沿中轴进茶厅：先回到北门中线，再走甬道
+            yield return WalkPath(new[]
+            {
+                new Vector3(0.85f, 0f, 19.20f),
+                new Vector3(0.20f, 0f, 21.20f),
+                new Vector3(0.40f, 0f, 22.20f),
+            }, 4.2f);
 
             // 走廊挂画
             yield return TurnTo(82f, 0f, 1.1f);
@@ -568,8 +579,9 @@ namespace ShanhaiBamin.Demo
             yield return Wait(1.6f);
             yield return TurnTo(0f, -6f, 0.8f);
 
-            // 焙茶摇转
-            yield return WalkTo(new Vector3(-3.36f, 0f, 29.74f), 2.6f);
+            // 焙茶摇转：展台 (-2.58, 28.96)，铭牌斜朝通道。站到它朝东南那一面 1.75 m，
+            // 人在通道里，不绕到台子后面。
+            yield return WalkTo(new Vector3(-1.34f, 0f, 27.72f), 1.6f);
             yield return LookAt(new Vector3(-2.58f, 1.15f, 28.96f), 0.8f);
             yield return Subtitles("摇转 · 焙笼鼓风，火气上来", "Turn: the roaster draws its fire", 1.8f);
 
@@ -586,8 +598,14 @@ namespace ShanhaiBamin.Demo
                 yield return HandRaise(false);
             }
 
-            // 建盏：小件检视，最能看出倍率
-            yield return WalkTo(new Vector3(-3.36f, 0f, 34.78f), 2.6f);
+            // 建盏：展台 (-2.58, 34.00)。先退到通道中线再走，不在展柜边贴着擦过去；
+            // 到了再斜一步站到正面 1.75 m。
+            yield return WalkPath(new[]
+            {
+                new Vector3(-0.60f, 0f, 29.80f),
+                new Vector3(-0.60f, 0f, 31.90f),
+                new Vector3(-1.34f, 0f, 32.76f),
+            }, 4.2f);
             yield return LookAt(new Vector3(-2.58f, 1.14f, 34.00f), 0.9f);
             yield return Subtitles("检视 · 小件放大到 1.8 倍看兔毫", "Inspect — zoom to 1.8x", 1.8f);
 
@@ -620,23 +638,25 @@ namespace ShanhaiBamin.Demo
 
         IEnumerator Seg04Court()
         {
-            rig.position = new Vector3(-3.36f, 0f, 34.78f);
-            SetYawPitch(180f, 0f);
+            // 接 03 段末尾：建盏前朝通道那一侧
+            rig.position = new Vector3(-1.34f, 0f, 32.76f);
+            SetYawPitch(0f, 0f);
             yield return Wait(0.4f);
 
-            yield return WalkTo(new Vector3(0f, 0f, 38.0f), 2.4f);
-            yield return TurnTo(0f, 0f, 0.7f);
-            yield return WalkTo(new Vector3(0f, 0f, 44.0f), 2.8f);
-            yield return WalkTo(new Vector3(0f, 0f, 49.6f), 2.6f);
+            // 回中轴出北门，沿甬道进厝厅，一直走到天井前的站位
+            yield return WalkTo(new Vector3(0f, 0f, 37.0f), 2.9f);
+            yield return TurnTo(0f, 0f, 0.5f);
+            yield return WalkTo(new Vector3(0f, 0f, 44.0f), 4.4f);
+            yield return WalkTo(new Vector3(0f, 0f, 49.4f), 3.4f);
 
             yield return Subtitles("厝厅 · 红砖白石，抬头是天井", "Minnan Hall — look up to the skywell", 2.0f);
             yield return LookAt(new Vector3(0f, 5.4f, 53.0f), 1.2f);
             yield return Wait(2.0f);
             yield return TurnTo(0f, 0f, 1.0f);
 
-            // 燕尾脊构件
-            yield return WalkTo(new Vector3(-4.44f, 0f, 47.86f), 2.4f);
-            yield return LookAt(new Vector3(-3.74f, 1.32f, 48.68f), 0.8f);
+            // 燕尾脊：展台 (-3.744, 48.68)，站朝厅心一侧 1.95 m，人在通道这一边
+            yield return WalkTo(new Vector3(-2.47f, 0f, 50.15f), 2.0f);
+            yield return LookAt(new Vector3(-3.744f, 1.32f, 48.68f), 0.8f);
             yield return Subtitles("燕尾脊 · 闽南屋顶起翘的脊头", "Swallowtail ridge", 1.8f);
             var ridge = FindInspectable("Artifact_SwallowRidge");
             if (ridge != null)
@@ -659,9 +679,9 @@ namespace ShanhaiBamin.Demo
                 yield return HandRaise(false);
             }
 
-            // 红砖
-            yield return WalkTo(new Vector3(4.44f, 0f, 47.86f), 2.8f);
-            yield return LookAt(new Vector3(3.74f, 1.16f, 48.68f), 0.8f);
+            // 红砖：展台 (3.744, 48.68)，横穿中轴到对面同距离站位
+            yield return WalkTo(new Vector3(2.47f, 0f, 50.15f), 3.2f);
+            yield return LookAt(new Vector3(3.744f, 1.16f, 48.68f), 0.8f);
             yield return Wait(1.4f);
             yield return Subtitles("烟炙红砖 · 砖面经烟熏出深浅", "Smoke-fired red brick", 1.8f);
             yield return Wait(1.0f);
@@ -671,37 +691,40 @@ namespace ShanhaiBamin.Demo
 
         IEnumerator Seg05Sea()
         {
-            rig.position = new Vector3(4.44f, 0f, 47.86f);
+            // 接 04 段末尾：红砖台前朝厅心那一侧
+            rig.position = new Vector3(2.47f, 0f, 50.15f);
             SetYawPitch(90f, 0f);
             yield return Wait(0.4f);
 
-            // 厝厅东门 → 东廊 → 海厅
+            // 从通道里折向东门，沿东廊走到海厅（不再贴着展柜背面起手）
             yield return WalkPath(new[]
             {
-                new Vector3(6.4f, 0f, 52.2f),
-                new Vector3(10.0f, 0f, 53.0f),
-                new Vector3(16.0f, 0f, 53.0f),
-                new Vector3(21.0f, 0f, 53.0f),
-            }, 5.2f);
+                new Vector3(5.20f, 0f, 52.60f),
+                new Vector3(8.20f, 0f, 53.00f),
+                new Vector3(14.00f, 0f, 53.00f),
+                new Vector3(20.60f, 0f, 53.00f),
+            }, 11.5f);
 
             yield return Subtitles("海厅 · 向海而生", "Sea Hall: built to face the strait", 1.8f);
-            yield return TurnTo(0f, 0f, 0.8f);
-            yield return WalkTo(new Vector3(28.5f, 0f, 52.0f), 2.6f);
-            yield return LookAt(new Vector3(30f, 1.15f, 57.0f), 1.0f);
+            // 福船：船台 (30, 57.3)，从厅西南侧 4.4 m 外看船身与桅帆
+            yield return WalkTo(new Vector3(27.30f, 0f, 53.80f), 4.6f);
+            yield return LookAt(new Vector3(30f, 1.25f, 57.3f), 1.0f);
             yield return Wait(1.8f);
             yield return Subtitles("福船 · 水密隔舱，十二帆位", "Fuchuan — watertight bulkheads", 2.0f);
 
-            // 妈祖
-            yield return TurnTo(148f, -4f, 1.2f);
-            yield return Wait(1.4f);
+            // 妈祖：展台 (33.6, 50.6)，铭牌朝西，走到台子正西 1.95 m 看正面
+            yield return WalkTo(new Vector3(31.65f, 0f, 50.60f), 4.2f);
+            yield return LookAt(new Vector3(33.6f, 1.40f, 50.6f), 0.9f);
+            yield return Wait(1.6f);
             yield return Subtitles("妈祖像 · 出海人的第一炷香", "Mazu: the first incense before a voyage", 1.6f);
 
-            // 水位手轮
+            // 水位手轮：从妈祖台前绕过展台北侧（离柜 1.5 m），沿船台东侧的窄道走到轮前 2 m
             yield return WalkPath(new[]
             {
-                new Vector3(30.5f, 0f, 54.0f),
-                new Vector3(32.8f, 0f, 57.6f),
-            }, 3.0f);
+                new Vector3(31.30f, 0f, 52.20f),
+                new Vector3(32.40f, 0f, 55.20f),
+                new Vector3(32.80f, 0f, 57.55f),
+            }, 5.4f);
             yield return LookAt(new Vector3(32.8f, 1.40f, 59.6f), 0.9f);
             yield return Subtitles("改变环境 · 转手轮，全馆水位跟着退", "Turn the wheel — the tide recedes", 2.2f);
 
@@ -742,7 +765,8 @@ namespace ShanhaiBamin.Demo
 
         IEnumerator Seg06Finale()
         {
-            rig.position = new Vector3(32.8f, 0f, 57.6f);
+            // 接 05 段末尾：水位手轮前
+            rig.position = new Vector3(32.8f, 0f, 57.55f);
             SetYawPitch(180f, 0f);
             yield return Wait(0.4f);
 

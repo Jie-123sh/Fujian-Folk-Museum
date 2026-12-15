@@ -30,8 +30,9 @@ namespace ShanhaiBamin.EditorTools
             };
 
             Shot(cam, rt, "Hero_Fuchuan", new Vector3(-2.6f, 2.1f, -3.6f), new Vector3(0f, 0.9f, 0f), "boat_34");
-            Shot(cam, rt, "Hero_Fuchuan", new Vector3(-4.2f, 1.5f, 0.4f), new Vector3(0f, 0.9f, 0f), "boat_side");
+            Shot(cam, rt, "Hero_Fuchuan", new Vector3(-4.0f, 2.5f, 1.4f), new Vector3(0f, 0.95f, 0f), "boat_side");
             Shot(cam, rt, "Hero_Fuchuan", new Vector3(-1.6f, 1.7f, 3.2f), new Vector3(0f, 0.9f, 0f), "boat_bow");
+            Shot(cam, rt, "Hero_Fuchuan", new Vector3(-4.8f, 2.0f, -5.2f), new Vector3(0f, 0.85f, 0f), "boat_hall");
 
             Shot(cam, rt, "Hero_Tulou", new Vector3(3.4f, 2.4f, -3.2f), new Vector3(0f, 1.0f, 0f), "tulou_34");
             Shot(cam, rt, "Hero_Tulou", new Vector3(4.2f, 1.6f, 0f), new Vector3(0f, 0.95f, 0f), "tulou_side");

@@ -114,6 +114,11 @@ namespace ShanhaiBamin.EditorTools
             {
                 case "M_ArtBamboo": material = matBamboo; return true;
                 case "M_ArtWood": material = matWood; return true;
+                // 12/15 福船接入：船壳、桅、帆三色本来就是调色板里的名字，
+                // 之前没有 obj 用到过，映射表里缺这三条会整船回落成木色
+                case "M_ArtHull": material = matHull; return true;
+                case "M_ArtMast": material = matMast; return true;
+                case "M_ArtSail": material = matSail; return true;
                 case "M_ArtClay": material = matClay; return true;
                 case "M_ArtIron": material = matIron; return true;
                 case "M_ArtIronDark": material = matIronDark; return true;
