@@ -54,7 +54,7 @@ namespace ShanhaiBamin.EditorTools
         {
             // 木挂板 + 刻字
             var plank = Box(f, "NetPlank", new Vector3(0f, 3.45f, 0.05f), new Vector3(3.0f, 0.44f, 0.06f), mWood);
-            Text(f, "NetPlankText", "讨海家伙", new Vector3(0f, 3.45f, 0.11f), 2.7f, 0.40f, 250, new Color(0.94f, 0.86f, 0.60f));
+            Text(f, "NetPlankText", "潮声入网", new Vector3(0f, 3.45f, 0.11f), 2.7f, 0.40f, 250, new Color(0.94f, 0.86f, 0.60f));
 
             // 交叉木桨
             Paddle(f, "PaddleA", new Vector3(-0.45f, 1.45f, 0.09f), 26f);
@@ -104,7 +104,7 @@ namespace ShanhaiBamin.EditorTools
         }
 
         /// <summary>菱形网眼：两条 ±45° 的细线阵，按矩形边界裁短。</summary>
-        static void NetPatch(Transform f, Vector3 center, float w, float h)
+        internal static void NetPatch(Transform f, Vector3 center, float w, float h)
         {
             var g = new GameObject("OldNet").transform;
             g.SetParent(f, false);
@@ -186,7 +186,7 @@ namespace ShanhaiBamin.EditorTools
 
             // 木牌
             Box(f, "GearPlank", new Vector3(-0.15f, 4.35f, 0.05f), new Vector3(1.9f, 0.40f, 0.06f), mWood);
-            Text(f, "GearPlankText", "船材", new Vector3(-0.15f, 4.35f, 0.09f), 1.5f, 0.30f, 128, new Color(0.94f, 0.86f, 0.60f));
+            Text(f, "GearPlankText", "舵识旧潮", new Vector3(-0.15f, 4.35f, 0.09f), 1.5f, 0.30f, 150, new Color(0.94f, 0.86f, 0.60f));
         }
 
         // ---------- 南墙：门两侧 ----------
@@ -287,7 +287,7 @@ namespace ShanhaiBamin.EditorTools
             }
         }
 
-        static Transform Frame(Transform parent, string name, Vector3 pos, Vector3 normal)
+        internal static Transform Frame(Transform parent, string name, Vector3 pos, Vector3 normal)
         {
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
@@ -296,8 +296,86 @@ namespace ShanhaiBamin.EditorTools
             return go.transform;
         }
 
+        // ---------- 东墙（蚵壳墙）挂件：梁上大渔网、竹鱼篓、挂缆、窗下簸箕 ----------
+        public static void BuildEastHangings(Transform museumRoot)
+        {
+            EnsureMats();
+            var root = new GameObject("SeaDecorEast").transform;
+            root.SetParent(museumRoot, false);
+            // 东墙内皮 x≈39.79，法线朝厅内 (-1,0,0)；局部 x = worldZ − 53
+            var f = Frame(root, "East_OysterWall", new Vector3(39.785f, 0f, 53f), new Vector3(-1f, 0f, 0f));
+
+            // 梁上（y > 4.35）：一张晾挂的大渔网
+            NetPatch(f, new Vector3(0f, 5.62f, 0.09f), 3.4f, 2.05f);
+
+            // 网顶竹竿，横搁在两枚木钉上
+            Cyl(f, "NetRod", new Vector3(0f, 6.68f, 0.13f), new Vector3(0.055f, 1.78f, 0.055f), mBamboo, Quaternion.Euler(0f, 0f, 90f));
+            Cyl(f, "NetPegL", new Vector3(-1.72f, 6.68f, 0.07f), new Vector3(0.07f, 0.07f, 0.07f), mDark, Quaternion.Euler(90f, 0f, 0f));
+            Cyl(f, "NetPegR", new Vector3(1.72f, 6.68f, 0.07f), new Vector3(0.07f, 0.07f, 0.07f), mDark, Quaternion.Euler(90f, 0f, 0f));
+
+            // 网底一排浮子
+            for (int i = 0; i < 9; i++)
+            {
+                var s = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                s.name = $"NetFloat_{i}";
+                s.transform.SetParent(f, false);
+                s.transform.localPosition = new Vector3(-1.52f + i * 0.38f, 4.56f, 0.12f);
+                s.transform.localScale = Vector3.one * 0.15f;
+                s.GetComponent<Renderer>().sharedMaterial = mGold;
+                Object.DestroyImmediate(s.GetComponent<Collider>());
+            }
+
+            // 左上：竹编鱼篓，吊在木钉上
+            var basket = new GameObject("FishBasket").transform;
+            basket.SetParent(f, false);
+            basket.localPosition = new Vector3(-2.82f, 5.55f, 0.24f);
+            Lathe(basket, "BasketBody", Vector3.zero, Quaternion.identity, new[]
+            {
+                new Vector2(0.002f, -0.47f), new Vector2(0.18f, -0.46f), new Vector2(0.30f, -0.38f), new Vector2(0.37f, -0.12f),
+                new Vector2(0.34f, 0.10f), new Vector2(0.27f, 0.30f), new Vector2(0.25f, 0.36f),
+            }, 22, 1f, "SeaDecor_Basket", mBamboo, true);
+            // 编条：三道横向箍线，竹篓才不是一只光筒
+            for (int k = 0; k < 3; k++)
+            {
+                float yy = -0.30f + k * 0.24f;
+                float rr = k == 0 ? 0.34f : (k == 1 ? 0.37f : 0.31f);
+                Lathe(basket, $"BasketBand_{k}", new Vector3(0f, yy, 0f), Quaternion.identity, new[]
+                {
+                    new Vector2(rr - 0.01f, -0.02f), new Vector2(rr + 0.025f, 0f), new Vector2(rr - 0.01f, 0.02f),
+                }, 22, 1f, $"SeaDecor_BasketBand{k}", k == 0 ? mRope : mWood, false);
+            }
+            Cyl(basket, "BasketRim", new Vector3(0f, 0.37f, 0f), new Vector3(0.56f, 0.035f, 0.56f), mRope, Quaternion.identity);
+            Cyl(basket, "BasketHandle", new Vector3(0f, 0.62f, 0f), new Vector3(0.035f, 0.22f, 0.035f), mRope, Quaternion.identity);
+            Cyl(f, "BasketPeg", new Vector3(-2.82f, 6.30f, 0.08f), new Vector3(0.08f, 0.08f, 0.08f), mDark, Quaternion.Euler(90f, 0f, 0f));
+
+            // 右上：一捆挂着的旧缆，三圈叠挂
+            float ccx = 2.82f, ccy = 5.45f;
+            float[] cd = { 0.88f, 0.74f, 0.62f, 0.48f, 0.36f, 0.22f };
+            bool[] crope = { true, false, true, false, true, false };
+            for (int i = 0; i < cd.Length; i++)
+            {
+                Cyl(f, $"HangCoil_{i}", new Vector3(ccx, ccy, 0.11f + i * 0.02f), new Vector3(cd[i], 0.03f, cd[i]),
+                    crope[i] ? mRope : mDark, Quaternion.Euler(90f, 0f, 0f));
+            }
+            Cyl(f, "CoilPeg", new Vector3(2.82f, 5.95f, 0.10f), new Vector3(0.08f, 0.08f, 0.08f), mDark, Quaternion.Euler(90f, 0f, 0f));
+
+            // 窗下：两只竹簸箕，对应两扇格心窗（z=50.40 / 55.60 → 局部 x −2.6 / +2.6）
+            for (int i = 0; i < 2; i++)
+            {
+                float lx = i == 0 ? -2.6f : 2.6f;
+                var rot = Quaternion.Euler(90f, 0f, 0f);
+                Cyl(f, $"WinnowRim_{i}", new Vector3(lx, 0.78f, 0.05f), new Vector3(0.62f, 0.020f, 0.62f), mRope, rot);
+                Cyl(f, $"Winnow_{i}", new Vector3(lx, 0.78f, 0.065f), new Vector3(0.56f, 0.018f, 0.56f), mBamboo, rot);
+                Cyl(f, $"WinnowCore_{i}", new Vector3(lx, 0.78f, 0.078f), new Vector3(0.44f, 0.016f, 0.44f), mStraw, rot);
+                Cyl(f, $"WinnowRing_{i}", new Vector3(lx, 0.78f, 0.088f), new Vector3(0.26f, 0.014f, 0.26f), mBamboo, rot);
+                Cyl(f, $"WinnowEye_{i}", new Vector3(lx, 0.78f, 0.096f), new Vector3(0.12f, 0.012f, 0.12f), mRope, rot);
+            }
+
+            Debug.Log("[HallSeaDecor] 东墙蚵壳墙挂件：梁上大渔网+浮子 / 竹鱼篓 / 挂缆 / 窗下竹簸箕");
+        }
+
         /// <summary>旋转体网格（profile: 半径, y 自下而上）。轴为 local Y；zSquash 把截面压扁成椭圆。</summary>
-        static GameObject Lathe(Transform parent, string name, Vector3 localPos, Quaternion localRot, Vector2[] profile,
+        internal static GameObject Lathe(Transform parent, string name, Vector3 localPos, Quaternion localRot, Vector2[] profile,
             int seg, float zSquash, string meshName, Material mat, bool doubleSided)
         {
             var verts = new System.Collections.Generic.List<Vector3>();
@@ -353,7 +431,7 @@ namespace ShanhaiBamin.EditorTools
             return go;
         }
 
-        static GameObject Box(Transform parent, string name, Vector3 localPos, Vector3 size, Material mat)
+        internal static GameObject Box(Transform parent, string name, Vector3 localPos, Vector3 size, Material mat)
         {
             var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
             go.name = name;
@@ -365,7 +443,7 @@ namespace ShanhaiBamin.EditorTools
             return go;
         }
 
-        static GameObject Cyl(Transform parent, string name, Vector3 localPos, Vector3 scale, Material mat, Quaternion localRot)
+        internal static GameObject Cyl(Transform parent, string name, Vector3 localPos, Vector3 scale, Material mat, Quaternion localRot)
         {
             var go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             go.name = name;

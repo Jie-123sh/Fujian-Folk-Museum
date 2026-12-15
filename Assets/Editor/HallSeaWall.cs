@@ -29,7 +29,7 @@ namespace ShanhaiBamin.EditorTools
         const string BrickTexPath = "Assets/_Project/Art/Textures/Generated/Seamless_RedBrick.png";
         const string MatDir = "Assets/_Project/Materials";
 
-        static Material matShell, matBrick, matStone, matWood, matGold, matDark, matTile, matBamboo, matRope, matWinDark, matPlaster;
+        static Material matShell, matBrick, matStone, matWood, matGold, matDark, matTile, matBamboo, matRope, matWinDark, matPlaster, matSeal;
 
         public static void Build(Transform museumRoot)
         {
@@ -60,8 +60,8 @@ namespace ShanhaiBamin.EditorTools
 
             // 匾额 + 一对木对联
             BuildPlaque(root, zc);
-            BuildCouplet(root, 51.55f, "帆挂八闽风");
-            BuildCouplet(root, 54.45f, "潮生两岸月");
+            BuildCouplet(root, 51.55f, "一帆浮碧海");
+            BuildCouplet(root, 54.45f, "万壳叠沧桑");
 
             // 两端红砖壁柱：把蚵壳板收进墙体，不然两侧断面像贴上去的一块板
             Box(root, "PierL", new Vector3(WallX - 0.13f, 3.75f, ZMin + 0.02f),
@@ -76,10 +76,14 @@ namespace ShanhaiBamin.EditorTools
             // 渔具
             BuildFishingGear(root);
 
+            // 东墙挂件：梁上大渔网（带浮子）、竹鱼篓、挂缆、窗下竹簸箕
+            HallSeaDecor.BuildEastHangings(root);
+
             // 梁枋 + 椽头 + 瓦檐：墙顶收边
             Box(root, "WallBeam", new Vector3(WallX - 0.14f, 4.20f, zc),
                 new Vector3(0.38f, 0.30f, span + 0.4f), matWood);
             BuildWallWashers(root, zc, span);
+            BuildUpperWashers(root, zc, span);
 
             // 整面墙都换材质：蚵壳墙只到梁下，梁上和白灰斜角墙原来是没有贴图的纯色墙，
             // 远看就是一大片灰。这里给东墙梁上、以及东墙两端两块 45° 斜墙各贴一层"墙衣"，
@@ -139,8 +143,18 @@ namespace ShanhaiBamin.EditorTools
             Box(group, "PlaqueEdgeL", new Vector3(-0.05f, 0f, -1.12f), new Vector3(0.03f, 0.62f, 0.04f), matGold);
             Box(group, "PlaqueEdgeR", new Vector3(-0.05f, 0f, 1.12f), new Vector3(0.03f, 0.62f, 0.04f), matGold);
 
-            WallText(group, "PlaqueText", "向海而生",
-                new Vector3(-0.062f, 0f, 0f), 2.05f, 0.42f, 148,
+            // 内圈细金线：离匾边再收一道，黑底不至于空
+            Box(group, "PlaqueLineT", new Vector3(-0.058f, 0.225f, 0f), new Vector3(0.012f, 0.012f, 2.04f), matGold);
+            Box(group, "PlaqueLineB", new Vector3(-0.058f, -0.225f, 0f), new Vector3(0.012f, 0.012f, 2.04f), matGold);
+            Box(group, "PlaqueLineL", new Vector3(-0.058f, 0f, -1.02f), new Vector3(0.012f, 0.462f, 0.012f), matGold);
+            Box(group, "PlaqueLineR", new Vector3(-0.058f, 0f, 1.02f), new Vector3(0.012f, 0.462f, 0.012f), matGold);
+
+            // 引首章、压角章
+            Box(group, "SealA", new Vector3(-0.060f, -0.12f, -0.90f), new Vector3(0.014f, 0.115f, 0.115f), matSeal);
+            Box(group, "SealB", new Vector3(-0.060f, -0.12f, 0.90f), new Vector3(0.014f, 0.115f, 0.115f), matSeal);
+
+            WallText(group, "PlaqueText", "海不扬波",
+                new Vector3(-0.064f, 0f, 0f), 1.72f, 0.40f, 190,
                 new Color(0.94f, 0.86f, 0.60f), 1f);
         }
 
@@ -157,8 +171,10 @@ namespace ShanhaiBamin.EditorTools
             // 竖排：一个字一行
             var vertical = string.Join("\n", text.ToCharArray());
             WallText(group, "CoupletText", vertical,
-                new Vector3(-0.042f, 0f, 0f), 0.26f, 1.08f, 84,
+                new Vector3(-0.042f, 0.02f, 0f), 0.26f, 1.00f, 84,
                 new Color(0.94f, 0.86f, 0.60f), 0.86f);
+            // 联尾小红章
+            Box(group, "CoupletSeal", new Vector3(-0.036f, -0.50f, 0f), new Vector3(0.014f, 0.07f, 0.07f), matSeal);
         }
 
         static void BuildFishingGear(Transform parent)
@@ -260,6 +276,27 @@ static void BuildWallSkins(Transform parent)
             return mat;
         }
 
+        /// <summary>梁上蚵壳墙的洗墙灯：从檐下斜打，把大渔网、鱼篓、挂缆照亮。</summary>
+        static void BuildUpperWashers(Transform parent, float zc, float span)
+        {
+            for (int i = 0; i < 3; i++)
+            {
+                float z = zc - span * 0.31f + i * span * 0.31f;
+                var go = new GameObject($"UpperWasher_{i}");
+                go.transform.SetParent(parent, false);
+                go.transform.position = new Vector3(WallX - 0.95f, 7.10f, z);
+                go.transform.LookAt(new Vector3(WallX - 0.02f, 5.45f, z));
+
+                var light = go.AddComponent<Light>();
+                light.type = LightType.Spot;
+                light.spotAngle = 82f;
+                light.innerSpotAngle = 48f;
+                light.range = 5.2f;
+                light.intensity = 1.25f;
+                light.color = new Color(1f, 0.94f, 0.84f);
+                light.shadows = LightShadows.None;
+            }
+        }
         static void BuildWallWashers(Transform parent, float zc, float span)
         {
             for (int i = 0; i < 3; i++)
@@ -358,6 +395,7 @@ static void BuildWallSkins(Transform parent)
             matRope = LoadOrCreateColor("M_SeaRope", new Color(0.34f, 0.30f, 0.24f), 0.04f);
             matBamboo = LoadOrCreateColor("M_SeaBamboo", new Color(0.64f, 0.53f, 0.33f), 0.08f);
             matTile = LoadOrCreateColor("M_SeaTile", new Color(0.38f, 0.37f, 0.35f), 0.10f);
+            matSeal = LoadOrCreateColor("M_SeaSealRed", new Color(0.58f, 0.11f, 0.09f), 0.10f);
         }
 
         static Material LoadOrCreateTextured(string name, string texPath)
