@@ -54,8 +54,8 @@ namespace ShanhaiBamin.EditorTools
         {
             // 木挂板 + 刻字
             var plank = Box(f, "NetPlank", new Vector3(0f, 3.45f, 0.05f), new Vector3(3.0f, 0.44f, 0.06f), mWood);
-            Text(f, "NetPlankText", "潮声入网", new Vector3(0f, 3.52f, 0.11f), 2.7f, 0.30f, 200, new Color(0.94f, 0.86f, 0.60f));
-            Text(f, "NetPlankTextEn", "The tide's song gathered in the net", new Vector3(0f, 3.32f, 0.11f), 2.6f, 0.11f, 66, new Color(0.82f, 0.74f, 0.52f));
+            var netText = Text(f, "NetPlankText", "潮声入网", new Vector3(0f, 3.45f, 0.11f), 2.7f, 0.40f, 190, new Color(0.94f, 0.86f, 0.60f));
+            LocalizedText.Attach(netText, "潮声入网", "The tide's song gathered in the net", englishFontSize: 96, englishLineSpacing: 1f, bothLayout: BothLayout.Stack, bothScale: 0.62f, bothLineSpacing: 1.2f);
 
             // 交叉木桨
             Paddle(f, "PaddleA", new Vector3(-0.45f, 1.45f, 0.09f), 26f);
@@ -187,8 +187,8 @@ namespace ShanhaiBamin.EditorTools
 
             // 木牌
             Box(f, "GearPlank", new Vector3(-0.15f, 4.35f, 0.05f), new Vector3(1.9f, 0.40f, 0.06f), mWood);
-            Text(f, "GearPlankText", "舵识旧潮", new Vector3(-0.15f, 4.42f, 0.09f), 1.5f, 0.24f, 140, new Color(0.94f, 0.86f, 0.60f));
-            Text(f, "GearPlankTextEn", "An old rudder still knows the tide", new Vector3(-0.15f, 4.23f, 0.09f), 1.7f, 0.10f, 48, new Color(0.82f, 0.74f, 0.52f));
+            var gearText = Text(f, "GearPlankText", "舵识旧潮", new Vector3(-0.15f, 4.35f, 0.09f), 1.5f, 0.34f, 135, new Color(0.94f, 0.86f, 0.60f));
+            LocalizedText.Attach(gearText, "舵识旧潮", "An old rudder still knows the tide", englishFontSize: 64, englishLineSpacing: 1f, bothLayout: BothLayout.Stack, bothScale: 0.62f, bothLineSpacing: 1.15f);
         }
 
         // ---------- 南墙：门两侧 ----------
@@ -458,7 +458,7 @@ namespace ShanhaiBamin.EditorTools
             return go;
         }
 
-        static void Text(Transform parent, string name, string content, Vector3 localPos,
+        internal static Text Text(Transform parent, string name, string content, Vector3 localPos,
             float widthMeters, float heightMeters, int fontSize, Color color)
         {
             var go = new GameObject(name, typeof(RectTransform));
@@ -492,6 +492,7 @@ namespace ShanhaiBamin.EditorTools
             t.supportRichText = false;
             t.raycastTarget = false;
             t.text = content;
+            return t;
         }
 
         static void EnsureMats()

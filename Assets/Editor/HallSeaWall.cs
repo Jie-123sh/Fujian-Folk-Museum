@@ -153,12 +153,13 @@ namespace ShanhaiBamin.EditorTools
             Box(group, "SealA", new Vector3(-0.060f, -0.12f, -0.90f), new Vector3(0.014f, 0.115f, 0.115f), matSeal);
             Box(group, "SealB", new Vector3(-0.060f, -0.12f, 0.90f), new Vector3(0.014f, 0.115f, 0.115f), matSeal);
 
-            WallText(group, "PlaqueText", "海不扬波",
-                new Vector3(-0.064f, 0.075f, 0f), 1.72f, 0.30f, 175,
+            // 一块 Text 挂 LocalizedLabel，跟着全馆 LanguageDirector 在 中文 / English / 双语 之间切
+            var plaqueText = WallText(group, "PlaqueText", "海不扬波",
+                new Vector3(-0.064f, 0f, 0f), 1.72f, 0.42f, 175,
                 new Color(0.94f, 0.86f, 0.60f), 1f);
-            WallText(group, "PlaqueTextEn", "CALM SEAS, FAIR WINDS",
-                new Vector3(-0.064f, -0.145f, 0f), 1.72f, 0.08f, 52,
-                new Color(0.82f, 0.74f, 0.52f), 1f);
+            LocalizedText.Attach(plaqueText, "海不扬波", "CALM SEAS, FAIR WINDS",
+                englishFontSize: 108, englishLineSpacing: 1f,
+                bothLayout: BothLayout.Stack, bothScale: 0.60f, bothLineSpacing: 1.25f);
         }
 
         static void BuildCouplet(Transform parent, float z, string text, string en)
@@ -171,23 +172,16 @@ namespace ShanhaiBamin.EditorTools
             Box(group, "CoupletEdgeL", new Vector3(-0.035f, 0f, -0.16f), new Vector3(0.02f, 1.20f, 0.02f), matGold);
             Box(group, "CoupletEdgeR", new Vector3(-0.035f, 0f, 0.16f), new Vector3(0.02f, 1.20f, 0.02f), matGold);
 
-            // 竖排：一个字一行
+            // 中文竖排：一个字一行；切到 English 时同一块牌改横排英文，折行落在联板内
             var vertical = string.Join("\n", text.ToCharArray());
-            WallText(group, "CoupletText", vertical,
+            var coupletText = WallText(group, "CoupletText", vertical,
                 new Vector3(-0.042f, 0.02f, 0f), 0.26f, 1.00f, 84,
                 new Color(0.94f, 0.86f, 0.60f), 0.86f);
+            LocalizedText.Attach(coupletText, vertical, en,
+                englishFontSize: 40, englishLineSpacing: 1.15f,
+                bothLayout: BothLayout.ChineseOnly);
             // 联尾小红章
             Box(group, "CoupletSeal", new Vector3(-0.036f, -0.50f, 0f), new Vector3(0.014f, 0.07f, 0.07f), matSeal);
-
-            // 联下英文小牌：黑底金边，与匾额同一气
-            var cap = new GameObject($"CoupletEn_{z:F1}").transform;
-            cap.SetParent(parent, false);
-            cap.position = new Vector3(WallX - 0.085f, 1.64f, z);
-            Box(cap, "CapBody", Vector3.zero, new Vector3(0.035f, 0.16f, 0.98f), matDark);
-            Box(cap, "CapEdgeT", new Vector3(-0.02f, 0.085f, 0f), new Vector3(0.012f, 0.012f, 1.0f), matGold);
-            Box(cap, "CapEdgeB", new Vector3(-0.02f, -0.085f, 0f), new Vector3(0.012f, 0.012f, 1.0f), matGold);
-            WallText(cap, "CapText", en, new Vector3(-0.024f, 0f, 0f), 0.92f, 0.11f, 34,
-                new Color(0.86f, 0.78f, 0.56f), 1f);
         }
 
         static void BuildFishingGear(Transform parent)
@@ -333,7 +327,7 @@ static void BuildWallSkins(Transform parent)
         }
 
         /// <summary>墙面文字：世界空间画布 + 旧版 Text，字体走 UiFont（与铭牌同一份）。</summary>
-        static void WallText(Transform parent, string name, string content, Vector3 localPos,
+        static Text WallText(Transform parent, string name, string content, Vector3 localPos,
             float widthMeters, float heightMeters, int fontSize, Color color, float lineSpacing)
         {
             var go = new GameObject(name, typeof(RectTransform));
@@ -371,6 +365,7 @@ static void BuildWallSkins(Transform parent)
             t.text = content;
             // 画布绕 Y 转 -90° 后面朝厅内，但文字会被镜像；X 轴再翻一次才正读
             tr.localScale = new Vector3(-1f, 1f, 1f);
+            return t;
         }
 
         static GameObject Box(Transform parent, string name, Vector3 pos, Vector3 size, Material mat)
