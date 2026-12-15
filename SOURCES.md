@@ -93,6 +93,8 @@ The eight panels used to be computed live by `ArtPlate.shader` from `_Pattern` (
 | CorrArt_C3_06_RidgeDraft.jpg | Swallowtail ridge ink drawing | A front-elevation ink drawing on paper: upswept ridge ends, tile courses, bracket sets, roof frame, no dimension figures |
 | CorrArt_C4_07_RouteMap.jpg | Maritime Silk Road chart | A silk sea chart: Fujian coastline and islands, vermilion dashed routes, compass rose, wave border |
 | CorrArt_C4_08_Qiaopi.jpg | Qiaopi remittance letter | A single ruled letter sheet in running script, red banded seal edge and a vermilion stamp along the bottom |
+| RoundWall_TulouPanorama.jpg | Mountain Hall (Z1) wrap-around wall mural: inside a round Hakka tulou | AI-generated paper-watercolour panoram
+a (2026-12-16, 3704x636, ends cross-faded and cropped to 3564x636 for a seamless 360-degree wrap): three tiers of timber galleries with red lanterns, laundry and bamboo trays, earthen ground-floor wall with stone bases, roof eaves shaded into the top edge. Mapped once around the 37.7 m cylindrical wall (Mural.shader), no characters, no watermarks |
 
 **Why there is not a single character in any image**: generated Chinese text is always wrong, and the real contents of these exhibits are precisely text (genealogies, remittance letters, process captions). So the writing is rendered as **illegible brushwork** and the information is carried by the exhibit plates, info cards and orientation board — real museums also let you read the form from afar and the label up close. The first qiaopi attempt produced a stamp reading `REPUBLIC OF CHINA`; it was redone and now contains no Latin letters at all.
 

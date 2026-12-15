@@ -89,3 +89,12 @@
 2. 链路成立后再批量铺厅内文物
 3. 贴图与挂展图可并行，替换 Surface/ArtPlate shader 的对应图案
 4. 远景最后做，不阻塞主线
+
+
+---
+
+## 2026-12-16 山厅圆墙环绕壁画
+
+- 山厅（圆形，半径 6 m，周长约 37.7 m）由 24 段白灰薄板改为整圈土楼内景壁画：单张长卷 RoundWall_TulouPanorama.jpg（Art/Textures/Murals/，3564×636，≈5.8:1 对应 37.7 m × 6.5 m，横向像素比与竖向一致不拉伸），沿柱面 UV 绕一周；首尾 140 px 交叉融合，接缝与融合带都藏在正北门洞一侧，顶缘压暗成暖色檐影与木顶相接。
+- 材质 M_Z1_RoundMural.mat（ShanhaiBamin/Mural，吃实时灯光 + 轻微自发光 + _AmbientTint）；网格 Art/Meshes/Wall_Round_Mural.asset（144 段，南北门洞 3.4 m 以下留空，门楣以上同一张画不断开）。
+- 室内 8 张截图见  4_Logs/diag/mural_*.png，归档在  3_Submission/02_Screenshots/01_山厅/z1_mural_*.png。

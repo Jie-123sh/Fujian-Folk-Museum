@@ -47,6 +47,22 @@ namespace ShanhaiBamin.EditorTools
         /// </summary>
         void OnPreprocessTexture()
         {
+            if (assetPath.Contains("/Art/Textures/Murals/"))
+            {
+                // 环绕壁画：一张 5.8:1 的长卷绕满圆厅一圈（37.7 m 周长）。
+                // 默认 2048 上限会把它压掉近一半，近墙看字口发糊；开 mipmap、
+                // 三线性 + 各向异性，远看横向的栏杆线条才不闪。
+                var mural = (TextureImporter)assetImporter;
+                mural.textureType = TextureImporterType.Default;
+                mural.npotScale = TextureImporterNPOTScale.None;
+                mural.maxTextureSize = 4096;
+                mural.mipmapEnabled = true;
+                mural.wrapMode = TextureWrapMode.Repeat;
+                mural.anisoLevel = 4;
+                mural.textureCompression = TextureImporterCompression.Compressed;
+                return;
+            }
+
             if (!assetPath.Contains("/Art/Textures/Generated/"))
             {
                 return;

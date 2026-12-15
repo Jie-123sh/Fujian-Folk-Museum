@@ -693,57 +693,124 @@ namespace ShanhaiBamin.EditorTools
         }
 
         /// <summary>
-        /// 圆厅墙体（山厅）：24 段薄板拼整圆，半径 6，圆心 (0, centerZ)。
+        /// 圆厅墙体（山厅）：一整圈「土楼内景」环绕壁画，半径 5.85（与旧 24 段
+        /// 薄板的内表面齐平），圆心 (0, centerZ)。
         ///
-        /// 南北两个门洞各占 30°（弦长约 3.1 m，和 DoorWidth 3.0 对得上），
-        /// 跳过圆心角落在门洞区间里的 4 段，门洞上方补一根过梁。
-        /// 圆的东、西两侧不再是死区——12/12 之前只有西墙是弧，
-        /// 展位全挤在东侧；现在整圈都是展厅，展位沿圆周摆。
+        /// 用一张 5.8:1 的长卷（3704×636）沿柱面 UV 绕满一周：u = (角度-90°)/360°，
+        /// 接缝正好落在正北门洞的 30° 空缺里，站在厅里看不到拼缝。画里的底层
+        /// 夯土墙与石基、二三层木廊、红灯笼与晾衣，就是站在土楼天井里抬头看到
+        /// 的那一圈；中间还摆着土楼剖面模型，人走在环里像给内景围住。
+        ///
+        /// 南北两个门洞（90°±15°、270°±15°）在 3.4 m 以下留空，门洞上方继续
+        /// 用同一长卷把墙面补到顶（代替原来的白墙过梁），墙是一张不断开的画。
         /// </summary>
         static void BuildRoundWall(Transform parent, RoomDef r)
         {
-            const float radius = 6f;
-            const int segments = 24;
+            const float radius = 5.85f;   // 旧弧段中心 6.0、厚 0.3 → 内表面 5.85
+            const int divisions = 144;    // 每 2.5° 一段，75/90/105 都落在格点上
+            const float stepDeg = 360f / divisions;
 
             var root = new GameObject("Wall_Round").transform;
             root.SetParent(parent, false);
 
-            // 段长 = 15° 圆心角的弦长再加 5% 重叠。上一版把半角算成了
-            // 15° 的一半再一半，段与段之间留出 0.7 m 的缝，天光全漏进来。
-            float segLen = 2f * radius * Mathf.Sin(Mathf.PI / segments) * 1.05f;
+            var verts = new List<Vector3>();
+            var uvs = new List<Vector2>();
+            var norms = new List<Vector3>();
+            var tris = new List<int>();
 
-            for (int i = 0; i < segments; i++)
+            for (int i = 0; i < divisions; i++)
             {
-                float a = Mathf.PI * (7.5f + 15f * i) / 180f; // 段中心角，7.5° 起每 15° 一段
+                float d0 = i * stepDeg;
+                float d1 = d0 + stepDeg;
+                float mid = (d0 + d1) * 0.5f;
 
-                // 南门 270°±15°、北门 90°±15°：段中心落在 (75°,105°) 或 (255°,285°) 的跳过
-                float deg = 7.5f + 15f * i;
-                if ((deg > 75f && deg < 105f) || (deg > 255f && deg < 285f))
+                // 南门 270°±15°、北门 90°±15°：3.4 m 以下留出门洞，以上照画
+                bool inDoor = (mid > 75f && mid < 105f) || (mid > 255f && mid < 285f);
+                float y0 = inDoor ? DoorHeight : 0f;
+                float y1 = r.height;
+
+                float a0 = d0 * Mathf.Deg2Rad;
+                float a1 = d1 * Mathf.Deg2Rad;
+
+                // u 从正北门洞（90°）起算为 0，绕一圈到 1：首尾接缝藏在门洞里。
+                // 每格单独把 u1 算成 u0 + 步长并夹在 1，跨 90° 的那一格不会拉花。
+                float u0 = Mathf.Repeat((d0 - 90f) / 360f, 1f);
+                float u1 = Mathf.Min(1f, u0 + stepDeg / 360f);
+
+                int b = verts.Count;
+                verts.Add(new Vector3(r.centerX + radius * Mathf.Cos(a0), y0, r.centerZ + radius * Mathf.Sin(a0)));
+                verts.Add(new Vector3(r.centerX + radius * Mathf.Cos(a0), y1, r.centerZ + radius * Mathf.Sin(a0)));
+                verts.Add(new Vector3(r.centerX + radius * Mathf.Cos(a1), y0, r.centerZ + radius * Mathf.Sin(a1)));
+                verts.Add(new Vector3(r.centerX + radius * Mathf.Cos(a1), y1, r.centerZ + radius * Mathf.Sin(a1)));
+
+                uvs.Add(new Vector2(u0, y0 / r.height));
+                uvs.Add(new Vector2(u0, 1f));
+                uvs.Add(new Vector2(u1, y0 / r.height));
+                uvs.Add(new Vector2(u1, 1f));
+
+                // 法线朝厅心，灯才照得亮这幅画
+                norms.Add(new Vector3(-Mathf.Cos(a0), 0f, -Mathf.Sin(a0)));
+                norms.Add(new Vector3(-Mathf.Cos(a0), 0f, -Mathf.Sin(a0)));
+                norms.Add(new Vector3(-Mathf.Cos(a1), 0f, -Mathf.Sin(a1)));
+                norms.Add(new Vector3(-Mathf.Cos(a1), 0f, -Mathf.Sin(a1)));
+
+                tris.Add(b); tris.Add(b + 1); tris.Add(b + 2);
+                tris.Add(b + 1); tris.Add(b + 3); tris.Add(b + 2);
+            }
+
+            var mesh = new Mesh { name = "Wall_Round_Mural" };
+            mesh.SetVertices(verts);
+            mesh.SetUVs(0, uvs);
+            mesh.SetNormals(norms);
+            mesh.SetTriangles(tris, 0);
+            mesh.RecalculateBounds();
+
+            const string meshPath = "Assets/_Project/Art/Meshes/Wall_Round_Mural.asset";
+            AssetDatabase.DeleteAsset(meshPath);
+            AssetDatabase.CreateAsset(mesh, meshPath);
+
+            // 壁画材质与贴图：一次建好，之后每次重建场景只更新引用
+            const string matPath = MaterialDir + "/M_Z1_RoundMural.mat";
+            var pano = AssetDatabase.LoadAssetAtPath<Texture2D>(
+                "Assets/_Project/Art/Textures/Murals/RoundWall_TulouPanorama.jpg");
+            var shader = Shader.Find("ShanhaiBamin/Mural");
+            if (shader == null || pano == null)
+            {
+                Debug.LogWarning("[SceneBuilder] 山厅环绕壁画缺 shader 或贴图，圆墙退回白灰墙");
+                for (int i = 0; i < divisions; i++)
                 {
-                    continue;
+                    float d = i * stepDeg + stepDeg * 0.5f;
+                    float mid = d;
+                    if ((mid > 75f && mid < 105f) || (mid > 255f && mid < 285f)) continue;
+                    float a = d * Mathf.Deg2Rad;
+                    float segLen = 2f * radius * Mathf.Sin(Mathf.PI / divisions) * 1.05f;
+                    Cube($"Arc_{i:00}", new Vector3(r.centerX + radius * Mathf.Cos(a), r.height * 0.5f, r.centerZ + radius * Mathf.Sin(a)),
+                        new Vector3(segLen, r.height, WallThickness), matWall, root)
+                        .transform.localRotation = Quaternion.LookRotation(new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)));
                 }
-
-                float x = r.centerX + radius * Mathf.Cos(a);
-                float z = r.centerZ + radius * Mathf.Sin(a);
-
-                var seg = Cube($"Arc_{i:00}", new Vector3(x, r.height * 0.5f, z),
-                    new Vector3(segLen, r.height, WallThickness), matWall, root);
-
-                // 立方体的 +Z 朝外（背离圆心），宽度方向自动落在切线上
-                seg.transform.localRotation = Quaternion.LookRotation(new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)));
+                return;
             }
 
-            // 两个门洞的过梁：门洞顶在 3.4 m，往上补到厅顶。
-            // 门洞在圆的正南/正北，那里墙面切线是水平的，直接用轴对齐方块。
-            float lintelH = r.height - DoorHeight;
-            if (lintelH > 0.01f)
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(matPath);
+            if (mat == null)
             {
-                float lh = lintelH + LintelDrop;
-                Cube("Lintel_N", new Vector3(r.centerX, DoorHeight - LintelDrop + lh * 0.5f, r.centerZ + radius - 0.05f),
-                    new Vector3(DoorWidth + LintelOvershoot, lh, WallThickness - LintelRecess), matWall, root);
-                Cube("Lintel_S", new Vector3(r.centerX, DoorHeight - LintelDrop + lh * 0.5f, r.centerZ - radius + 0.05f),
-                    new Vector3(DoorWidth + LintelOvershoot, lh, WallThickness - LintelRecess), matWall, root);
+                mat = new Material(shader) { name = "M_Z1_RoundMural" };
+                AssetDatabase.CreateAsset(mat, matPath);
             }
+            else if (mat.shader != shader)
+            {
+                mat.shader = shader;
+            }
+            mat.SetTexture("_MainTex", pano);
+            mat.SetColor("_Color", Color.white);
+            mat.SetFloat("_Glossiness", 0.04f);
+            mat.SetFloat("_Emission", 0.16f);
+            EditorUtility.SetDirty(mat);
+
+            root.gameObject.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var mr = root.gameObject.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = mat;
+            root.gameObject.AddComponent<MeshCollider>().sharedMesh = mesh;
         }
 
         /// <summary>
