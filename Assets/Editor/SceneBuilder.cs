@@ -173,6 +173,9 @@ namespace ShanhaiBamin.EditorTools
             // 海厅东墙：蚵壳厝一整面（条石基脚 + 蚝壳墙 + 格心窗 + 匾额对联 + 渔具 + 梁枋）
             HallSeaWall.Build(root);
 
+            // 海厅西南/西北斜墙、南墙门两侧、西墙：渔具、船材船灯、桅灯斗笠蓑衣、海图罗盘
+            HallSeaDecor.Build(root);
+
             // 尾厅：海厅西北斜角墙的结语墙 + 留言台 + 望海凳
             HallFinale.BuildAll(root);
 
@@ -1179,13 +1182,16 @@ namespace ShanhaiBamin.EditorTools
                 // 0 号位是福船船台（下面跳过不建）。
                 if (r.index == 4)
                 {
+                    // 展柜整体向后（东，+x）退 1.2 m：原来四台玻璃柜停在厅中腰，
+                    // 站在西门看蚵壳墙，柜子正好挡在窗与匾之间。1.2 / offsetX(3.6) = 0.333。
+                    const float back = 1.2f / 3.6f;
                     slots = new Vector2[]
                     {
-                        new Vector2(0f, -1f),
-                        new Vector2(1f, -1f),
-                        new Vector2(1f, -0.45f),
-                        new Vector2(1f, 0f),
-                        new Vector2(-1f, -0.9f),
+                        new Vector2(0f + back, -1f),
+                        new Vector2(1f + back, -1f),
+                        new Vector2(1f + back, -0.45f),
+                        new Vector2(1f + back, 0f),
+                        new Vector2(-1f + back, -0.9f),
                     };
                 }
 
