@@ -395,6 +395,8 @@ namespace ShanhaiBamin.EditorTools
                 CubeOrDisc("Floor", r, -0.05f, 6.0f, 0.1f, matFloor, roomRoot);
                 CubeOrDisc("Ceiling", r, r.height + 0.05f, 6.3f, 0.1f, matCeiling, roomRoot);
                 BuildRoundWall(roomRoot, r);
+                // 山厅配套：天井天空顶 + 南北两樘土楼式木门（石框、木门扇、匾额）
+                HallMountainDecor.Build(roomRoot, r.centerX, r.centerZ, r.height);
             }
             else
             {

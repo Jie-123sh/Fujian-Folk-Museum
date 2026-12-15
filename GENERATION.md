@@ -98,3 +98,11 @@
 - 山厅（圆形，半径 6 m，周长约 37.7 m）由 24 段白灰薄板改为整圈土楼内景壁画：单张长卷 RoundWall_TulouPanorama.jpg（Art/Textures/Murals/，3564×636，≈5.8:1 对应 37.7 m × 6.5 m，横向像素比与竖向一致不拉伸），沿柱面 UV 绕一周；首尾 140 px 交叉融合，接缝与融合带都藏在正北门洞一侧，顶缘压暗成暖色檐影与木顶相接。
 - 材质 M_Z1_RoundMural.mat（ShanhaiBamin/Mural，吃实时灯光 + 轻微自发光 + _AmbientTint）；网格 Art/Meshes/Wall_Round_Mural.asset（144 段，南北门洞 3.4 m 以下留空，门楣以上同一张画不断开）。
 - 室内 8 张截图见  4_Logs/diag/mural_*.png，归档在  3_Submission/02_Screenshots/01_山厅/z1_mural_*.png。
+
+---
+
+## 2026-12-16 山厅天井天空顶与土楼木门
+
+- 天花板：原平顶 Cube 的 MeshRenderer 停用（保留碰撞），改为圆盘网格 Art/Meshes/Ceiling_Round_Skywell.asset（半径 6.3，向上 12 mm 贴于圆顶内侧，法线朝下），材质 M_Z1_SkyCeiling.mat（Mural，轻微自发光）贴 RoundCeiling_Skywell.jpg（1264×1264 土楼天井仰视：蓝天白云 + 一圈灰瓦檐口木椽）。环墙壁画顶缘同步压深成暖褐檐影（贴图参数 topMin 0.36 / topWarm 0.55），与天井瓦檐衔接。吊灯在天井图上呈剪影。
+- 南（回门厅）/北（往茶厅）两处门洞各建一座闽西土楼式木门（Assets/Editor/HallMountainDecor.cs，随 SceneBuilder 重建）：石门枕、石门柱、石门过梁与压顶、石门槛；两扇向内敞开的深红褐厚木门扇（竖板拼缝、芯板、两道铁箍、铜钉、铺首铜盘与圆环 Z1_DoorRing）；门楣黑底铜边木匾「山厅」，文字走 LocalizedLabel，随语言切换显示「山厅 / MOUNTAIN HALL / 中英双语」。
+- 验证截图见 4_Logs/diag/z1new_*.png，归档在 3_Submission/02_Screenshots/01_山厅/。
