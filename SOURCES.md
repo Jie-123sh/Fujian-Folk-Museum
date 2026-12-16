@@ -238,3 +238,15 @@ The only pieces that keep a download option are the **Fuchuan** and the **Mazu s
 |  |  |  |
 
 > Anything in the code that follows a tutorial, another repository or a forum post must be registered here, and the script comment must say "follows X's approach to Y". The 10 marks for *Code Quality* are graded on exactly this.
+
+### Sea Hall wall-decor props: procedural textures (own generation, no external source, 2026-12-16)
+
+Three textures for the Sea Hall west / north-west wall props, drawn pixel-by-pixel in the Unity Editor and written to `Assets/_Project/Art/Textures/Generated/`:
+
+| File | What it depicts | Used by |
+|---|---|---|
+| `LuopanFace.png` (512×512) | Chinese luopan (geomantic compass) dial: lacquer rim, gilt bezel, 24-mountain tick ring, eight trigram groups with vermilion dots, inner rings and centre pool | `M_SeaLuopanFace.mat` → the wall-mounted compass disc (`CompassN/S`) |
+| `ScrollEnd.png` (256×256) | Rolled-paper cross-section: parchment with an Archimedean spiral of sheet edges and dark outer wrap | `M_SeaScrollEnd.mat` → both ends of the three chart scrolls (`RollN/S`) |
+| `SeaDecor_WoodGrainV.png` (256×512) / `SeaDecor_WoodGrainH.png` (512×256) | Warm brown wood grain (wavy growth lines, fine fibres, two knots); vertical and horizontal variants | `M_SeaWoodGrainV/H.mat` → old rudder stock & blade, bucket staves, shelf, nail box, scroll rack, rudder tiller |
+
+The textures are decorative (not copied from any photograph or publication); the luopan ring layout follows the general traditional compass arrangement rather than a specific historic instrument.

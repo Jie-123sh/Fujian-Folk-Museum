@@ -106,3 +106,16 @@
 - 天花板：原平顶 Cube 的 MeshRenderer 停用（保留碰撞），改为圆盘网格 Art/Meshes/Ceiling_Round_Skywell.asset（半径 6.3，向上 12 mm 贴于圆顶内侧，法线朝下），材质 M_Z1_SkyCeiling.mat（Mural，轻微自发光）贴 RoundCeiling_Skywell.jpg（1264×1264 土楼天井仰视：蓝天白云 + 一圈灰瓦檐口木椽）。环墙壁画顶缘同步压深成暖褐檐影（贴图参数 topMin 0.36 / topWarm 0.55），与天井瓦檐衔接。吊灯在天井图上呈剪影。
 - 南（回门厅）/北（往茶厅）两处门洞各建一座闽西土楼式木门（Assets/Editor/HallMountainDecor.cs，随 SceneBuilder 重建）：石门枕、石门柱、石门过梁与压顶、石门槛；两扇向内敞开的深红褐厚木门扇（竖板拼缝、芯板、两道铁箍、铜钉、铺首铜盘与圆环 Z1_DoorRing）；门楣黑底铜边木匾「山厅」，文字走 LocalizedLabel，随语言切换显示「山厅 / MOUNTAIN HALL / 中英双语」。
 - 验证截图见 4_Logs/diag/z1new_*.png，归档在 3_Submission/02_Screenshots/01_山厅/。
+
+---
+
+## 2026-12-16 海厅船材与海图挂件重塑
+
+- 反馈「太简陋了，完全看不出是什么」的西北斜墙/西墙挂件重做（Assets/Editor/HallSeaDecor.cs）：
+  - 旧舵：舵杆 + 上窄下宽梯形拼板舵板（新网格 SeaDecor_RudderBlade，木纹贴图）+ 三道铁箍与铜钉 + 斜向右上伸出的舵柄与圆头 + 顶部铁环麻绳挂木钉；补黑底金边铭牌「旧舵 / OLD RUDDER」。
+  - 罗盘：木背板（48 段圆盘）+ 程序化罗盘盘面（LuopanFace.png：24 山刻度、八卦爻、朱点、天池）+ 黄铜双圈 + 立体朱红指针 + 吊环绳钉；铭牌「罗盘 / COMPASS」。
+  - 海图卷：三卷横放海图叠于木架（卷纸 + 螺旋卷口端面 ScrollEnd.png + 两端伸出的木轴圆头 + 朱红丝带与铜印），铭牌「海图 / SEA CHARTS」。
+  - 木桶：车木桶身（木纹 UV）、两道铁箍、桶口内沿与水面；搁板 + 船钉盒（开盖、铁/铜钉、铜牌「船钉 / NAILS」）。
+  - 桅灯重做：墙上木托板 + 铁支臂 + 吊环 + 铜底座 + 发光琥珀灯罩（自发光 HDR）+ 四根铁笼条与上下铁环 + 锥形铁帽；并修正 GearLamp 原 z=-0.24 埋在墙里的问题（改 +0.26，之前只剩光晕）。
+  - 新增程序化贴图 LuopanFace.png / ScrollEnd.png / SeaDecor_WoodGrainV.png / SeaDecor_WoodGrainH.png 与材质 M_SeaLuopanFace / M_SeaScrollEnd / M_SeaWoodGrainV/H / M_SeaBrass 等；Lathe 增加环绕 UV。
+- 截图 4_Logs/diag/seadecor_*.png，归档至 3_Submission/02_Screenshots/04_海厅/。

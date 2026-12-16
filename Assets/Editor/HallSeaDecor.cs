@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
@@ -20,11 +21,15 @@ namespace ShanhaiBamin.EditorTools
     public static class HallSeaDecor
     {
         const string MatDir = "Assets/_Project/Materials";
+        const string TexDir = "Assets/_Project/Art/Textures/Generated/";
 
         static Material mWood, mBamboo, mRope, mStone, mGold, mDark, mIron, mStraw, mLampGlass, mNet;
+        static Material mWoodGrainV, mWoodGrainH, mLuopan, mScrollEnd, mLampAmber, mPaper, mPaperDark, mRedSilk, mBrass, mWater, mNeedleRed;
+        static readonly Dictionary<string, Mesh> MeshCache = new Dictionary<string, Mesh>();
 
         public static void Build(Transform museumRoot)
         {
+            MeshCache.Clear();
             EnsureMats();
 
             var root = new GameObject("SeaDecor").transform;
@@ -156,39 +161,98 @@ namespace ShanhaiBamin.EditorTools
         // ---------- 西北：船材与船灯 ----------
         static void BuildBoatGearWall(Transform f)
         {
-            // 旧舵：舵板 + 横向舵柄 + 三道铜箍
-            var helm = new GameObject("OldRudder").transform;
-            helm.SetParent(f, false);
-            helm.localPosition = new Vector3(0.55f, 2.1f, 0.12f);
-            Box(helm, "Board", Vector3.zero, new Vector3(0.52f, 1.9f, 0.07f), mWood);
-            Box(helm, "BoardFoot", new Vector3(0f, -1.02f, 0f), new Vector3(0.72f, 0.18f, 0.07f), mWood);
-            Cyl(helm, "Tiller", new Vector3(0.28f, 0.98f, 0f), new Vector3(0.05f, 0.42f, 0.05f), mWood,
-                Quaternion.Euler(0f, 0f, 90f));
-            for (int i = -1; i <= 1; i++)
-            {
-                Box(helm, $"Band_{i}", new Vector3(0f, i * 0.66f, 0f), new Vector3(0.56f, 0.07f, 0.10f), mGold);
-            }
-
-            // 木桶
-            var barrel = new GameObject("Bucket").transform;
-            barrel.SetParent(f, false);
-            barrel.localPosition = new Vector3(-1.5f, 0.38f, 0.42f);
-            Cyl(barrel, "Staves", Vector3.zero, new Vector3(0.56f, 0.38f, 0.56f), mWood, Quaternion.identity);
-            Cyl(barrel, "HoopT", new Vector3(0f, 0.26f, 0f), new Vector3(0.585f, 0.025f, 0.585f), mIron, Quaternion.identity);
-            Cyl(barrel, "HoopB", new Vector3(0f, -0.26f, 0f), new Vector3(0.585f, 0.025f, 0.585f), mIron, Quaternion.identity);
-
-            // 桅灯
-            MastLamp(f, "GearLamp", -0.55f, 3.05f, -0.24f, true);
-
-            // 船钉盒 + 搁板
-            Box(f, "Shelf", new Vector3(1.75f, 2.42f, 0.14f), new Vector3(0.62f, 0.06f, 0.26f), mWood);
-            Box(f, "NailBox", new Vector3(1.62f, 2.58f, 0.14f), new Vector3(0.36f, 0.16f, 0.20f), mWood);
-            Box(f, "NailLid", new Vector3(1.62f, 2.68f, 0.14f), new Vector3(0.40f, 0.03f, 0.23f), mGold);
-
             // 木牌
             Box(f, "GearPlank", new Vector3(-0.15f, 4.35f, 0.05f), new Vector3(1.9f, 0.40f, 0.06f), mWood);
             var gearText = Text(f, "GearPlankText", "舵识旧潮", new Vector3(-0.15f, 4.35f, 0.09f), 1.5f, 0.34f, 135, new Color(0.94f, 0.86f, 0.60f));
             LocalizedText.Attach(gearText, "舵识旧潮", "An old rudder still knows the tide", englishFontSize: 64, englishLineSpacing: 1f, bothLayout: BothLayout.Stack, bothScale: 0.62f, bothLineSpacing: 1.15f);
+
+            // ---------- 旧舵：舵杆 + 上窄下宽拼板舵板 + 铁箍铜钉 + 斜出舵柄 ----------
+            var helm = new GameObject("OldRudder").transform;
+            helm.SetParent(f, false);
+            helm.localPosition = new Vector3(0.55f, 2.45f, 0.15f);
+
+            Box(helm, "Stock", new Vector3(0.02f, 0.08f, -0.04f), new Vector3(0.105f, 2.34f, 0.095f), mWoodGrainV);
+            MeshObj(helm, "Blade", BladeMesh(), new Vector3(0.02f, -0.06f, 0.065f), Quaternion.identity, Vector3.one, mWoodGrainV);
+            float[] seams = { -0.14f, 0.03f, 0.19f };
+            for (int i = 0; i < seams.Length; i++)
+            {
+                Box(helm, $"BladeSeam_{i}", new Vector3(0.02f + seams[i], -0.06f, 0.101f), new Vector3(0.012f, 1.72f, 0.008f), mDark);
+            }
+
+            float[] strapY = { -0.64f, -0.04f, 0.50f };
+            float[] strapW = { 0.74f, 0.62f, 0.52f };
+            float[] strapCx = { -0.02f, 0.005f, 0.032f };
+            for (int i = 0; i < 3; i++)
+            {
+                Box(helm, $"Strap_{i}", new Vector3(0.02f + strapCx[i], strapY[i], 0.065f), new Vector3(strapW[i] + 0.02f, 0.062f, 0.10f), mIron);
+                for (int k = -1; k <= 1; k++)
+                {
+                    var rv = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                    rv.name = $"Rivet_{i}_{k}";
+                    rv.transform.SetParent(helm, false);
+                    rv.transform.localPosition = new Vector3(0.02f + strapCx[i] + k * (strapW[i] * 0.5f - 0.06f), strapY[i], 0.116f);
+                    rv.transform.localScale = Vector3.one * 0.036f;
+                    rv.GetComponent<Renderer>().sharedMaterial = mBrass;
+                    Object.DestroyImmediate(rv.GetComponent<Collider>());
+                }
+            }
+
+            // 舵柄：从舵杆上端斜向右上伸出的长木柄
+            Cyl(helm, "Tiller", new Vector3(0.44f, 1.09f, 0.01f), new Vector3(0.075f, 0.47f, 0.075f), mWoodGrainH, Quaternion.Euler(0f, 0f, 82f));
+            var knob = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            knob.name = "TillerKnob";
+            knob.transform.SetParent(helm, false);
+            knob.transform.localPosition = new Vector3(0.905f, 1.025f, 0.01f);
+            knob.transform.localScale = new Vector3(0.115f, 0.115f, 0.095f);
+            knob.GetComponent<Renderer>().sharedMaterial = mWood;
+            Object.DestroyImmediate(knob.GetComponent<Collider>());
+
+            // 顶部铁环 + 麻绳挂到墙钉
+            Torus(helm, "HangRing", new Vector3(0f, 1.24f, -0.01f), 0.058f, 0.014f, mIron);
+            Cyl(helm, "HangRope", new Vector3(0f, 1.42f, 0.02f), new Vector3(0.028f, 0.16f, 0.028f), mRope, Quaternion.identity);
+            Cyl(f, "RudderPeg", new Vector3(0.55f, 4.03f, 0.08f), new Vector3(0.10f, 0.09f, 0.10f), mDark, Quaternion.Euler(90f, 0f, 0f));
+
+            InfoPlate(f, "RudderTag", new Vector3(0.55f, 1.20f, 0.06f), 0.94f, 0.24f, "旧舵", "OLD RUDDER", 92, 46);
+
+            // ---------- 木桶 ----------
+            var barrel = new GameObject("Bucket").transform;
+            barrel.SetParent(f, false);
+            barrel.localPosition = new Vector3(-1.55f, 0f, 0.46f);
+            Lathe(barrel, "Staves", Vector3.zero, Quaternion.identity, new[]
+            {
+                new Vector2(0.02f, 0.0f), new Vector2(0.40f, 0.0f), new Vector2(0.425f, 0.05f), new Vector2(0.465f, 0.30f),
+                new Vector2(0.50f, 0.64f), new Vector2(0.525f, 0.77f), new Vector2(0.49f, 0.79f), new Vector2(0.465f, 0.74f),
+            }, 24, 1f, "SeaDecor_Bucket", mWoodGrainV, false);
+            Cyl(barrel, "HoopLow", new Vector3(0f, 0.18f, 0f), new Vector3(0.925f, 0.022f, 0.925f), mIron, Quaternion.identity);
+            Cyl(barrel, "HoopHigh", new Vector3(0f, 0.60f, 0f), new Vector3(1.005f, 0.024f, 1.005f), mIron, Quaternion.identity);
+            MeshObj(barrel, "Water", DiscMesh(), new Vector3(0f, 0.735f, 0f), Quaternion.Euler(-90f, 0f, 0f), new Vector3(0.93f, 0.93f, 1f), mWater);
+
+            // ---------- 墙上搁板 + 船钉盒 ----------
+            Box(f, "Shelf", new Vector3(1.72f, 2.40f, 0.18f), new Vector3(0.90f, 0.055f, 0.32f), mWoodGrainH);
+            Box(f, "ShelfBracketL", new Vector3(1.36f, 2.29f, 0.10f), new Vector3(0.05f, 0.24f, 0.20f), mWood);
+            Box(f, "ShelfBracketR", new Vector3(2.08f, 2.29f, 0.10f), new Vector3(0.05f, 0.24f, 0.20f), mWood);
+
+            float bx = 1.68f, bz = 0.19f, by = 2.435f, bw = 0.52f, bd = 0.30f, bh = 0.22f;
+            Box(f, "NailBoxBottom", new Vector3(bx, by + 0.02f, bz), new Vector3(bw, 0.04f, bd), mWoodGrainH);
+            Box(f, "NailBoxFront", new Vector3(bx, by + bh * 0.5f, bz + bd * 0.5f - 0.015f), new Vector3(bw, bh, 0.03f), mWoodGrainH);
+            Box(f, "NailBoxBack", new Vector3(bx, by + bh * 0.5f, bz - bd * 0.5f + 0.015f), new Vector3(bw, bh, 0.03f), mWoodGrainH);
+            Box(f, "NailBoxLeft", new Vector3(bx - bw * 0.5f + 0.015f, by + bh * 0.5f, bz), new Vector3(0.03f, bh, bd - 0.03f), mWoodGrainH);
+            Box(f, "NailBoxRight", new Vector3(bx + bw * 0.5f - 0.015f, by + bh * 0.5f, bz), new Vector3(0.03f, bh, bd - 0.03f), mWoodGrainH);
+            var lid = Box(f, "NailBoxLid", new Vector3(bx + 0.02f, by + 0.36f, 0.065f), new Vector3(0.54f, 0.34f, 0.032f), mWoodGrainH);
+            lid.transform.localRotation = Quaternion.Euler(-10f, 0f, 0f);
+            for (int i = 0; i < 8; i++)
+            {
+                float nx = bx - 0.17f + (i % 4) * 0.115f + (i / 4) * 0.03f;
+                float nz = bz - 0.05f + (i % 3) * 0.05f;
+                Cyl(f, $"Nail_{i}", new Vector3(nx, by + bh - 0.005f, nz), new Vector3(0.03f, 0.07f + (i % 3) * 0.02f, 0.03f),
+                    i % 2 == 0 ? mIron : mBrass, Quaternion.Euler(6f * (i % 3 - 1), 0f, 8f * (i % 2 == 0 ? 1f : -1f)));
+            }
+            Box(f, "NailBoxTag", new Vector3(bx, by + 0.115f, bz + bd * 0.5f + 0.006f), new Vector3(0.26f, 0.085f, 0.012f), mBrass);
+            var nailTag = Text(f, "NailBoxTagText", "船钉", new Vector3(bx, by + 0.115f, bz + bd * 0.5f + 0.016f), 0.26f, 0.085f, 70, new Color(0.16f, 0.10f, 0.06f));
+            LocalizedText.Attach(nailTag, "船钉", "NAILS", englishFontSize: 42, englishLineSpacing: 1f, bothLayout: BothLayout.ChineseOnly);
+
+            // ---------- 桅灯（原 lz=-0.24 整盏埋在墙里，只露出光晕；现挪到墙前 0.26） ----------
+            MastLamp(f, "GearLamp", -0.55f, 3.05f, 0.26f, true);
         }
 
         // ---------- 南墙：门两侧 ----------
@@ -225,38 +289,112 @@ namespace ShanhaiBamin.EditorTools
         static void BuildWestChartWall(Transform f)
         {
             // 局部 x = -(worldZ - 53)。门洞 worldZ 51.5..54.5 → 局部 x -1.5..1.5
-            // 北段（局部 x -2.3..-1.6 一带）：罗盘 + 两卷海图
-            ChartRolls(f, "RollN", -2.62f, 2.10f);
-            Compass(f, "CompassN", -2.62f, 2.95f);
+            ChartRolls(f, "RollN", -2.62f, 2.00f);
+            Compass(f, "CompassN", -2.62f, 3.06f);
 
-            // 南段：罗盘 + 两卷海图，镜像
-            ChartRolls(f, "RollS", 2.62f, 2.10f);
-            Compass(f, "CompassS", 2.62f, 2.95f);
+            ChartRolls(f, "RollS", 2.62f, 2.00f);
+            Compass(f, "CompassS", 2.62f, 3.06f);
         }
 
+        /// <summary>木架上叠放的三卷海图：纸卷 + 木轴圆头 + 螺旋卷口 + 朱红丝带，下挂「海图」铭牌。</summary>
         static void ChartRolls(Transform f, string name, float lx, float ly)
         {
             var g = new GameObject(name).transform;
             g.SetParent(f, false);
-            g.localPosition = new Vector3(lx, ly, 0.12f);
+            g.localPosition = new Vector3(lx, ly, 0f);
+
+            // 木架：上下横档 + 两端立柱
+            Box(g, "RackTop", new Vector3(0f, 0.27f, 0.055f), new Vector3(1.02f, 0.05f, 0.055f), mWoodGrainH);
+            Box(g, "RackBottom", new Vector3(0f, -0.27f, 0.055f), new Vector3(1.02f, 0.05f, 0.055f), mWoodGrainH);
+            Box(g, "RackPostL", new Vector3(-0.485f, 0f, 0.045f), new Vector3(0.05f, 0.62f, 0.05f), mWoodGrainV);
+            Box(g, "RackPostR", new Vector3(0.485f, 0f, 0.045f), new Vector3(0.05f, 0.62f, 0.05f), mWoodGrainV);
             for (int i = -1; i <= 1; i++)
             {
-                Cyl(g, $"Roll_{i}", new Vector3(i * 0.26f, Mathf.Abs(i) * 0.03f, 0f),
-                    new Vector3(0.16f, 0.32f, 0.16f), mStraw, Quaternion.Euler(0f, 0f, 90f));
-                Cyl(g, $"RollEnd_{i}", new Vector3(i * 0.26f - 0.34f, Mathf.Abs(i) * 0.03f, 0f),
-                    new Vector3(0.18f, 0.015f, 0.18f), mWood, Quaternion.Euler(0f, 0f, 90f));
+                Cyl(g, $"RackPeg_{i}", new Vector3(i * 0.31f, -0.245f, 0.115f), new Vector3(0.06f, 0.07f, 0.06f), mWood, Quaternion.Euler(90f, 0f, 0f));
             }
+
+            // 三卷海图，下中上叠放、微微错开
+            Scroll(g, "Chart_0", new Vector3(-0.05f, -0.165f, 0.115f), 0.92f, 0.078f, -0.30f);
+            Scroll(g, "Chart_1", new Vector3(0.04f, 0.005f, 0.115f), 0.84f, 0.078f, 0.30f);
+            Scroll(g, "Chart_2", new Vector3(-0.02f, 0.170f, 0.115f), 0.78f, 0.078f, -0.18f);
+
+            InfoPlate(f, name + "_tag", new Vector3(lx, ly - 0.47f, 0.07f), 0.82f, 0.21f, "海图", "SEA CHARTS", 88, 44);
         }
 
+        static void Scroll(Transform parent, string name, Vector3 pos, float length, float radius, float ribbonOffset)
+        {
+            var g = new GameObject(name).transform;
+            g.SetParent(parent, false);
+            g.localPosition = pos;
+
+            // 纸卷（沿 X 轴横放）
+            Cyl(g, "Paper", Vector3.zero, new Vector3(radius * 2f, length * 0.5f, radius * 2f), mPaper, Quaternion.Euler(0f, 0f, 90f));
+            // 两端卷口（螺旋纸层）
+            MeshObj(g, "EndR", DiscMesh(), new Vector3(length * 0.5f + 0.001f, 0f, 0f), Quaternion.Euler(0f, 90f, 0f), Vector3.one * (radius * 2f * 0.92f), mScrollEnd);
+            MeshObj(g, "EndL", DiscMesh(), new Vector3(-length * 0.5f - 0.001f, 0f, 0f), Quaternion.Euler(0f, -90f, 0f), Vector3.one * (radius * 2f * 0.92f), mScrollEnd);
+            // 木轴：从两端伸出，带圆头轴钮
+            Cyl(g, "Rod", Vector3.zero, new Vector3(0.05f, length * 0.5f + 0.115f, 0.05f), mWood, Quaternion.Euler(0f, 0f, 90f));
+            for (int s = -1; s <= 1; s += 2)
+            {
+                var k = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                k.name = s < 0 ? "KnobL" : "KnobR";
+                k.transform.SetParent(g, false);
+                k.transform.localPosition = new Vector3(s * (length * 0.5f + 0.115f), 0f, 0f);
+                k.transform.localScale = new Vector3(0.095f, 0.095f, 0.075f);
+                k.GetComponent<Renderer>().sharedMaterial = mWood;
+                Object.DestroyImmediate(k.GetComponent<Collider>());
+            }
+            // 纸卷边上的两道压痕环
+            for (int s = -1; s <= 1; s += 2)
+            {
+                Cyl(g, s < 0 ? "EdgeL" : "EdgeR", new Vector3(s * (length * 0.5f - 0.055f), 0f, 0f),
+                    new Vector3(radius * 2f + 0.006f, 0.012f, radius * 2f + 0.006f), mPaperDark, Quaternion.Euler(0f, 0f, 90f));
+            }
+            // 朱红丝带 + 垂尾 + 小铜印
+            float bx = Mathf.Clamp(ribbonOffset, -length * 0.5f + 0.14f, length * 0.5f - 0.14f);
+            Cyl(g, "Ribbon", new Vector3(bx, 0f, 0f), new Vector3(radius * 2f + 0.014f, 0.032f, radius * 2f + 0.014f), mRedSilk, Quaternion.Euler(0f, 0f, 90f));
+            Box(g, "RibbonTail", new Vector3(bx, -radius - 0.055f, radius * 0.92f), new Vector3(0.062f, 0.16f, 0.008f), mRedSilk);
+            Box(g, "TailSeal", new Vector3(bx, -radius - 0.112f, radius * 0.925f + 0.005f), new Vector3(0.05f, 0.05f, 0.010f), mBrass);
+        }
+
+        /// <summary>罗盘：木背板 + 程序化罗盘盘面 + 铜圈 + 立体指针 + 吊环挂钉，下挂「罗盘」铭牌。</summary>
         static void Compass(Transform f, string name, float lx, float ly)
         {
             var g = new GameObject(name).transform;
             g.SetParent(f, false);
-            g.localPosition = new Vector3(lx, ly, 0.09f);
-            Cyl(g, "Rim", Vector3.zero, new Vector3(0.96f, 0.03f, 0.96f), mGold, Quaternion.Euler(90f, 0f, 0f));
-            Cyl(g, "Face", new Vector3(0f, 0f, 0.03f), new Vector3(0.84f, 0.02f, 0.84f), mDark, Quaternion.Euler(90f, 0f, 0f));
-            var needle = Box(g, "Needle", new Vector3(0f, 0f, 0.055f), new Vector3(0.05f, 0.62f, 0.02f), mGold);
-            needle.transform.localRotation = Quaternion.Euler(0f, 0f, 28f);
+            g.localPosition = new Vector3(lx, ly, 0f);
+
+            // 木背板（48 段圆盘，避免内置圆柱 20 边形棱角）
+            Lathe(g, "BackBoard", new Vector3(0f, 0f, 0.045f), Quaternion.Euler(90f, 0f, 0f), new[]
+            {
+                new Vector2(0.02f, 0.0f), new Vector2(0.49f, 0.0f), new Vector2(0.49f, 0.06f), new Vector2(0.02f, 0.06f),
+            }, 48, 1f, $"SeaDecor_{name}_Back", mWood, false);
+            // 罗盘盘面（平面圆盘 + 盘面贴图）
+            MeshObj(g, "Face", DiscMesh(), new Vector3(0f, 0f, 0.111f), Quaternion.identity, new Vector3(0.84f, 0.84f, 1f), mLuopan);
+            // 黄铜外圈 + 内圈
+            Torus(g, "RimOuter", new Vector3(0f, 0f, 0.116f), 0.42f, 0.036f, mBrass);
+            Torus(g, "RimInner", new Vector3(0f, 0f, 0.124f), 0.255f, 0.010f, mBrass);
+
+            // 立体指针：朱红长菱形 + 铜轴帽
+            var needle = new GameObject("Needle").transform;
+            needle.SetParent(g, false);
+            needle.localPosition = new Vector3(0f, 0f, 0.132f);
+            needle.localRotation = Quaternion.Euler(0f, 0f, -24f);
+            MeshObj(needle, "NeedleBlade", DiamondMesh(), Vector3.zero, Quaternion.identity, Vector3.one, mNeedleRed);
+            var boss = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            boss.name = "Pivot";
+            boss.transform.SetParent(g, false);
+            boss.transform.localPosition = new Vector3(0f, 0f, 0.145f);
+            boss.transform.localScale = Vector3.one * 0.075f;
+            boss.GetComponent<Renderer>().sharedMaterial = mBrass;
+            Object.DestroyImmediate(boss.GetComponent<Collider>());
+
+            // 吊环 + 麻绳 + 木钉
+            Torus(g, "HangRing", new Vector3(0f, 0.50f, 0.09f), 0.05f, 0.013f, mBrass);
+            Cyl(g, "HangCord", new Vector3(0f, 0.635f, 0.08f), new Vector3(0.026f, 0.095f, 0.026f), mRope, Quaternion.identity);
+            Cyl(g, "HangPeg", new Vector3(0f, 0.72f, 0.08f), new Vector3(0.09f, 0.085f, 0.09f), mDark, Quaternion.Euler(90f, 0f, 0f));
+
+            InfoPlate(f, name + "_tag", new Vector3(lx, ly - 0.58f, 0.07f), 0.82f, 0.21f, "罗盘", "COMPASS", 88, 44);
         }
 
         // ---------- 通用件 ----------
@@ -266,25 +404,45 @@ namespace ShanhaiBamin.EditorTools
             g.SetParent(f, false);
             g.localPosition = new Vector3(lx, ly, lz);
 
-            // 墙上支架
-            Box(g, "Bracket", new Vector3(0f, 0.34f, 0.10f), new Vector3(0.06f, 0.06f, 0.30f), mIron);
-            Box(g, "Hook", new Vector3(0f, 0.24f, 0.02f), new Vector3(0.03f, 0.18f, 0.03f), mIron);
+            // 墙上木托板 + 铁支臂（墙皮在本组局部 z = -lz）
+            float wz = -lz;
+            Box(g, "WallPlate", new Vector3(0f, 0.50f, wz + 0.018f), new Vector3(0.11f, 0.26f, 0.035f), mWood);
+            Cyl(g, "Arm", new Vector3(0f, 0.50f, wz * 0.5f), new Vector3(0.045f, Mathf.Abs(wz) * 0.5f + 0.015f, 0.045f), mIron, Quaternion.Euler(90f, 0f, 0f));
+            Torus(g, "HangLink", new Vector3(0f, 0.43f, 0f), 0.045f, 0.010f, mIron);
 
-            Cyl(g, "Base", new Vector3(0f, -0.14f, 0f), new Vector3(0.28f, 0.035f, 0.28f), mIron, Quaternion.identity);
-            Cyl(g, "Glass", new Vector3(0f, 0.05f, 0f), new Vector3(0.20f, 0.16f, 0.20f), mLampGlass, Quaternion.identity);
-            Cyl(g, "Cap", new Vector3(0f, 0.24f, 0f), new Vector3(0.26f, 0.035f, 0.26f), mIron, Quaternion.identity);
-            Cyl(g, "Chimney", new Vector3(0f, 0.31f, 0f), new Vector3(0.12f, 0.045f, 0.12f), mIron, Quaternion.identity);
+            // 灯体：铜底座 + 发光灯罩 + 四根铁笼条 + 锥形铁帽 + 提环
+            Lathe(g, "Base", Vector3.zero, Quaternion.identity, new[]
+            {
+                new Vector2(0.02f, -0.235f), new Vector2(0.17f, -0.235f), new Vector2(0.205f, -0.20f),
+                new Vector2(0.195f, -0.155f), new Vector2(0.16f, -0.13f), new Vector2(0.13f, -0.12f),
+            }, 18, 1f, $"SeaDecor_{name}_Base", mBrass, false);
+            Cyl(g, "Finial", new Vector3(0f, -0.255f, 0f), new Vector3(0.075f, 0.022f, 0.075f), mIron, Quaternion.identity);
+            Cyl(g, "Glass", new Vector3(0f, 0.02f, 0f), new Vector3(0.26f, 0.15f, 0.26f), mLampAmber, Quaternion.identity);
+            Lathe(g, "Cap", Vector3.zero, Quaternion.identity, new[]
+            {
+                new Vector2(0.205f, 0.14f), new Vector2(0.19f, 0.17f), new Vector2(0.12f, 0.27f),
+                new Vector2(0.055f, 0.33f), new Vector2(0.025f, 0.35f),
+            }, 18, 1f, $"SeaDecor_{name}_Cap", mIron, false);
+            for (int i = 0; i < 4; i++)
+            {
+                float a = i * Mathf.PI * 0.5f;
+                Cyl(g, $"Bar_{i}", new Vector3(Mathf.Cos(a) * 0.155f, 0.02f, Mathf.Sin(a) * 0.155f),
+                    new Vector3(0.024f, 0.155f, 0.024f), mIron, Quaternion.identity);
+            }
+            Torus(g, "CageTop", new Vector3(0f, 0.145f, 0f), 0.155f, 0.014f, mIron);
+            Torus(g, "CageBottom", new Vector3(0f, -0.095f, 0f), 0.155f, 0.014f, mIron);
+            Torus(g, "Handle", new Vector3(0f, 0.36f, 0f), 0.05f, 0.013f, mIron);
 
             if (withLight)
             {
                 var go = new GameObject("LampGlow");
                 go.transform.SetParent(g, false);
-                go.transform.localPosition = new Vector3(0f, 0.05f, 0.30f);
+                go.transform.localPosition = new Vector3(0f, 0.04f, 0.28f);
                 var l = go.AddComponent<Light>();
                 l.type = LightType.Point;
-                l.range = 4.2f;
-                l.intensity = 1.0f;
-                l.color = new Color(1f, 0.82f, 0.55f);
+                l.range = 3.6f;
+                l.intensity = 0.85f;
+                l.color = new Color(1f, 0.80f, 0.52f);
                 l.shadows = LightShadows.None;
             }
         }
@@ -376,18 +534,208 @@ namespace ShanhaiBamin.EditorTools
             Debug.Log("[HallSeaDecor] 东墙蚵壳墙挂件：梁上大渔网+浮子 / 竹鱼篓 / 挂缆 / 窗下竹簸箕");
         }
 
-        /// <summary>旋转体网格（profile: 半径, y 自下而上）。轴为 local Y；zSquash 把截面压扁成椭圆。</summary>
+        // ---------- 挂件用的小几何工具与铭牌 ----------
+
+        static void InfoPlate(Transform parent, string name, Vector3 localPos, float width, float height, string zh, string en, int zhFont, int enFont)
+        {
+            var g = new GameObject(name).transform;
+            g.SetParent(parent, false);
+            g.localPosition = localPos;
+            Box(g, "Board", Vector3.zero, new Vector3(width, height, 0.032f), mDark);
+            Box(g, "EdgeT", new Vector3(0f, height * 0.5f - 0.012f, 0.002f), new Vector3(width, 0.014f, 0.036f), mBrass);
+            Box(g, "EdgeB", new Vector3(0f, -height * 0.5f + 0.012f, 0.002f), new Vector3(width, 0.014f, 0.036f), mBrass);
+            var t = Text(g, "Text", zh, new Vector3(0f, 0f, 0.024f), width - 0.10f, height - 0.02f, zhFont, new Color(0.94f, 0.86f, 0.60f));
+            LocalizedText.Attach(t, zh, en,
+                englishFontSize: enFont, englishLineSpacing: 1f,
+                bothLayout: BothLayout.Stack, bothScale: 0.62f, bothLineSpacing: 1.10f);
+        }
+
+        static GameObject MeshObj(Transform parent, string name, Mesh mesh, Vector3 localPos, Quaternion localRot, Vector3 localScale, Material mat)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = localPos;
+            go.transform.localRotation = localRot;
+            go.transform.localScale = localScale;
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            go.AddComponent<MeshRenderer>().sharedMaterial = mat;
+            return go;
+        }
+
+        static Mesh CachedMesh(string key, System.Func<Mesh> build)
+        {
+            if (MeshCache.TryGetValue(key, out var cached) && cached != null)
+            {
+                return cached;
+            }
+            var m = build();
+            m.name = key;
+            string path = $"Assets/_Project/Art/Meshes/{key}.asset";
+            AssetDatabase.DeleteAsset(path);
+            AssetDatabase.CreateAsset(m, path);
+            MeshCache[key] = m;
+            return m;
+        }
+
+        /// <summary>单位圆盘（直径 1，XY 平面，法线 +z，UV 平面投影），缩放即可当圆盘/卷口用。</summary>
+        static Mesh DiscMesh()
+        {
+            return CachedMesh("SeaDecor_Disc", () =>
+            {
+                const int seg = 64;
+                var v = new List<Vector3>();
+                var uv = new List<Vector2>();
+                var tri = new List<int>();
+                v.Add(Vector3.zero);
+                uv.Add(new Vector2(0.5f, 0.5f));
+                for (int i = 0; i < seg; i++)
+                {
+                    float a = i * Mathf.PI * 2f / seg;
+                    float cx = Mathf.Cos(a) * 0.5f, sy = Mathf.Sin(a) * 0.5f;
+                    v.Add(new Vector3(cx, sy, 0f));
+                    uv.Add(new Vector2(0.5f + cx, 0.5f + sy));
+                }
+                for (int i = 0; i < seg; i++)
+                {
+                    int a = 1 + i, b = 1 + (i + 1) % seg;
+                    tri.Add(0); tri.Add(a); tri.Add(b);
+                }
+                var mesh = new Mesh();
+                mesh.SetVertices(v);
+                mesh.SetUVs(0, uv);
+                mesh.SetTriangles(tri, 0);
+                mesh.RecalculateNormals();
+                mesh.RecalculateBounds();
+                return mesh;
+            });
+        }
+
+        /// <summary>罗盘指针：长菱形薄片（上长下短），XY 平面，法线 +z。</summary>
+        static Mesh DiamondMesh()
+        {
+            return CachedMesh("SeaDecor_CompassNeedle", () =>
+            {
+                var v = new List<Vector3>
+                {
+                    new Vector3(-0.055f, 0f, 0f), new Vector3(0f, -0.21f, 0f),
+                    new Vector3(0.055f, 0f, 0f), new Vector3(0f, 0.27f, 0f),
+                };
+                var tri = new List<int> { 0, 1, 2, 0, 2, 3 };
+                var mesh = new Mesh();
+                mesh.SetVertices(v);
+                mesh.SetTriangles(tri, 0);
+                mesh.RecalculateNormals();
+                mesh.RecalculateBounds();
+                return mesh;
+            });
+        }
+
+        /// <summary>旧舵舵板：上窄下宽的梯形厚板（x 宽 y 高，z 厚 ±0.035），前面带木纹 UV。</summary>
+        static Mesh BladeMesh()
+        {
+            return CachedMesh("SeaDecor_RudderBlade", () =>
+            {
+                Vector2[] p =
+                {
+                    new Vector2(-0.44f, -0.98f), new Vector2(0.36f, -0.98f),
+                    new Vector2(0.27f, 0.86f), new Vector2(-0.17f, 0.86f),
+                };
+                const float z0 = -0.035f, z1 = 0.035f;
+                int n = p.Length;
+                var v = new List<Vector3>();
+                var uv = new List<Vector2>();
+                var tri = new List<int>();
+                for (int i = 0; i < n; i++)
+                {
+                    v.Add(new Vector3(p[i].x, p[i].y, z1));
+                    uv.Add(new Vector2((p[i].x + 0.44f) / 0.80f, (p[i].y + 0.98f) / 1.84f));
+                }
+                tri.Add(0); tri.Add(1); tri.Add(2);
+                tri.Add(0); tri.Add(2); tri.Add(3);
+                int b0 = v.Count;
+                for (int i = 0; i < n; i++)
+                {
+                    v.Add(new Vector3(p[i].x, p[i].y, z0));
+                    uv.Add(new Vector2((p[i].x + 0.44f) / 0.80f, (p[i].y + 0.98f) / 1.84f));
+                }
+                tri.Add(b0); tri.Add(b0 + 2); tri.Add(b0 + 1);
+                tri.Add(b0); tri.Add(b0 + 3); tri.Add(b0 + 2);
+                for (int i = 0; i < n; i++)
+                {
+                    int j = (i + 1) % n;
+                    int fi = i, fj = j, bi = b0 + i, bj = b0 + j;
+                    tri.Add(fi); tri.Add(bi); tri.Add(bj);
+                    tri.Add(fi); tri.Add(bj); tri.Add(fj);
+                }
+                var mesh = new Mesh();
+                mesh.SetVertices(v);
+                mesh.SetUVs(0, uv);
+                mesh.SetTriangles(tri, 0);
+                mesh.RecalculateNormals();
+                mesh.RecalculateBounds();
+                return mesh;
+            });
+        }
+
+        /// <summary>圆环（轴沿 local Y，调用后旋转 X 90° 让环面朝 +z）。</summary>
+        static void Torus(Transform parent, string name, Vector3 localPos, float R, float r, Material mat)
+        {
+            string key = $"SeaDecor_Torus_{Mathf.RoundToInt(R * 1000f)}_{Mathf.RoundToInt(r * 1000f)}";
+            var mesh = CachedMesh(key, () => BuildTorus(R, r, 40, 10));
+            MeshObj(parent, name, mesh, localPos, Quaternion.Euler(90f, 0f, 0f), Vector3.one, mat);
+        }
+
+        static Mesh BuildTorus(float R, float r, int seg, int sides)
+        {
+            var v = new List<Vector3>();
+            var uv = new List<Vector2>();
+            var tri = new List<int>();
+            for (int i = 0; i < seg; i++)
+            {
+                float th = i * Mathf.PI * 2f / seg;
+                for (int j = 0; j < sides; j++)
+                {
+                    float ph = j * Mathf.PI * 2f / sides;
+                    float rad = R + r * Mathf.Cos(ph);
+                    v.Add(new Vector3(Mathf.Cos(th) * rad, r * Mathf.Sin(ph), Mathf.Sin(th) * rad));
+                    uv.Add(new Vector2((float)i / seg, (float)j / sides));
+                }
+            }
+            for (int i = 0; i < seg; i++)
+            {
+                for (int j = 0; j < sides; j++)
+                {
+                    int a = i * sides + j;
+                    int b = ((i + 1) % seg) * sides + j;
+                    int c = i * sides + (j + 1) % sides;
+                    int d = ((i + 1) % seg) * sides + (j + 1) % sides;
+                    tri.Add(a); tri.Add(c); tri.Add(b);
+                    tri.Add(b); tri.Add(c); tri.Add(d);
+                }
+            }
+            var mesh = new Mesh();
+            mesh.SetVertices(v);
+            mesh.SetUVs(0, uv);
+            mesh.SetTriangles(tri, 0);
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            return mesh;
+        }
+
+        /// <summary>旋转体网格（profile: 半径, y 自下而上）。轴为 local Y；zSquash 把截面压扁成椭圆。带环绕 UV，可贴木纹/纸纹。</summary>
         internal static GameObject Lathe(Transform parent, string name, Vector3 localPos, Quaternion localRot, Vector2[] profile,
             int seg, float zSquash, string meshName, Material mat, bool doubleSided)
         {
-            var verts = new System.Collections.Generic.List<Vector3>();
-            var tris = new System.Collections.Generic.List<int>();
+            var verts = new List<Vector3>();
+            var uvs = new List<Vector2>();
+            var tris = new List<int>();
             for (int i = 0; i < profile.Length; i++)
             {
                 for (int s = 0; s < seg; s++)
                 {
                     float a = s * Mathf.PI * 2f / seg;
                     verts.Add(new Vector3(Mathf.Cos(a) * profile[i].x, profile[i].y, Mathf.Sin(a) * profile[i].x * zSquash));
+                    uvs.Add(new Vector2((float)s / seg, (float)i / (profile.Length - 1)));
                 }
             }
 
@@ -403,6 +751,8 @@ namespace ShanhaiBamin.EditorTools
                         int off = verts.Count;
                         verts.Add(verts[a]); verts.Add(verts[c]); verts.Add(verts[b]);
                         verts.Add(verts[b]); verts.Add(verts[c]); verts.Add(verts[d]);
+                        uvs.Add(uvs[a]); uvs.Add(uvs[c]); uvs.Add(uvs[b]);
+                        uvs.Add(uvs[b]); uvs.Add(uvs[c]); uvs.Add(uvs[d]);
                         tris.Add(off); tris.Add(off + 2); tris.Add(off + 1);
                         tris.Add(off + 3); tris.Add(off + 5); tris.Add(off + 4);
                     }
@@ -411,6 +761,7 @@ namespace ShanhaiBamin.EditorTools
 
             var mesh = new Mesh { name = meshName };
             mesh.SetVertices(verts);
+            mesh.SetUVs(0, uvs);
             mesh.SetTriangles(tris, 0);
             mesh.RecalculateNormals();
             mesh.RecalculateBounds();
@@ -506,15 +857,27 @@ namespace ShanhaiBamin.EditorTools
             mBamboo = LoadOrCreate("M_SeaBamboo", new Color(0.64f, 0.53f, 0.33f), 0.08f);
             mRope = LoadOrCreate("M_SeaRope", new Color(0.34f, 0.30f, 0.24f), 0.04f);
             mStone = LoadOrCreate("M_SeaStone", new Color(0.62f, 0.60f, 0.55f), 0.12f);
-            mGold = LoadOrCreate("M_SeaGold", new Color(0.66f, 0.49f, 0.22f), 0.60f);
+            mGold = LoadOrCreate("M_SeaGold", new Color(0.66f, 0.49f, 0.22f), 0.60f, 0.35f);
             mDark = LoadOrCreate("M_SeaDark", new Color(0.14f, 0.11f, 0.09f), 0.15f);
-            mIron = LoadOrCreate("M_SeaIron", new Color(0.16f, 0.16f, 0.17f), 0.35f);
+            mIron = LoadOrCreate("M_SeaIron", new Color(0.16f, 0.16f, 0.17f), 0.35f, 0.4f);
             mStraw = LoadOrCreate("M_SeaStraw", new Color(0.72f, 0.62f, 0.40f), 0.04f);
             mLampGlass = LoadOrCreate("M_SeaLampGlass", new Color(1f, 0.86f, 0.58f), 0.5f);
             mNet = LoadOrCreate("M_SeaNet", new Color(0.20f, 0.19f, 0.17f), 0.03f);
+
+            mWoodGrainV = LoadOrCreateTex("M_SeaWoodGrainV", TexDir + "SeaDecor_WoodGrainV.png", 0.14f);
+            mWoodGrainH = LoadOrCreateTex("M_SeaWoodGrainH", TexDir + "SeaDecor_WoodGrainH.png", 0.14f);
+            mLuopan = LoadOrCreateTex("M_SeaLuopanFace", TexDir + "LuopanFace.png", 0.22f);
+            mScrollEnd = LoadOrCreateTex("M_SeaScrollEnd", TexDir + "ScrollEnd.png", 0.08f);
+            mPaper = LoadOrCreate("M_SeaPaper", new Color(0.84f, 0.78f, 0.64f), 0.06f);
+            mPaperDark = LoadOrCreate("M_SeaPaperDark", new Color(0.62f, 0.55f, 0.41f), 0.06f);
+            mRedSilk = LoadOrCreate("M_SeaRedSilk", new Color(0.50f, 0.08f, 0.06f), 0.28f);
+            mBrass = LoadOrCreate("M_SeaBrass", new Color(0.74f, 0.56f, 0.25f), 0.62f, 0.72f);
+            mWater = LoadOrCreate("M_SeaWater", new Color(0.07f, 0.13f, 0.14f), 0.88f, 0.1f);
+            mNeedleRed = LoadOrCreate("M_SeaNeedleRed", new Color(0.62f, 0.10f, 0.08f), 0.38f);
+            mLampAmber = LoadOrCreateEmission("M_SeaLampAmber", new Color(1f, 0.78f, 0.42f), 0.40f, new Color(1.0f, 0.60f, 0.26f) * 1.55f);
         }
 
-        static Material LoadOrCreate(string name, Color color, float gloss)
+        static Material LoadOrCreate(string name, Color color, float gloss, float metallic = 0f)
         {
             string path = $"{MatDir}/{name}.mat";
             var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
@@ -526,7 +889,40 @@ namespace ShanhaiBamin.EditorTools
 
             mat.color = color;
             mat.SetFloat("_Glossiness", gloss);
+            mat.SetFloat("_Metallic", metallic);
+            EditorUtility.SetDirty(mat);
+            return mat;
+        }
+
+        static Material LoadOrCreateTex(string name, string texPath, float gloss)
+        {
+            string path = $"{MatDir}/{name}.mat";
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (mat == null)
+            {
+                mat = new Material(Shader.Find("Standard")) { name = name };
+                AssetDatabase.CreateAsset(mat, path);
+            }
+
+            var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(texPath);
+            if (tex == null)
+            {
+                Debug.LogWarning($"[HallSeaDecor] 找不到贴图 {texPath}（{name}）");
+            }
+            mat.mainTexture = tex;
+            mat.color = Color.white;
+            mat.SetFloat("_Glossiness", gloss);
             mat.SetFloat("_Metallic", 0f);
+            EditorUtility.SetDirty(mat);
+            return mat;
+        }
+
+        static Material LoadOrCreateEmission(string name, Color color, float gloss, Color emission)
+        {
+            var mat = LoadOrCreate(name, color, gloss);
+            mat.EnableKeyword("_EMISSION");
+            mat.SetColor("_EmissionColor", emission);
+            mat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
             EditorUtility.SetDirty(mat);
             return mat;
         }
