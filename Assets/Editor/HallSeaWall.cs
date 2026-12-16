@@ -97,9 +97,9 @@ namespace ShanhaiBamin.EditorTools
         {
             const float y = 1.80f, w = 1.05f, h = 1.22f;
 
-            // 内凹暗底（最深，x 最大）
-            Box(parent, $"WinDark_{z:F1}", new Vector3(WallX - 0.045f, y, z),
-                new Vector3(0.03f, h - 0.14f, w - 0.14f), matWinDark);
+            // 内凹暗底（最深，x 最大）；比蚵壳板正面（WallX-0.06）往前让出 17 mm，避免与墙板共面闪烁
+            Box(parent, $"WinDark_{z:F1}", new Vector3(WallX - 0.067f, y, z),
+                new Vector3(0.02f, h - 0.14f, w - 0.14f), matWinDark);
 
             // 红砖窗套：四条砖边，中间镂空，格心才看得见
             const float t = 0.13f;   // 砖边宽
@@ -117,13 +117,13 @@ namespace ShanhaiBamin.EditorTools
             for (int i = 1; i <= 2; i++)
             {
                 float off = -iw * 0.5f + i * iw / 3f;
-                Box(parent, $"WinV_{z:F1}_{i}", new Vector3(WallX - 0.062f, y, z + off),
+                Box(parent, $"WinV_{z:F1}_{i}", new Vector3(WallX - 0.075f, y, z + off),
                     new Vector3(0.035f, ih, 0.045f), matBrick);
             }
             for (int i = 1; i <= 2; i++)
             {
                 float off = -ih * 0.5f + i * ih / 3f;
-                Box(parent, $"WinH_{z:F1}_{i}", new Vector3(WallX - 0.062f, y + off, z),
+                Box(parent, $"WinH_{z:F1}_{i}", new Vector3(WallX - 0.075f, y + off, z),
                     new Vector3(0.035f, 0.045f, iw), matBrick);
             }
         }
