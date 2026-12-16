@@ -50,10 +50,10 @@ namespace ShanhaiBamin.EditorTools
             //    与四面新壳墙纹理尺度一致；旧东斜墙的砖/白灰贴皮不再需要。
             ConvertSeaWall(museumRoot);
 
-            // 3) 每道厅门做门套，跨过门槛就换到下一厅的材质语言。
-            BuildPortals(museumRoot);
+            // 3) 每道厅门做各厅自己的门楼（门框、门扇、匾额、灯笼/瓦檐），跨过门槛就换景。
+            HallDoors.Build(museumRoot);
 
-            Debug.Log("[HallWallpaper] 墙纸已上墙：门厅/茶厅/厝厅/海厅/尾厅 + 6 走廊 + 门斗，并加 10 道门套");
+            Debug.Log("[HallWallpaper] 墙纸已上墙：门厅/茶厅/厝厅/海厅/尾厅 + 6 走廊 + 门斗，门楼已由 HallDoors 重做");
         }
 
         // ---------- 材质 ----------

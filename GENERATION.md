@@ -135,3 +135,17 @@
   - 10 道门套 `Portals/Portal_*`：门洞四边 18 cm 宽、0.38 m 深门套（向洞内收 2.5 cm 盖住洞壁断面，比墙厚两边各凸 4 cm），茶厅用深木 `M_PortalWood`（`#4A3728`），门厅/厝厅/海厅/尾厅/门斗用青石 `M_PortalStone`（`#6B706A`）。
 - `SceneAudit.cs` 接受墙体使用 `ShanhaiBamin/HallWall`（地/顶仍须 `Surface`）；重建 `SceneBuilder.BuildBatch`、`SceneAudit.AuditBatch` 均通过（墙 65 / 地 25 / 顶 16）。
 - 验收截图 4_Logs/diag/wall_*.png（18 张），已归档到 3_Submission/02_Screenshots/ 对应各厅及 07_过道/。
+
+---
+
+## 2026-12-16 各厅门楼与门扇重做（一厅一门）
+
+- 新增 `Assets/Editor/HallDoors.cs`，并在 `HallWallpaper.Apply` 中将旧 10 道素门套替换为 `HallDoors.Build(museumRoot)`；门洞净宽约 2.74 m、全部无碰撞，门扇常开向内贴墙不挡路；所有门楼文字走 `LocalizedText.Attach`，中/英/双语三种语言可切。
+- 门厅北门：青石条门框 + 白石柱脚 + 厅内侧石抱鼓一对 + 横披木格 + 宣纸木格心双门 + 暖白纸灯一对；因厅内已有馆名匾「山海八闽民俗馆」，不再另叠新匾。
+- 茶厅南北门：杉木门框 + 竹青边条 + 门楣下卷起竹帘（圆柱竹帘、箍带、木托）+ 上格下板木格门 + 青石门槛 + 主匾「茶厅 / TEA HALL」与副匾「一叶山海 / LEAF, MOUNTAIN, SEA」+ 竹编吊灯一盏。
+- 厝厅南门与东门：白石门框 + 烟炙红砖门垛（`Seamless_RedBrick.png`，世界平铺 2.2）+ 白石柱脚 / 柱帽 + 厅内侧白石抱鼓石一对 + 门簪一对 + 白石匾额「厝厅 / HOUSE HALL」+ 青绿彩绘梁与金线雀替 + 红褐灰瓦小檐（瓦棱圆柱檐口外挑）+ 深红棕厚木板门（铁箍、铜钉、铜铺首环）+ 红灯笼一对。
+- 海厅西门与南门：花岗岩柱脚 + 红砖包边（`Seamless_RedBrick.png`）+ 蚵壳墙门垛（`Seamless_OysterWall.png`）+ 条石过梁 + 深褐旧木板门（铁箍、铁钉、铁环）+ 旧木铁框匾「海厅 / SEA HALL」+ 竹编暖光灯一对 + 门垛麻绳木浮球。
+- 尾厅南北门：青石内框 + 浅木外框 + 浅木格扇门 + 主匾「尾厅 / FINALE HALL」+ 副匾「山尽见海　月满归舟 / SEA'S END · MOONLIT HOMECOMING」+ 门楣上方圆形月窗 + 宣纸灯一对。
+- 出馆门斗北门：青石门框 + 厚木板门；出馆门斗南门重做为青石门框 / 门槛 / 过梁 + 关闭的深红棕厚木双扇门（竖板、铁箍、铜钉、铜环）+ 木底铜边「出　馆 / E X I T」匾 + 青瓦小门檐 + 两侧低亮壁灯，保留 `ExitSign` 供 `SceneAudit` 检查。
+- 山厅南北门保留原石门框与厚木门，各补红灯笼一对。
+- 共享材质落盘 `Assets/_Project/Materials/M_Door*.mat`；`SceneBuilder.BuildBatch` 与 `SceneAudit.AuditBatch` 均通过；验收截图 25 张（4_Logs/diag/door_*.png），22 张代表图归档到 `03_Submission/02_Screenshots/` 各厅目录。
