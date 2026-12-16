@@ -15,7 +15,7 @@ MonoBehaviour:
   displayName: "\u6CBF\u5899\u901A\u67DC\xB7\u95FD\u5357\u65E5\u7528\u5668"
   period: "\u6E05\u2014\u6C11\u56FD"
   region: "\u95FD\u5357"
-  description: "\u67DC\u91CC\u516B\u4EF6\uFF1A\u9752\u82B1\u76D8\u3001\u5986\u5941\u3001\u9521\u7F50\u3001\u7CBF\u5370\u3001\u7AF9\u7BEE\u3001\u7D2B\u7802\u58F6\u3001\u767D\u74F7\u676F\u3001\u94DC\u9501\u3002\u4E00\u957F\u6761\u644A\u5F00\u770B\uFF0C\u6BD4\u4E00\u4EF6\u4E00\u4E2A\u53F0\u5B50\u66F4\u63A5\u8FD1\u5B83\u4EEC\u5728\u7076\u95F4\u3001\u5385\u5802\u91CC\u539F\u672C\u7684\u6446\u6CD5\u3002"
+  description: "\u67DC\u91CC\u516B\u4EF6\uFF1A\u9752\u82B1\u76D8\u3001\u5986\u5941\u3001\u9521\u7F50\u3001\u7CBF\u5370\u3001\u7AF9\u7BEE\u3001\u6731\u6CE5\u5C0F\u58F6\u3001\u767D\u74F7\u676F\u3001\u94DC\u9501\u3002\u4E00\u957F\u6761\u644A\u5F00\u770B\uFF0C\u6BD4\u4E00\u4EF6\u4E00\u4E2A\u53F0\u5B50\u66F4\u63A5\u8FD1\u5B83\u4EEC\u5728\u7076\u95F4\u3001\u5385\u5802\u91CC\u539F\u672C\u7684\u6446\u6CD5\u3002"
   material: "\u74F7\xB7\u6F06\xB7\u9521\xB7\u7AF9\xB7\u9676\xB7\u94DC"
   craft: "\u6CBF\u5899\u901A\u67DC\uFF0C\u67DC\u5185\u767D\u6258\u677F\u9010\u4EF6\u886C\u5E95"
   isReplica: 0
@@ -23,8 +23,8 @@ MonoBehaviour:
   periodEn: Qing-Republic
   regionEn: Minnan
   descriptionEn: 'Eight pieces: a blue-and-white plate, a dressing case, a pewter
-    canister, a rice-cake mould, a bamboo basket, a Yixing pot, a white porcelain
-    cup, a brass lock. Strung along one shelf, they sit closer to how they stood
-    in a kitchen or a hall than eight plinths would allow.'
+    canister, a rice-cake mould, a bamboo basket, a Minnan red-clay teapot, a white
+    porcelain cup, a brass lock. Strung along one shelf, they sit closer to how they
+    stood in a kitchen or a hall than eight plinths would allow.'
   materialEn: Porcelain, lacquer, pewter, bamboo, clay, brass
   craftEn: Wall-length case, white boards under each piece

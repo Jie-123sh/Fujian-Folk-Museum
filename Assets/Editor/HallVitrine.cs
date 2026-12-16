@@ -49,7 +49,7 @@ namespace ShanhaiBamin.EditorTools
             var tin = LoadOrCreate("M_Tin", Palette.Hex("#9BA1A1"));
             var bamboo = LoadOrCreate("M_Bamboo", Palette.Hex("#B08A4F"));
             var woodDark = LoadOrCreate("M_WoodCarved", Palette.Hex("#4A3A2A"));
-            var zisha = LoadOrCreate("M_Zisha", Palette.Hex("#6E4A3A"));
+            var zhuni = LoadOrCreate("M_ZhuNi", Palette.Hex("#7E3322"));
 
             var glass = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Materials/M_GlassVitrine.mat");
             if (glass == null)
@@ -197,7 +197,7 @@ namespace ShanhaiBamin.EditorTools
             {
                 float z = -halfL + 0.72f + i * 0.74f;
                 BuildVitrineItem(root.transform, i, z, padMat, paperMat,
-                    porc, cobalt, lacquer, gold, tin, bamboo, woodDark, zisha);
+                    porc, cobalt, lacquer, gold, tin, bamboo, woodDark, zhuni);
             }
 
             // 柜子要能挡住人：Part 建出来的每个部件都拆了碰撞体，
@@ -210,7 +210,7 @@ namespace ShanhaiBamin.EditorTools
             cardGo.transform.localPosition = new Vector3(-1.15f, 1.60f, 0f);
 
             var info = MakeInfo("Z3_16_Vitrine", "沿墙通柜·闽南日用器", "清—民国", "闽南",
-                "柜里八件都是闽南人家的日常器用：青花盘、妆奁、锡罐、粿印、竹篮、紫砂壶、白瓷杯、铜锁。" +
+                "柜里八件都是闽南人家的日常器用：青花盘、妆奁、锡罐、粿印、竹篮、朱泥小壶、白瓷杯、铜锁。" +
                 "沿墙一长条摊开看，比一件一个台子更接近它们原本在灶间、厅堂里的摆法。",
                 "瓷·漆·锡·竹·陶·铜", "沿墙通柜，柜内白托板逐件衬底");
 
@@ -330,7 +330,7 @@ namespace ShanhaiBamin.EditorTools
         /// <summary>柜内一件：白托板 + 器物 + 前方斜立的白纸签。</summary>
         static void BuildVitrineItem(Transform parent, int i, float z, Material padMat, Material paperMat,
             Material porc, Material cobalt, Material lacquer, Material gold,
-            Material tin, Material bamboo, Material woodDark, Material zisha)
+            Material tin, Material bamboo, Material woodDark, Material zhuni)
         {
             float baseY = Z3VitrineTop;
             float front = -Z3VitrineDepth * 0.5f;
@@ -401,14 +401,24 @@ namespace ShanhaiBamin.EditorTools
                         new Vector3(0f, 0.138f, 0f), new Vector3(0.150f, 0.008f, 0.150f), bamboo, Vector3.zero);
                     break;
 
-                case 5: // 紫砂壶
+                case 5: // 闽南朱泥小壶：圆腹、短流、环把（壶嘴朝架左、提把朝架右，正面能看出侧影）
+                    Part(h, "Foot", PrimitiveType.Cylinder,
+                        new Vector3(0f, 0.012f, 0f), new Vector3(0.090f, 0.012f, 0.090f), zhuni, Vector3.zero);
                     Part(h, "Pot", PrimitiveType.Sphere,
-                        new Vector3(0f, 0.070f, 0f), new Vector3(0.155f, 0.115f, 0.155f), zisha, Vector3.zero);
+                        new Vector3(0f, 0.075f, 0f), new Vector3(0.150f, 0.112f, 0.150f), zhuni, Vector3.zero);
                     Part(h, "Spout", PrimitiveType.Cylinder,
-                        new Vector3(-0.095f, 0.085f, 0f), new Vector3(0.022f, 0.045f, 0.022f), zisha,
-                        new Vector3(0f, 0f, 62f));
+                        new Vector3(0f, 0.092f, -0.092f), new Vector3(0.020f, 0.042f, 0.020f), zhuni,
+                        new Vector3(-58f, 0f, 0f));
+                    Part(h, "Handle_Back", PrimitiveType.Cylinder,
+                        new Vector3(0f, 0.075f, 0.108f), new Vector3(0.016f, 0.040f, 0.016f), zhuni, Vector3.zero);
+                    Part(h, "Handle_Top", PrimitiveType.Cylinder,
+                        new Vector3(0f, 0.113f, 0.084f), new Vector3(0.016f, 0.028f, 0.016f), zhuni,
+                        new Vector3(90f, 0f, 0f));
+                    Part(h, "Handle_Bottom", PrimitiveType.Cylinder,
+                        new Vector3(0f, 0.037f, 0.084f), new Vector3(0.016f, 0.028f, 0.016f), zhuni,
+                        new Vector3(90f, 0f, 0f));
                     Part(h, "Knob", PrimitiveType.Sphere,
-                        new Vector3(0f, 0.132f, 0f), new Vector3(0.030f, 0.022f, 0.030f), zisha, Vector3.zero);
+                        new Vector3(0f, 0.133f, 0f), new Vector3(0.028f, 0.020f, 0.028f), zhuni, Vector3.zero);
                     break;
 
                 case 6: // 德化白瓷盖杯：白瓷"中国白"，杯身薄得透光
@@ -450,7 +460,7 @@ namespace ShanhaiBamin.EditorTools
                 case 2: return "TinCanister";
                 case 3: return "RiceMold";
                 case 4: return "BambooBasket";
-                case 5: return "ZishaPot";
+                case 5: return "ZhuNiPot";
                 case 6: return "BlancCup";
                 default: return "BronzeLock";
             }
