@@ -1041,8 +1041,8 @@ namespace ShanhaiBamin.EditorTools
             plane.transform.SetParent(seaRoot, false);
             // 海面只比地板低 15 cm：原来低 0.6 m，站在厅里近处海面全被地板边缘挡住，
             // 只剩远处一条窄窄的蓝带，看着像贴了张海的照片。
-            plane.transform.position = new Vector3(30f, -0.15f, 111f);
-            plane.transform.localScale = new Vector3(20f, 1f, 10f);
+            plane.transform.position = new Vector3(30f, -0.15f, 115f);
+            plane.transform.localScale = new Vector3(40f, 1f, 12f);
 
             var col = plane.GetComponent<Collider>();
             if (col != null)
@@ -1053,22 +1053,26 @@ namespace ShanhaiBamin.EditorTools
             var mat = AssetDatabase.LoadAssetAtPath<Material>($"{MaterialDir}/M_Sea.mat");
             if (mat == null)
             {
-                var shader = Shader.Find("ShanhaiBamin/Gallery");
-                if (shader == null)
-                {
-                    shader = Shader.Find("Standard");
-                }
-                mat = new Material(shader) { name = "M_Sea" };
-                if (mat.HasProperty("_Color"))
-                {
-                    mat.SetColor("_Color", new Color(0.22f, 0.38f, 0.48f));
-                }
-                if (mat.HasProperty("_Glossiness"))
-                {
-                    mat.SetFloat("_Glossiness", 0.55f);
-                }
+                mat = new Material(Shader.Find("ShanhaiBamin/SeaWater") ?? Shader.Find("Standard")) { name = "M_Sea" };
                 AssetDatabase.CreateAsset(mat, $"{MaterialDir}/M_Sea.mat");
             }
+            else if (Shader.Find("ShanhaiBamin/SeaWater") != null && mat.shader != Shader.Find("ShanhaiBamin/SeaWater"))
+            {
+                mat.shader = Shader.Find("ShanhaiBamin/SeaWater");
+            }
+            if (mat.HasProperty("_Color"))
+            {
+                mat.SetColor("_Color", new Color(0.22f, 0.38f, 0.48f));
+            }
+            if (mat.HasProperty("_Glossiness"))
+            {
+                mat.SetFloat("_Glossiness", 0.55f);
+            }
+            if (mat.HasProperty("_HazeColor"))
+            {
+                mat.SetColor("_HazeColor", new Color(0.59f, 0.71f, 0.76f));
+            }
+            EditorUtility.SetDirty(mat);
 
             var mr = plane.GetComponent<MeshRenderer>();
             if (mr != null)
@@ -1078,14 +1082,9 @@ namespace ShanhaiBamin.EditorTools
                 mr.receiveShadows = false;
             }
 
-            // 观海边界：海厅北面按设计敞开，但地板到 z=79 就完了，海面又没有
+            // 观海边界：海厅北面按设计敞开，但地板到 z=61 就完了，海面又没有
             // 碰撞体——玩家从敞开处走出去会掉穿海面落进虚空，再也回不来。
-            // 北缘立一道 0.1 m 高的石缘线（不是矮墙——0.44 m 会切掉海平线一大截）：
-            // 只交代"地板到此为止"，视线基本不受影响；真正的拦截交给隐形挡墙。
-            // 海厅改八角形后北口只剩 11.6 m（20 − 2×4.2），石缘线跟着收
-            Cube("SeaEdgeCurb", new Vector3(30f, 0.05f, 60.9f),
-                new Vector3(11.8f, 0.1f, 0.35f), matFloor, seaRoot);
-
+            // 石缘、矮栏与门洞框架由 HallSeaView 负责；这里只留隐形挡墙。
             var blocker = new GameObject("SeaEdgeBlocker");
             blocker.transform.SetParent(seaRoot, false);
             blocker.transform.position = new Vector3(30f, 3f, 61.1f);
@@ -1097,14 +1096,17 @@ namespace ShanhaiBamin.EditorTools
             // 远岛的剪影已经画进图里（还带雾化），这三块就没有存在的意义了，
             // 一并撤掉。M_SeaFar 材质仍留在工程里，别的远景还要用。
 
-            // 北面全开望出去，原来只有相机背景色的一块平色，遮不住也谈不上
-            // "海天一线"。换成 170 m 外一块 240×75 的贴图板：
-            // 宽高比正好是 2048:640 = 3.2，图里的地平线在板高 51.5% 处
-            // （离地 0.5 m），跟海面远端几乎齐平，看不出是块板。
+            // 北面望出去：170 m 外一块 800×250 的海天远景板。
+            // 宽高比仍是 2048:640 = 3.2，地平线落在板高 51.6% 处；
+            // 板心 y=3.85 时地平线正好在 -0.15 m（与满潮海面同高）。
+            // 放大到 800 m 宽后，70° FOV 抬头、贴近栏边斜看都看不到板边。
             BuildBackdrop("SeaBackdrop", seaRoot,
-                new Vector3(30f, 1.6f, 170f),
-                new Vector2(240f, 75f), Quaternion.identity,
+                new Vector3(30f, 3.85f, 170f),
+                new Vector2(800f, 250f), Quaternion.identity,
                 "FarSea_Sky.png", Color.white);
+
+            // 观海廊：双墩 + 双柱 + 条石过梁 + 红砖墙额 + 青瓦小檐 + 条石矮栏 + 匾额
+            HallSeaView.Build(seaRoot);
         }
 
         /// <summary>

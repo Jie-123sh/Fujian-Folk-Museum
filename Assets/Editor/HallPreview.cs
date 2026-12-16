@@ -110,7 +110,7 @@ namespace ShanhaiBamin.EditorTools
             new Shot { name = "z5_lobby_ceiling", eye = new Vector3(30.0f, 1.60f, 25.4f), look = new Vector3(30.0f, 3.55f, 22.6f), zone = 4 },
 
             // 海厅观海处的潮汐绞盘，背景就是海面（截图里能看出水位档位）
-            new Shot { name = "z4_tide", eye = new Vector3(32.8f, 1.55f, 57.5f), look = new Vector3(32.8f, 1.30f, 59.7f), zone = 4 },
+            new Shot { name = "z4_tide", eye = new Vector3(33.55f, 1.55f, 57.5f), look = new Vector3(33.55f, 1.30f, 59.7f), zone = 4 },
 
             // 17 抄网（Z4 第 16 台）：展台已恢复标准带罩形态（台面 1.1、罩顶 1.74），
             // 站 1.4 m 外、眼高 1.6 平视罩内，才看得到菱形网兜与木柄

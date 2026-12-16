@@ -157,3 +157,13 @@
 - `HallWall.shader` 增加 `_Mapping=2` 天花模式（按世界 XZ 平面取 UV，可选 `_MirrorUV=1` 三角形波镜像平铺，贴图边界连续无接缝）与对应属性；`SceneAudit` 天花板统计同时接受 `ShanhaiBamin/HallWall` 材质。
 - 新增 `Assets/Editor/HallCeilings.cs`（由 `HallWallpaper.Apply` 调用），共换 15 块顶面：门厅「宣纸水墨云山井格」、茶厅「暖金竹编席顶」、厝厅天井四周四块「木椽红瓦屋面内侧」（同一套世界坐标连续铺过四块板）、海厅「灰蓝风蚀旧船木板」、尾厅整张 14×12 m「水墨月夜云天」；6 段走廊与出馆门斗改为暖白宣纸灰泥平顶，与走廊留白墙面衔接。山厅保留「土楼天井天空顶」不动。
 - 新增材质 `M_HallCeil_Intro/Tea/House/Sea/Finale/Corridor.mat`；贴图存于 `Assets/_Project/Art/Textures/Generated/Ceilings/`（5 张 1024×1024 JPEG，原创生成）。重建 `SceneBuilder.BuildBatch` 与 `SceneAudit.AuditBatch` 均通过；验收截图 8 张（4_Logs/diag/ceil_*.png），已归档到 `03_Submission/02_Screenshots/` 各厅与 07_过道。
+
+---
+
+## 2026-12-17 海厅观海廊与海天收口
+
+- 新增 `Assets/Editor/HallSeaView.cs`：把海厅北面 11.6 × 7.5 m 的敞开缺口收成三开间「渡口观海廊」——两侧 1.2 m 宽蚵壳墩（条石墩脚 + 石帽）、两根 0.36 m 方石柱、条石过梁、红砖墙额封到天花、外挑 1.5 m 青瓦小檐、0.58 m 高条石矮栏（保留 `SeaEdgeCurb` 名称以过自检）、黑底金框「观海 / SEA VIEW」双语匾（`LocalizedText.Attach`）；另配檐下三盏暖光、匾额小射灯和北口冷色天光。
+- 海面改用新 `Assets/_Project/Art/Shader/SeaWater.shader`（低对比缓浪 + 零星星光波斑 + 远处海雾过渡，保留 `_Color`/`_Glossiness` 兼容 `TideDirector` 退潮换色），`SeaPlane` 扩大到 400 × 120 m 并延伸到远景板脚下。
+- `SeaBackdrop` 放大到 800 × 250 m（中心 y=3.85），地平线严格落在 -0.15 m 满潮水位；70° FOV 抬头或贴近栏边斜看都不再露板边。
+- 潮汐绞盘从 x=32.8 右移到 x=33.55，落在观海廊右次间内（不挡中央海景、不穿石柱）；`HallPreview` 与 `DemoFilm` 相机/走位坐标同步更新。
+- 重建、`SceneAudit.AuditBatch` 通过；验收截图 `04_Logs/diag/sea_portal_{center,far,out,right,up}.png` 已归档到 `03_Submission/02_Screenshots/04_海厅/`（`z4_seaview*.png`、`z4_tide.png`）。

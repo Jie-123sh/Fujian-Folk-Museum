@@ -13,8 +13,8 @@ namespace ShanhaiBamin.EditorTools
     /// 观众站在最靠近海的地方转它，水面下降才看得见因果；摆在厅心，
     /// 视线要先越过半间厅才能看到海，动作和结果就对不上了。
     ///
-    /// 位置 (32.8, 0, 59.6)：x 在石栏 11.8 m 宽的范围内，z 离地板边缘 60.9 还有 1.3 m，
-    /// 站在手轮前不会踩到悬空处，也不会挡住进出海厅的通道。
+    /// 位置 (33.55, 0, 59.6)：放在观海廊右次间里（石柱东侧、东墩西侧，
+    /// 左不挡中央海景，右不挡斜角看海），z 离矮栏还有 0.7 m。
     /// </summary>
     public static class TideSetup
     {
@@ -25,7 +25,7 @@ namespace ShanhaiBamin.EditorTools
         {
             var root = new GameObject("TideWheel").transform;
             root.SetParent(parent, false);
-            root.position = new Vector3(32.8f, 0f, 59.6f);
+            root.position = new Vector3(33.55f, 0f, 59.6f);
 
             var wood = MakeMat("M_TideWood", new Color(0.30f, 0.19f, 0.11f), 0.18f);
             var iron = MakeMat("M_TideIron", new Color(0.19f, 0.19f, 0.20f), 0.55f);

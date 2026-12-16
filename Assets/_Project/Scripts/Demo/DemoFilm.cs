@@ -723,9 +723,9 @@ namespace ShanhaiBamin.Demo
             {
                 new Vector3(31.30f, 0f, 52.20f),
                 new Vector3(32.40f, 0f, 55.20f),
-                new Vector3(32.80f, 0f, 57.55f),
+                new Vector3(33.35f, 0f, 57.55f),
             }, 5.4f);
-            yield return LookAt(new Vector3(32.8f, 1.40f, 59.6f), 0.9f);
+            yield return LookAt(new Vector3(33.55f, 1.40f, 59.6f), 0.9f);
             yield return Subtitles("改变环境 · 转手轮，全馆水位跟着退", "Turn the wheel — the tide recedes", 2.2f);
 
             var wheel = FindCrank("Wheel");
@@ -745,7 +745,7 @@ namespace ShanhaiBamin.Demo
                 yield return Subtitles("退尽 · 水面退去，墙上留水痕", "Low tide: the water leaves a mark on the wall", 1.8f);
 
                 // 往回转让水回升，验证因果是双向的
-                yield return LookAt(new Vector3(32.8f, 1.40f, 59.6f), 0.9f);
+                yield return LookAt(new Vector3(33.55f, 1.40f, 59.6f), 0.9f);
                 for (int i = 0; i < 5; i++)
                 {
                     wheel.TurnStep(-46f);
@@ -766,7 +766,7 @@ namespace ShanhaiBamin.Demo
         IEnumerator Seg06Finale()
         {
             // 接 05 段末尾：水位手轮前
-            rig.position = new Vector3(32.8f, 0f, 57.55f);
+            rig.position = new Vector3(33.35f, 0f, 57.55f);
             SetYawPitch(180f, 0f);
             yield return Wait(0.4f);
 

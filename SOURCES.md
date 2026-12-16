@@ -277,3 +277,8 @@ The styles were checked against published photographs of Minnan 出砖入石 (m.
 | `Ceilings/CeilingFinale_MoonSky.jpg` (1024×1024) | 靛青水墨月夜云层，银白云缘与稀疏淡金星辰 | `M_HallCeil_Finale` → 尾厅天花板（整张 14×12 m，不镜像平铺） | Same tool, original prompt |
 
 The textures are decorative and original; mirror tiling is handled in `HallWall.shader`. Corridor and exit-lobby ceilings reuse the project's own existing `Seamless_Plaster.png`; `HallCeilings.cs` and the `_Mapping=2` branch are our own work.
+
+### 2026-12-17 海厅观海廊（原创代码与着色器，复用馆内既有贴图）
+
+- `Assets/Editor/HallSeaView.cs`、`Assets/_Project/Art/Shader/SeaWater.shader` 为本次原创实现，无外部图片或模型下载。
+- 蚵壳墩面复用 `Seamless_OysterWall.png`，红砖墙额复用 `Seamless_RedBrick.png`，远景仍用 `FarSea_Sky.png`（放大到 800×250 m 板面）；均来自本工程已有素材清单。
