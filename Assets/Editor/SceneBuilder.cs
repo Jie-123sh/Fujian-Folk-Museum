@@ -179,6 +179,9 @@ namespace ShanhaiBamin.EditorTools
             // 尾厅：海厅西北斜角墙的结语墙 + 留言台 + 望海凳
             HallFinale.BuildAll(root);
 
+            // 墙纸与门套：各厅整墙上主题墙纸 + 走廊统一留白 + 每道厅门过渡门套
+            HallWallpaper.Apply(root);
+
             // 灯光
             var sun = BuildMainLight(root);
             BuildZoneSpots(root);

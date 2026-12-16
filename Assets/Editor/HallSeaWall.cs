@@ -85,10 +85,9 @@ namespace ShanhaiBamin.EditorTools
             BuildWallWashers(root, zc, span);
             BuildUpperWashers(root, zc, span);
 
-            // 整面墙都换材质：蚵壳墙只到梁下，梁上和白灰斜角墙原来是没有贴图的纯色墙，
-            // 远看就是一大片灰。这里给东墙梁上、以及东墙两端两块 45° 斜墙各贴一层"墙衣"，
-            // 斜墙照样分两段：梁下蚵壳、梁上白灰，跟正墙接得上。
-            BuildWallSkins(root);
+            // 整面墙材质改由 HallWallpaper 统一处理：东墙梁上、东端两块 45° 斜墙
+            // 都换成世界坐标同款蚵壳材质，不再在斜墙上单独贴红砖/白灰皮。
+            // BuildWallSkins(root) 保留旧实现作参考，不再调用。
 
             Debug.Log("[HallSeaWall] 海厅东墙：蚵壳墙 + 格心窗 + 匾额对联 + 渔具 + 梁枋 + 斜墙/梁上墙衣 + 洗墙灯");
         }

@@ -119,3 +119,19 @@
   - 桅灯重做：墙上木托板 + 铁支臂 + 吊环 + 铜底座 + 发光琥珀灯罩（自发光 HDR）+ 四根铁笼条与上下铁环 + 锥形铁帽；并修正 GearLamp 原 z=-0.24 埋在墙里的问题（改 +0.26，之前只剩光晕）。
   - 新增程序化贴图 LuopanFace.png / ScrollEnd.png / SeaDecor_WoodGrainV.png / SeaDecor_WoodGrainH.png 与材质 M_SeaLuopanFace / M_SeaScrollEnd / M_SeaWoodGrainV/H / M_SeaBrass 等；Lathe 增加环绕 UV。
 - 截图 4_Logs/diag/seadecor_*.png，归档至 3_Submission/02_Screenshots/04_海厅/。
+
+---
+
+## 2026-12-16 各厅整墙墙纸、过道统一与门套过渡
+
+- 新增 `Assets/_Project/Art/Shader/HallWall.shader`：专供整墙墙纸的 Surface 材质。支持
+  - `_Mapping=0` 世界坐标平铺（厝厅出砖入石、海厅蚵壳、走廊宣纸灰泥、按米算不拉伸）；
+  - `_Mapping=1` 沿房间周长环绕展开（门厅/茶厅/尾厅长卷，按西→北→东→南顺时针，`_RepeatU=2` + `_MirrorU=1` 把接缝落在西南/东北角并以镜像连续过渡）；门楣、门洞两侧墙段共用同一周长坐标；
+  - 墙脚样式：`_BaseStyle=0` 青石/花岗岩条石（22 cm 一层、74 cm 一块错缝）或 `1` 杉木板壁；加上压顶石/木线、压顶落影、3.2 m 深色木柱（`_PostSpacing=0` 可关，海厅关闭）、檐口压边；`_Saturation` 可压低高对比纹理饱和度。
+- 新增 `Assets/Editor/HallWallpaper.cs`（`SceneBuilder.Build()` 末尾调用 `HallWallpaper.Apply(root)`）：
+  - 门厅 `M_HallWall_Intro`（山海序长卷 + 0.80 m 青石墙脚）、茶厅 `M_HallWall_Tea`（茶垄云岚 + 0.95 m 杉木板壁）、厝厅 `M_HallWall_House`（出砖入石 2.65 m 平铺 + 0.55 m 花岗岩条石，`_Color=(0.82,0.78,0.74)`、`_Saturation=0.52` 压低对比）、海厅 `M_HallWall_Sea`（整厅蚵壳墙 2.85×2.75 m 平铺 + 0.34 m 条石压脚，无木柱）、尾厅 `M_HallWall_Finale`（山海回望长卷 + 0.80 m 青石墙脚）；
+  - 走廊 6 段与出馆门斗 `M_HallWall_Corridor`（宣纸灰泥 3.6×2.8 m + 0.35 m 青石压脚）；所有原 `M_SurfWall` 墙块按厅替换，不叠局部板，不产生共面闪烁；
+  - 海厅：`HallSeaWall.BuildWallSkins` 不再调用，`SeaWall/OysterPanel` 与 `OysterUpper` 改挂同一 `M_HallWall_Sea`，东斜墙及所有切角由墙块材质统一成蚵壳；
+  - 10 道门套 `Portals/Portal_*`：门洞四边 18 cm 宽、0.38 m 深门套（向洞内收 2.5 cm 盖住洞壁断面，比墙厚两边各凸 4 cm），茶厅用深木 `M_PortalWood`（`#4A3728`），门厅/厝厅/海厅/尾厅/门斗用青石 `M_PortalStone`（`#6B706A`）。
+- `SceneAudit.cs` 接受墙体使用 `ShanhaiBamin/HallWall`（地/顶仍须 `Surface`）；重建 `SceneBuilder.BuildBatch`、`SceneAudit.AuditBatch` 均通过（墙 65 / 地 25 / 顶 16）。
+- 验收截图 4_Logs/diag/wall_*.png（18 张），已归档到 3_Submission/02_Screenshots/ 对应各厅及 07_过道/。

@@ -250,3 +250,14 @@ Three textures for the Sea Hall west / north-west wall props, drawn pixel-by-pix
 | `SeaDecor_WoodGrainV.png` (256×512) / `SeaDecor_WoodGrainH.png` (512×256) | Warm brown wood grain (wavy growth lines, fine fibres, two knots); vertical and horizontal variants | `M_SeaWoodGrainV/H.mat` → old rudder stock & blade, bucket staves, shelf, nail box, scroll rack, rudder tiller |
 
 The textures are decorative (not copied from any photograph or publication); the luopan ring layout follows the general traditional compass arrangement rather than a specific historic instrument.
+
+### 2026-12-16 展厅墙纸与过道（原创生成素材，无外部图片下载）
+
+| File | What it depicts | Used by | Generation |
+|---|---|---|---|
+| `Murals/WallIntro_ShanhaiScroll.png` (3072×768) | Very pale ink-wash 《山海序》: rice-paper ground, layered distant mountains and mist, wide blank areas | `M_HallWall_Intro` → Entrance Hall upper walls (perimeter-wrapped, mirrored ×2) | Generated from an original prompt in our own image-generation tool (seedream 5.5) |
+| `Murals/WallTea_TerracesScroll.png` (3072×768) | Pale blue-green 《茶垄云岚》: Wuyi-style terraced tea hills under mist | `M_HallWall_Tea` → Tea Hall upper walls (perimeter-wrapped, mirrored ×2) | Same tool, original prompt |
+| `Murals/WallFinale_ShanhaiScroll.png` (3072×768) | Ink-wash 《山海回望》: mountains on the left fading to an open sea horizon and one tiny returning sail on the right | `M_HallWall_Finale` → Finale Hall upper walls (perimeter-wrapped, mirrored ×2) | Same tool, original prompt |
+| `Generated/Seamless_ChuzhuanRushi.png` (1536×1536) | Flat elevation of Minnan 出砖入石: red brick courses with irregular granite blocks; seamless tiling | `M_HallWall_House` → House Hall walls (world-coordinate tiling, saturation lowered in shader) | Same tool, original prompt for a tileable flat wall texture |
+
+The styles were checked against published photographs of Minnan 出砖入石 (m.lfdjt.com/info_46_32675.html), Quanzhou Xunpu 蚵壳厝 (chinaqw.com/m/zhwh/2017/04-26/138845.shtml), Wuyi tea terraces and ink-wash mountain-sea paintings, but no external image is copied or redistributed in the project. Sea Hall reuses the existing own-generated `Seamless_OysterWall.png`; corridor plaster reuses existing `Seamless_Plaster.png`. Materials `M_HallWall_*`, `M_PortalStone`, `M_PortalWood` and `HallWall.shader` are our own work (Unity surface shader).

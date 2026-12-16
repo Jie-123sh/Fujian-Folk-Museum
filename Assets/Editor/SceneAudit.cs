@@ -442,14 +442,26 @@ namespace ShanhaiBamin.EditorTools
                     sb.AppendLine($"  ✗ {Path(go)}：材质丢失（会显示成洋红）");
                     continue;
                 }
-                if (r.sharedMaterial.shader.name != "ShanhaiBamin/Surface")
+                string shName = r.sharedMaterial.shader.name;
+                bool isSurf = shName == "ShanhaiBamin/Surface";
+                bool isWallPaper = shName == "ShanhaiBamin/HallWall";
+                if (!isSurf && !isWallPaper)
                 {
                     continue;
                 }
                 // 厝厅天井后顶板叫 Ceiling_W/E/S/N，圆厅顶板也是圆盘改名的可能性留在这里
-                if (go.name == "Floor" || go.name.StartsWith("Floor_")) surfFloor++;
-                else if (go.name == "Ceiling" || go.name.StartsWith("Ceiling_")) surfCeil++;
-                else if (go.name.StartsWith("Wall_") || go.name.StartsWith("ArcWall") || go.name.StartsWith("Arc_") || go.name.StartsWith("Cut_") || go.name.StartsWith("Lintel_")) surfWall++;
+                if (go.name == "Floor" || go.name.StartsWith("Floor_"))
+                {
+                    if (isSurf) surfFloor++;
+                }
+                else if (go.name == "Ceiling" || go.name.StartsWith("Ceiling_"))
+                {
+                    if (isSurf) surfCeil++;
+                }
+                else if (go.name.StartsWith("Wall_") || go.name.StartsWith("ArcWall") || go.name.StartsWith("Arc_") || go.name.StartsWith("Cut_") || go.name.StartsWith("Lintel_"))
+                {
+                    if (isSurf || isWallPaper) surfWall++;
+                }
             }
 
             // 头显入口：没有 XR Origin 就没有跟踪，也没有能用的主相机
@@ -555,7 +567,7 @@ namespace ShanhaiBamin.EditorTools
             if (surfFloor == 0 || surfCeil == 0 || surfWall == 0)
             {
                 bad++;
-                sb.AppendLine("  ✗ 墙 / 地 / 顶没走 ShanhaiBamin/Surface，表面改造没落到场景上");
+                sb.AppendLine("  ✗ 墙 / 地 / 顶没走 ShanhaiBamin/Surface 或 HallWall，表面改造没落到场景上");
             }
             if (xrOrigins == 0)
             {
