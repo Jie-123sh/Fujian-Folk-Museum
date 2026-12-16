@@ -149,3 +149,11 @@
 - 出馆门斗北门：青石门框 + 厚木板门；出馆门斗南门重做为青石门框 / 门槛 / 过梁 + 关闭的深红棕厚木双扇门（竖板、铁箍、铜钉、铜环）+ 木底铜边「出　馆 / E X I T」匾 + 青瓦小门檐 + 两侧低亮壁灯，保留 `ExitSign` 供 `SceneAudit` 检查。
 - 山厅南北门保留原石门框与厚木门，各补红灯笼一对。
 - 共享材质落盘 `Assets/_Project/Materials/M_Door*.mat`；`SceneBuilder.BuildBatch` 与 `SceneAudit.AuditBatch` 均通过；验收截图 25 张（4_Logs/diag/door_*.png），22 张代表图归档到 `03_Submission/02_Screenshots/` 各厅目录。
+
+---
+
+## 2026-12-17 各厅、走廊与出馆门斗主题天花
+
+- `HallWall.shader` 增加 `_Mapping=2` 天花模式（按世界 XZ 平面取 UV，可选 `_MirrorUV=1` 三角形波镜像平铺，贴图边界连续无接缝）与对应属性；`SceneAudit` 天花板统计同时接受 `ShanhaiBamin/HallWall` 材质。
+- 新增 `Assets/Editor/HallCeilings.cs`（由 `HallWallpaper.Apply` 调用），共换 15 块顶面：门厅「宣纸水墨云山井格」、茶厅「暖金竹编席顶」、厝厅天井四周四块「木椽红瓦屋面内侧」（同一套世界坐标连续铺过四块板）、海厅「灰蓝风蚀旧船木板」、尾厅整张 14×12 m「水墨月夜云天」；6 段走廊与出馆门斗改为暖白宣纸灰泥平顶，与走廊留白墙面衔接。山厅保留「土楼天井天空顶」不动。
+- 新增材质 `M_HallCeil_Intro/Tea/House/Sea/Finale/Corridor.mat`；贴图存于 `Assets/_Project/Art/Textures/Generated/Ceilings/`（5 张 1024×1024 JPEG，原创生成）。重建 `SceneBuilder.BuildBatch` 与 `SceneAudit.AuditBatch` 均通过；验收截图 8 张（4_Logs/diag/ceil_*.png），已归档到 `03_Submission/02_Screenshots/` 各厅与 07_过道。

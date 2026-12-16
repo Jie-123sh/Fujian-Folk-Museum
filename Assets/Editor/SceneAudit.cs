@@ -456,7 +456,8 @@ namespace ShanhaiBamin.EditorTools
                 }
                 else if (go.name == "Ceiling" || go.name.StartsWith("Ceiling_"))
                 {
-                    if (isSurf) surfCeil++;
+                    // 天花可用 Surface（旧木板顶）或 HallWall（2026-12-17 各厅主题顶面）
+                    if (isSurf || isWallPaper) surfCeil++;
                 }
                 else if (go.name.StartsWith("Wall_") || go.name.StartsWith("ArcWall") || go.name.StartsWith("Arc_") || go.name.StartsWith("Cut_") || go.name.StartsWith("Lintel_"))
                 {

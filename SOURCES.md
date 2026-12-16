@@ -265,3 +265,15 @@ The styles were checked against published photographs of Minnan 出砖入石 (m.
 ### 2026-12-16 各厅门楼（仅作实景形制参考，未下载或复用外部图片）
 
 门楼形制与构件分别核对过以下公开实景资料后确定：闽南红砖古厝凹寿门与红砖白石门框、门簪、抱鼓石、彩绘木作、小瓦檐（`http://szb.mnw.cn/html/2014-05/30/content_4259703.htm`、`https://www.qzwb.com/qzfb/content/2019-03/15/content_5962121.htm`、`http://m.toutiao.com/group/7219184359847313977/`、`https://www.huitu.com/design/spec/show/366371.html`）；客家土楼花岗岩石门框、厚木板门、石匾门额与门洞红灯笼（`http://m.toutiao.com/group/7417302033868292635/`、`https://m.thepaper.cn/newsDetail_forward_8174772`、`http://www.zaxww.cn/2024-03/26/content_1689330.htm`）；蟳埔蚵壳厝蚵壳墙、红砖包边、条石门框与旧木门（`https://weixin.caupdcloud.com/archives/265757`、`http://fj.people.com.cn/n2/2021/0601/c181466-34754794.html`、`https://www.fujian.gov.cn/zwgk/ztzl/sxzygwzxsgzx/flsxkmh/202401/t20240123_6384984.htm`）；武夷山茶室木格扇门、半卷竹帘与圆形月窗（`https://club.m.autohome.com.cn/bbs/threadowner/fa64262f3024e5bc/111724962-1.html`、`https://www.sohu.com/a/166271408_659680`）；福州传统民居木格门（`https://www.vcg.com/creative-image/YUANGUPULUSHITU/`）。`M_Door*` 材质与全部门楼几何均为 Unity 编辑器脚本程序化生成；`M_DoorRedBrick`、`M_DoorOyster` 仅复用项目内既有自生成无缝贴图 `Seamless_RedBrick.png` / `Seamless_OysterWall.png`。
+
+### 2026-12-17 天花主题贴图（原创生成素材，无外部图片下载）
+
+| File | What it depicts | Used by | Generation |
+|---|---|---|---|
+| `Ceilings/CeilingIntro_CloudCoffer.jpg` (1024×1024) | 浅米宣纸底 + 深褐木井格，格内极淡水墨远山流云 | `M_HallCeil_Intro` → 门厅天花板（镜像平铺，5 m） | Generated from an original prompt in our own image-generation tool (seedream 5.5) |
+| `Ceilings/CeilingTea_BambooMat.jpg` (1024×1024) | 暖金黄人字竹编席，横向细竹梁穿过 | `M_HallCeil_Tea` → 茶厅天花板（镜像平铺，3.6 m） | Same tool, original prompt |
+| `Ceilings/CeilingHouse_TileTimber.jpg` (1024×1024) | 闽南古厝屋顶内侧：横向深褐檩条、竖向木椽与暗红陶瓦 | `M_HallCeil_House` → 厝厅天井四周四块天花（镜像平铺，4.4 m） | Same tool, original prompt |
+| `Ceilings/CeilingSea_BoatWood.jpg` (1024×1024) | 灰蓝褐色风蚀旧船木横板，板缝填桐油灰、零星铜钉 | `M_HallCeil_Sea` → 海厅天花板（镜像平铺，4.8 m） | Same tool, original prompt |
+| `Ceilings/CeilingFinale_MoonSky.jpg` (1024×1024) | 靛青水墨月夜云层，银白云缘与稀疏淡金星辰 | `M_HallCeil_Finale` → 尾厅天花板（整张 14×12 m，不镜像平铺） | Same tool, original prompt |
+
+The textures are decorative and original; mirror tiling is handled in `HallWall.shader`. Corridor and exit-lobby ceilings reuse the project's own existing `Seamless_Plaster.png`; `HallCeilings.cs` and the `_Mapping=2` branch are our own work.

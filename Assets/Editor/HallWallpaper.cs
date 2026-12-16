@@ -53,6 +53,9 @@ namespace ShanhaiBamin.EditorTools
             // 3) 每道厅门做各厅自己的门楼（门框、门扇、匾额、灯笼/瓦檐），跨过门槛就换景。
             HallDoors.Build(museumRoot);
 
+            // 4) 各厅/走廊/门斗天花换主题顶面（山厅天井天空顶不动）。
+            HallCeilings.Apply(museumRoot);
+
             Debug.Log("[HallWallpaper] 墙纸已上墙：门厅/茶厅/厝厅/海厅/尾厅 + 6 走廊 + 门斗，门楼已由 HallDoors 重做");
         }
 

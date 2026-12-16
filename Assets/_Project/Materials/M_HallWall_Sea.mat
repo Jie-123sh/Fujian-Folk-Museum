@@ -37,6 +37,7 @@ Material:
     - _Glossiness: 0.03
     - _Mapping: 0
     - _MirrorU: 0
+    - _MirrorUV: 0
     - _PostSpacing: 0
     - _PostWidth: 0.16
     - _RepeatU: 1

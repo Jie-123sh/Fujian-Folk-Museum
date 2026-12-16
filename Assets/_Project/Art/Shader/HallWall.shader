@@ -23,7 +23,8 @@ Shader "ShanhaiBamin/HallWall"
         _BaseHeight ("墙脚高度", Float) = 0.8
         _BaseCap ("压顶高度", Float) = 0.05
         _BaseStyle ("墙脚样式 0条石 1木板", Float) = 0
-        _Mapping ("映射 0平铺 1环绕", Float) = 0
+        _Mapping ("映射 0平铺 1环绕 2天花", Float) = 0
+        _MirrorUV ("天花镜像平铺", Float) = 0
         _TileSize ("平铺尺寸(m)", Vector) = (2, 2, 0, 0)
         _RepeatU ("环绕横向重复次数", Float) = 1
         _MirrorU ("环绕镜像重复", Float) = 0
@@ -56,6 +57,7 @@ Shader "ShanhaiBamin/HallWall"
         half _BaseCap;
         half _BaseStyle;
         half _Mapping;
+        half _MirrorUV;
         float4 _TileSize;
         half _RepeatU;
         half _MirrorU;
@@ -159,6 +161,30 @@ Shader "ShanhaiBamin/HallWall"
         {
             float absNy = abs(n.y);
             float vertical = 1.0 - smoothstep(0.55, 0.85, absNy);
+
+            // _Mapping=2：天花模式。按世界 XZ 平面铺整套顶面（含厝厅天井四周四块顶板），
+            // 可选三角形波镜像采样，贴图边界连续、无接缝，也不需要贴图本身四方连续。
+            if (_Mapping > 1.5)
+            {
+                float2 cuv = float2(
+                    (wp.x - _RoomMin.x) / max(_TileSize.x, 0.01),
+                    (wp.z - _RoomMin.y) / max(_TileSize.y, 0.01));
+                if (_MirrorUV > 0.5)
+                {
+                    float2 f = frac(cuv);
+                    cuv = 1.0 - abs(f * 2.0 - 1.0);
+                }
+                else
+                {
+                    cuv = frac(cuv);
+                }
+                fixed3 cc = tex2D(_MainTex, cuv).rgb;
+                half lum2 = dot(cc, fixed3(0.299, 0.587, 0.114));
+                cc = lerp(fixed3(lum2, lum2, lum2), cc, _Saturation);
+                cc *= _Color.rgb;
+                cc *= 0.965 + fbm(wp.xz * 1.7) * 0.07;
+                return cc;
+            }
 
             // 水平朝下的门楣底面：做深色木过梁，避免把墙纸扯成一条横带。
             if (vertical < 0.5)
