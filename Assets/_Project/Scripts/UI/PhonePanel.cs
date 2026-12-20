@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
+using UnityEngine.XR;
 using ShanhaiBamin.Interaction;
 
 namespace ShanhaiBamin.UI
@@ -33,6 +34,10 @@ namespace ShanhaiBamin.UI
 
         [Header("动效")]
         [SerializeField] float slideSeconds = 0.28f;
+
+        [Header("VR 输入")]
+        [Tooltip("头显里没有键盘：左手 X 开合，左手 Y 上一件，右手 B 下一件。")]
+        [SerializeField] bool useControllerButtons = true;
 
         // 1 单位 = 0.1 毫米：手机屏幕只有 7 厘米宽，用毫米做单位的话
         // 字号只能取 3~4，动态字体在那个尺寸下会糊成一团。
@@ -191,18 +196,20 @@ namespace ShanhaiBamin.UI
         void Update()
         {
             var keyboard = Keyboard.current;
-            if (keyboard != null && keyboard.pKey.wasPressedThisFrame)
+            if ((keyboard != null && keyboard.pKey.wasPressedThisFrame)
+                || (useControllerButtons && ControllerPanelInput.PhoneToggle))
             {
                 Toggle();
             }
 
-            // 打开时才吃滚轮/点击，避免走动时误翻页
+            // 打开时才吃滚轮/点击/按键，避免走动时误翻页
             if (open)
             {
                 HandleScroll();
                 HandleClick();
 
-                // 头显里没有滚轮：左右方向键翻页，不然拿到 VR 里这叠收藏翻不动
+                // 头显里没有滚轮和方向键：左右方向键翻页是桌面用的，
+                // 头显靠手柄面键（左手 Y / 右手 B），不然拿到 VR 里这叠收藏翻不动
                 if (keyboard != null)
                 {
                     if (keyboard.rightArrowKey.wasPressedThisFrame)
@@ -210,6 +217,18 @@ namespace ShanhaiBamin.UI
                         Step(1);
                     }
                     else if (keyboard.leftArrowKey.wasPressedThisFrame)
+                    {
+                        Step(-1);
+                    }
+                }
+
+                if (useControllerButtons)
+                {
+                    if (ControllerPanelInput.PhoneNext)
+                    {
+                        Step(1);
+                    }
+                    else if (ControllerPanelInput.PhonePrev)
                     {
                         Step(-1);
                     }
@@ -342,15 +361,24 @@ namespace ShanhaiBamin.UI
             dirty = false;
 
             bool en = ShanhaiBamin.UI.LanguageDirector.NeedsEnglish;
+            bool vr = XRSettings.isDeviceActive;
             var items = Favorites.Items;
             headerText.text = en ? $"Collected　{items.Count}" : $"我的收藏　{items.Count} 件";
 
+            string emptyEn = "Nothing collected yet.\n\nLook at a name plate,\npress [G] to collect,\n[F] for details.";
+            string emptyZh = "还没有收藏。\n\n看向展台前的铭牌，\n按 [G] 收藏，\n按 [F] 看详情。";
             if (items.Count == 0)
             {
-                bodyText.text = en
-                    ? "Nothing collected yet.\n\nLook at a name plate,\npress [G] to collect,\n[F] for details."
-                    : "还没有收藏。\n\n看向展台前的铭牌，\n按 [G] 收藏，\n按 [F] 看详情。";
-                footerText.text = en ? "P to close" : "按 P 收起";
+                string body = en ? emptyEn : emptyZh;
+                if (vr)
+                {
+                    body = body.Replace("[G]", en ? "[L-stick press]" : "[左摇杆按]")
+                               .Replace("[F]", en ? "[Trigger]" : "[扳机]");
+                }
+                bodyText.text = body;
+                footerText.text = vr
+                    ? (en ? "X to close" : "按 X 收起")
+                    : (en ? "P to close" : "按 P 收起");
                 return;
             }
 
@@ -369,7 +397,9 @@ namespace ShanhaiBamin.UI
             sb.Append(info.description);
 
             bodyText.text = sb.ToString();
-            footerText.text = $"{page + 1} / {items.Count}　·　滚轮或点击翻页　·　P 收起";
+            footerText.text = vr
+                ? $"{page + 1} / {items.Count}　·　B / Y 翻页　·　X 收起"
+                : $"{page + 1} / {items.Count}　·　滚轮或点击翻页　·　P 收起";
         }
     }
 }

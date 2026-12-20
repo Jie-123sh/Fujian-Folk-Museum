@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
+using UnityEngine.XR;
 
 namespace ShanhaiBamin.UI
 {
@@ -31,6 +32,10 @@ namespace ShanhaiBamin.UI
         [Header("红点")]
         [SerializeField] float blinkHz = 1.6f;
         [SerializeField] Color dotColor = new Color(0.95f, 0.15f, 0.12f, 1f);
+
+        [Header("VR 输入")]
+        [Tooltip("头显里没有键盘：右手 A 开合地图。")]
+        [SerializeField] bool useControllerButtons = true;
 
         // 1 单位 = 0.1 毫米，和手机面板一致（毫米单位下字号只能取个位，会糊）
         const float UnitToMeter = 0.0001f;
@@ -214,9 +219,11 @@ namespace ShanhaiBamin.UI
             dot.anchorMin = dot.anchorMax = new Vector2(0.5f, 0.5f);
             dot.sizeDelta = new Vector2(170f, 170f);
 
-            // 底部提示
+            // 底部提示：头显里没有 M 键，提示换成手柄 A
             var hint = MakeText(root.transform, "Hint", 64, new Color(0.36f, 0.30f, 0.22f), TextAnchor.LowerCenter);
-            hint.text = "红点为当前位置　·　按 M 收起";
+            hint.text = XRSettings.isDeviceActive
+                ? "红点为当前位置　·　按 A 收起"
+                : "红点为当前位置　·　按 M 收起";
             var hr = hint.rectTransform;
             hr.anchorMin = new Vector2(0f, 0f);
             hr.anchorMax = new Vector2(1f, 0.13f);
@@ -362,7 +369,8 @@ namespace ShanhaiBamin.UI
         void Update()
         {
             var keyboard = Keyboard.current;
-            if (keyboard != null && keyboard.mKey.wasPressedThisFrame)
+            if ((keyboard != null && keyboard.mKey.wasPressedThisFrame)
+                || (useControllerButtons && ControllerPanelInput.MapToggle))
             {
                 Toggle();
             }

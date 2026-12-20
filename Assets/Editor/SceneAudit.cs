@@ -512,6 +512,36 @@ namespace ShanhaiBamin.EditorTools
             }
             sb.AppendLine($"视线交互 {gazeHosts} 处 / VR 输入 {(gazeWired ? "扳机+停留 已开" : "只有键盘")}");
 
+            // 手机 / 地图面板：头显里没有 P / M 键，面键映射必须开着
+            bool panelsWired = true;
+            int panelHosts = 0;
+            foreach (var phone in Object.FindObjectsOfType<ShanhaiBamin.UI.PhonePanel>(true))
+            {
+                panelHosts++;
+                var soPanel = new SerializedObject(phone);
+                var prop = soPanel.FindProperty("useControllerButtons");
+                if (prop != null && !prop.boolValue)
+                {
+                    panelsWired = false;
+                }
+            }
+            foreach (var map in Object.FindObjectsOfType<ShanhaiBamin.UI.MapPanel>(true))
+            {
+                panelHosts++;
+                var soPanel = new SerializedObject(map);
+                var prop = soPanel.FindProperty("useControllerButtons");
+                if (prop != null && !prop.boolValue)
+                {
+                    panelsWired = false;
+                }
+            }
+            sb.AppendLine($"手机/地图面板 {panelHosts} 处 / VR 面键 {(panelsWired ? "X 手机 · Y/B 翻页 · A 地图 已开" : "只有键盘 P/M")}");
+            if (panelHosts > 0 && !panelsWired)
+            {
+                bad++;
+                sb.AppendLine("  ✗ 手机/地图只认键盘 P/M，头显里打不开也翻不了页");
+            }
+
             // 潮汐：手轮在、海面接上、声源接上，三样缺一样「改变环境」就只剩转轮子空转
             var tide = Object.FindObjectOfType<ShanhaiBamin.Environment.TideDirector>(true);
             bool tideWheel = false, tideSea = false, tideAudio = false;
