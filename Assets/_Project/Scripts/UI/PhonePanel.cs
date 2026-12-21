@@ -53,6 +53,9 @@ namespace ShanhaiBamin.UI
         float slide;              // 0 = 收起，1 = 打开
         int page;
         bool dirty = true;
+        bool phoneToggleWasDown;
+        bool phonePrevWasDown;
+        bool phoneNextWasDown;
 
         void Awake()
         {
@@ -196,8 +199,9 @@ namespace ShanhaiBamin.UI
         void Update()
         {
             var keyboard = Keyboard.current;
-            if ((keyboard != null && keyboard.pKey.wasPressedThisFrame)
-                || (useControllerButtons && ControllerPanelInput.PhoneToggle))
+            bool keyboardToggle = keyboard != null && keyboard.pKey.wasPressedThisFrame;
+            bool controllerToggle = useControllerButtons && ControllerPanelInput.PhoneTogglePressed(ref phoneToggleWasDown);
+            if (keyboardToggle || controllerToggle)
             {
                 Toggle();
             }
@@ -210,28 +214,20 @@ namespace ShanhaiBamin.UI
 
                 // 头显里没有滚轮和方向键：左右方向键翻页是桌面用的，
                 // 头显靠手柄面键（左手 Y / 右手 B），不然拿到 VR 里这叠收藏翻不动
-                if (keyboard != null)
-                {
-                    if (keyboard.rightArrowKey.wasPressedThisFrame)
-                    {
-                        Step(1);
-                    }
-                    else if (keyboard.leftArrowKey.wasPressedThisFrame)
-                    {
-                        Step(-1);
-                    }
-                }
+                bool keyboardNext = keyboard != null && keyboard.rightArrowKey.wasPressedThisFrame;
+                bool keyboardPrev = keyboard != null && keyboard.leftArrowKey.wasPressedThisFrame;
+                bool controllerNext = useControllerButtons
+                    && ControllerPanelInput.PhoneNextPressed(ref phoneNextWasDown);
+                bool controllerPrev = useControllerButtons
+                    && ControllerPanelInput.PhonePrevPressed(ref phonePrevWasDown);
 
-                if (useControllerButtons)
+                if (keyboardNext || controllerNext)
                 {
-                    if (ControllerPanelInput.PhoneNext)
-                    {
-                        Step(1);
-                    }
-                    else if (ControllerPanelInput.PhonePrev)
-                    {
-                        Step(-1);
-                    }
+                    Step(1);
+                }
+                else if (keyboardPrev || controllerPrev)
+                {
+                    Step(-1);
                 }
             }
 

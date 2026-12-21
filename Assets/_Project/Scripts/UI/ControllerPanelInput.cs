@@ -16,40 +16,45 @@ namespace ShanhaiBamin.UI
     /// </summary>
     public static class ControllerPanelInput
     {
-        /// <summary>左手 X：开合收藏手机。</summary>
-        public static bool PhoneToggle
+        /// <summary>左手 X：开合收藏手机。wasDown 由调用方按组件保存，只在按下的第一帧返回 true。</summary>
+        public static bool PhoneTogglePressed(ref bool wasDown)
         {
-            get { return ReadButton(XRNode.LeftHand, CommonUsages.primaryButton); }
+            return Pressed(XRNode.LeftHand, CommonUsages.primaryButton, ref wasDown);
         }
 
         /// <summary>左手 Y：上一件收藏。</summary>
-        public static bool PhonePrev
+        public static bool PhonePrevPressed(ref bool wasDown)
         {
-            get { return ReadButton(XRNode.LeftHand, CommonUsages.secondaryButton); }
+            return Pressed(XRNode.LeftHand, CommonUsages.secondaryButton, ref wasDown);
         }
 
         /// <summary>右手 B：下一件收藏。</summary>
-        public static bool PhoneNext
+        public static bool PhoneNextPressed(ref bool wasDown)
         {
-            get { return ReadButton(XRNode.RightHand, CommonUsages.secondaryButton); }
+            return Pressed(XRNode.RightHand, CommonUsages.secondaryButton, ref wasDown);
         }
 
         /// <summary>右手 A：开合俯视地图。</summary>
-        public static bool MapToggle
+        public static bool MapTogglePressed(ref bool wasDown)
         {
-            get { return ReadButton(XRNode.RightHand, CommonUsages.primaryButton); }
+            return Pressed(XRNode.RightHand, CommonUsages.primaryButton, ref wasDown);
         }
 
-        static bool ReadButton(XRNode node, InputFeatureUsage<bool> usage)
+        static bool Pressed(XRNode node, InputFeatureUsage<bool> usage, ref bool wasDown)
         {
             var device = InputDevices.GetDeviceAtXRNode(node);
-            if (!device.isValid)
+            bool down = false;
+            if (device.isValid)
             {
-                return false;
+                if (device.TryGetFeatureValue(usage, out bool pressed))
+                {
+                    down = pressed;
+                }
             }
 
-            bool pressed;
-            return device.TryGetFeatureValue(usage, out pressed) && pressed;
+            bool pressedThisFrame = down && !wasDown;
+            wasDown = down;
+            return pressedThisFrame;
         }
     }
 }
