@@ -42,8 +42,9 @@ namespace ShanhaiBamin.EditorTools
             Assert(tide.Stage == "半退", $"半退档位名应为「半退」，实际 {tide.Stage}");
 
             tide.Apply(1f);
-            Assert(Mathf.Abs(sea.position.y - (-1.05f)) < 0.02f,
-                $"退尽水面应在 -1.05 m，实际 {sea.position.y:F3}");
+            float ebbY = sea.position.y;
+            Assert(Mathf.Abs(ebbY - (-1.05f)) < 0.02f,
+                $"退尽水面应在 -1.05 m，实际 {ebbY:F3}");
             Assert(Mathf.Abs(Shader.GetGlobalFloat("_GlobalWetness")) < 0.02f,
                 "退尽时全局湿度应为 0");
             Assert(tide.Stage == "退尽", $"退尽档位名应为「退尽」，实际 {tide.Stage}");
@@ -52,7 +53,7 @@ namespace ShanhaiBamin.EditorTools
             // 还原到满潮，避免把场景改脏
             tide.Apply(0f);
 
-            Debug.Log($"[TideSelfTest] 通过：满潮 {(-0.15f):F2} / 半退 {midY:F2} / 退尽 {sea.position.y:F2}，湿度 {wet:F2}→0 单调");
+            Debug.Log($"[TideSelfTest] 通过：满潮 {(-0.15f):F2} / 半退 {midY:F2} / 退尽 {ebbY:F2}，湿度 {wet:F2}→0 单调");
         }
 
         static void Require(bool ok, string message)

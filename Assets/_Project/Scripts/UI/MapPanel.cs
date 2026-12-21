@@ -113,6 +113,7 @@ namespace ShanhaiBamin.UI
         Sprite circleSprite;
         bool open;
         float alpha;
+        bool mapToggleWasDown;
 
         void Awake()
         {
@@ -369,8 +370,9 @@ namespace ShanhaiBamin.UI
         void Update()
         {
             var keyboard = Keyboard.current;
-            if ((keyboard != null && keyboard.mKey.wasPressedThisFrame)
-                || (useControllerButtons && ControllerPanelInput.MapToggle))
+            bool keyboardToggle = keyboard != null && keyboard.mKey.wasPressedThisFrame;
+            bool controllerToggle = useControllerButtons && ControllerPanelInput.MapTogglePressed(ref mapToggleWasDown);
+            if (keyboardToggle || controllerToggle)
             {
                 Toggle();
             }
