@@ -34,7 +34,7 @@ namespace ShanhaiBamin.Demo
     /// 产物：
     ///   Builds/film/01_entrance/f0000.png ... 然后由 tools/film_encode.sh 合成 mp4
     /// </summary>
-    public class DemoFilm : MonoBehaviour
+    public partial class DemoFilm : MonoBehaviour
     {
         // ---------- 规格 ----------
 
@@ -53,6 +53,7 @@ namespace ShanhaiBamin.Demo
             "06_finale",     // 尾厅：回顾墙、结束语
             "07_shop",       // 寄售店：挑三件、篮子、结算
             "08_closing",    // 收尾：手机收藏、灯光、日夜、传送回家
+            "00_preview",   // 临时：冷开场 15 s 预览（录完即删）
         };
 
         // ---------- 运行时 ----------
@@ -228,8 +229,9 @@ namespace ShanhaiBamin.Demo
             cam.enabled = true;
 
             // 无字幕版连字幕层都不建：Subtitles() 见到 subEn 为空就只走计时，
-            // 画面干净，也省掉一层永远透明的东西跟着渲染
-            if (subMode != "none")
+            // 画面干净，也省掉一层永远透明的东西跟着渲染。
+            // post 模式同理：字全部挪到后期烧 ASS（更好排版、能与旁白严格同起同落）
+            if (subMode == "bi" || subMode == "en")
             {
                 BuildSubtitle();
             }
@@ -281,7 +283,10 @@ namespace ShanhaiBamin.Demo
             InfoPanel.Suppressed = true;
             InfoPanel.HideAll();
 
-            yield return Subtitles("", "Shanhai Bamin Folk Museum · VR walkthrough", 1.8f);
+            if (segment != "00_preview")
+            {
+                yield return Subtitles("", "Shanhai Bamin Folk Museum · VR walkthrough", 1.8f);
+            }
 
             StartCoroutine(Script());
 
@@ -357,15 +362,77 @@ namespace ShanhaiBamin.Demo
             // 每段独立一个协程，改一段不影响别的段
             switch (segment)
             {
-                case "01_entrance": yield return Seg01Entrance(); break;
-                case "02_mountain": yield return Seg02Mountain(); break;
-                case "03_tea":      yield return Seg03Tea(); break;
-                case "04_court":    yield return Seg04Court(); break;
-                case "05_sea":      yield return Seg05Sea(); break;
-                case "06_finale":   yield return Seg06Finale(); break;
-                case "07_shop":     yield return Seg07Shop(); break;
-                case "08_closing":  yield return Seg08Closing(); break;
+                // v2.0 介绍片（2026-12-21 大纲）：时间轴按 §5.3 的 50 条旁白对齐，见 DemoFilm.FilmV2.cs
+                case "01_entrance": yield return Seg01EntranceV2(); break;
+                case "02_mountain": yield return Seg02MountainV2(); break;
+                case "03_tea":      yield return Seg03TeaV2(); break;
+                case "04_court":    yield return Seg04CourtV2(); break;
+                case "05_sea":      yield return Seg05SeaV2(); break;
+                case "06_finale":   yield return Seg06FinaleV2(); break;
+                case "07_shop":     yield return Seg07ShopV2(); break;
+                case "08_closing":  yield return Seg08ClosingV2(); break;
+                case "00_preview":  yield return Seg00Preview(); break;
             }
+        }
+
+        // ======= 00 预览：冷开场 15 s =======
+
+        IEnumerator Seg00Preview()
+        {
+            // 0:00-0:04 冷开：海厅手轮，转半圈、退一档，无字幕
+            rig.position = new Vector3(33.40f, 0f, 58.30f);
+            SetYawPitch(0f, 0f);
+            var wheel = FindCrank("Wheel");
+            yield return LookAt(new Vector3(33.55f, 1.40f, 59.6f), 0.30f);
+            if (wheel != null)
+            {
+                yield return HandRaise(true);
+                for (int i = 0; i < 5; i++)
+                {
+                    wheel.TurnStep(46f);
+                    yield return Wait(0.14f);
+                }
+            }
+            yield return LookAt(new Vector3(30f, 0.6f, 54f), 0.70f);
+            yield return Wait(2.0f);
+            if (handRoot != null)
+            {
+                handRoot.SetActive(false);
+            }
+
+            // 0:04-0:04.5 硬切黑场
+            var savedMask = cam.cullingMask;
+            var savedFlags = cam.clearFlags;
+            var savedBg = cam.backgroundColor;
+            cam.cullingMask = 0;
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.backgroundColor = Color.black;
+            yield return Wait(0.5f);
+
+            // 0:04.5-0:15 门厅：匾对正、缓推、论点句 + 缓横移
+            var plaque = new Vector3(0f, 2.62f, 4.9f);
+            rig.position = new Vector3(0f, 0f, -1.5f);
+            yield return LookAt(plaque, 0.5f);
+            cam.cullingMask = savedMask;
+            cam.clearFlags = savedFlags;
+            cam.backgroundColor = savedBg;
+
+            Vector3 p0 = new Vector3(0f, 0f, -1.5f);
+            Vector3 p1 = new Vector3(0f, 0f, 0.25f);
+            float t = 0f;
+            while (t < 1f)
+            {
+                t += Time.deltaTime / 4.2f;
+                rig.position = Vector3.Lerp(p0, p1, Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t)));
+                ApplyPose();
+                yield return null;
+            }
+            yield return LookAt(plaque, 0.5f);
+            yield return Wait(0.3f);
+
+            StartCoroutine(TurnTo(-14f, 0f, 3.2f));
+            yield return Subtitles("八山一水一分田", "In Fujian, they say it's eight mountains, one river, and one field.", 4.6f);
+            yield return Wait(1.2f);
         }
 
         // ======= 门厅 =======
