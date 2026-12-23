@@ -1,0 +1,52 @@
+n002 0-2   9.85- 13.94 dur= 4.09 overflow= 0.00 In Fujian, they say it's eight mountains, one river, and one field.
+n003 0-3  15.50- 18.59 dur= 3.08 overflow= 0.00 You walk it in one line — from the hills down to the sea.
+n004a 0-4  21.40- 23.91 dur= 2.51 overflow= 0.00 Come up to the map and a card opens by itself.
+n004b 0-4  25.10- 27.05 dur= 1.95 overflow= 0.00 Chinese, English, or both.
+n011 1-1  29.20- 30.71 dur= 1.51 overflow= 0.00 Let's start in the mountains.
+n012a 1-2  33.40- 38.02 dur= 4.62 overflow= 0.00 This is a tulou: three or four floors, dozens of rooms, one courtyard.
+n012b 1-2  38.90- 40.22 dur= 1.32 overflow= 0.00 A whole clan lived in it.
+n013a 1-3  41.50- 44.13 dur= 2.63 overflow= 0.00 Rammed earth, pounded solid in timber formwork.
+n013b 1-3  45.20- 48.15 dur= 2.95 overflow= 0.00 One layer a day; the next only once it was dry.
+n014a 1-4  50.20- 51.55 dur= 1.35 overflow= 0.00 Pick it up and turn it over.
+n014b 1-4  53.60- 55.22 dur= 1.62 overflow= 0.00 You can hold it as long as you like.
+n015a 1-5  58.80- 63.20 dur= 4.40 overflow= 0.00 Tea leaves, peanuts, sesame and mint, ground against the bowl with that pestle.
+n015b 1-5  63.60- 66.09 dur= 2.49 overflow= 0.00 Add hot water, and you have lei cha.
+n016 1-6  68.60- 70.76 dur= 2.16 overflow= 0.00 It's served before anyone talks business.
+n021 2-1  72.50- 75.30 dur= 2.80 overflow= 0.00 Those paintings on the way in are already telling the story.
+n022a 2-2  78.00- 79.53 dur= 1.53 overflow= 0.00 A tea leaf isn't tea yet.
+n022b 2-2  80.70- 82.56 dur= 1.86 overflow= 0.00 It has to go through fire first.
+n023a 2-3  84.60- 86.51 dur= 1.91 overflow= 0.00 Turn the roaster and the coals brighten.
+n023b 2-3  87.75- 89.86 dur= 2.11 overflow= 0.00 The leaves get turned every few minutes.
+n024a 2-4  91.80- 93.17 dur= 1.37 overflow= 0.00 This is a Jian tea bowl.
+n024b 2-4  94.40- 96.50 dur= 2.10 overflow= 0.00 Those streaks in the glaze are hare's fur.
+n024c 2-4  97.90-100.21 dur= 2.31 overflow= 0.00 They form in the kiln, and nobody can order them.
+n025a 2-5 103.60-105.36 dur= 1.76 overflow= 0.00 Most of it is fire and water.
+n025b 2-5 106.60-108.41 dur= 1.81 overflow= 0.00 The rest is a very steady hand.
+n032a 3-2 115.20-117.19 dur= 1.99 overflow= 0.00 In Minnan, you didn't buy a house.
+n032b 3-2 118.40-120.73 dur= 2.33 overflow= 0.00 You built it — a good one took a lifetime.
+n033 3-3 121.60-127.08 dur= 5.48 overflow= 0.00 Smoke-cured red brick. Two dark streaks from pine ash, and no two the same red.
+n034a 3-4 128.60-132.73 dur= 4.13 overflow= 0.00 Lift the ridge. It splits at both ends like a swallow's tail.
+n034b 3-4 134.00-137.93 dur= 3.93 overflow= 0.00 Old custom kept it for officials; Quanzhou put one on every house.
+n035 3-5 139.40-141.47 dur= 2.07 overflow= 0.00 The higher the tail, the louder the claim.
+n041 4-1 144.50-148.09 dur= 3.59 overflow= 0.00 This is the other half of Fujian — the part that lives on the water.
+n042 4-2 150.70-155.82 dur= 5.12 overflow= 0.00 It's a Fujian sea-going junk: a sharp bottom, sealed holds, and the bow turned to the sea.
+n043a 4-3 159.60-161.43 dur= 1.83 overflow= 0.00 The holds are sealed off from each other.
+n043b 4-3 163.20-165.92 dur= 2.72 overflow= 0.00 Stove in one or two, and the rest stay dry.
+n044a 4-4 168.70-171.24 dur= 2.54 overflow= 0.00 Before a boat leaves, people pray to Mazu.
+n044b 4-4 172.45-174.26 dur= 1.81 overflow= 0.00 Many carry a small image aboard.
+n045a 4-5 175.60-177.53 dur= 1.93 overflow= 0.00 Turn that wheel and the tide goes out.
+n045b 4-5 179.20-181.48 dur= 2.29 overflow= 0.00 Turn it back, and the water comes up again.
+n045c 4-5 183.40-184.65 dur= 1.25 overflow= 0.00 Watch the line on the wall.
+n046 4-6 188.10-191.62 dur= 3.52 overflow= 0.00 The mountains gave a home. The sea gave a road.
+n052 5-2 196.90-202.50 dur= 5.60 overflow= 0.00 When the land runs short, go to sea. However far she sails, this door is home.
+n061 6-1 210.70-213.16 dur= 2.46 overflow= 0.00 Whatever you liked, you can take it home with you.
+n062 6-2 215.80-217.83 dur= 2.03 overflow= 0.00 Pick one up, and drop it in the basket.
+n063 6-3 227.80-231.24 dur= 3.44 overflow= 0.00 Three pieces, ¥398 — paid.
+n071 7-1 238.60-240.64 dur= 2.04 overflow= 0.00 Now let's walk back the way we came.
+n072 7-2 244.70-248.66 dur= 3.96 overflow= 0.00 Tired? The teleport point here takes you back to the entrance.
+n073a 7-3 250.60-252.68 dur= 2.08 overflow= 0.00 One switch runs every light in the building.
+n073b 7-3 254.20-256.97 dur= 2.77 overflow= 0.00 And there's a night mode, if you want to see it after dark.
+n074 7-4 259.70-262.16 dur= 2.46 overflow= 0.00 Everything you picked up is still sitting in your phone.
+n075 7-5 267.80-269.13 dur= 1.33 overflow= 0.00 Come and walk it yourself.
+
+total speech 130.9s in 280s; lines over window: 0

@@ -1,0 +1,92 @@
+[Script Info]
+Title: Shanhai Bamin - Museum Walkthrough (EN)
+ScriptType: v4.00+
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+YCbCr Matrix: TV.709
+PlayResX: 1920
+PlayResY: 1080
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Sub,Segoe UI,46,&H00F4F1E9,&H00FFFFFF,&H7A0E0B08,&H64000000,1,0,0,0,100,100,0.5,0,1,1.4,2.0,2,180,180,74,1
+Style: Tag,Microsoft YaHei,27,&H00FBF7EC,&H00FFFFFF,&H00000000,&H50000000,1,0,0,0,100,100,2.4,0,3,9,0,1,104,150,196,1
+Style: CardTitle,Microsoft YaHei,82,&H00F7F2E6,&H00FFFFFF,&H50100D0B,&H50000000,1,0,0,0,100,100,3.0,0,1,1.4,2.2,5,120,120,0,1
+Style: CardSub,Microsoft YaHei,34,&H00CFC7B4,&H00FFFFFF,&H50100D0B,&H50000000,0,0,0,0,100,100,2.6,0,1,1.0,1.4,5,120,120,0,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:09.86,0:00:14.10,Sub,,0,0,0,,{\fad(110,170)}In Fujian, they say it's eight mountains, one river, and one field.
+Dialogue: 0,0:00:09.86,0:00:13.06,Tag,,0,0,0,,{\fad(220,260)}8 mountains · 1 river · 1 field
+Dialogue: 0,0:00:15.52,0:00:18.76,Sub,,0,0,0,,{\fad(110,170)}You walk it in one line — from the hills down to the sea.
+Dialogue: 0,0:00:17.22,0:00:20.22,Tag,,0,0,0,,{\fad(220,260)}Map · overhead plan
+Dialogue: 0,0:00:21.42,0:00:24.09,Sub,,0,0,0,,{\fad(110,170)}Come up to the map and a card opens by itself.
+Dialogue: 0,0:00:25.13,0:00:27.23,Sub,,0,0,0,,{\fad(110,170)}Chinese, English, or both.
+Dialogue: 0,0:00:25.13,0:00:27.53,Tag,,0,0,0,,{\fad(220,260)}中文 · English · 双语
+Dialogue: 0,0:00:28.93,0:00:31.94,Tag,,0,0,0,,{\fad(220,260)}Mountain Hall · 山厅
+Dialogue: 0,0:00:29.23,0:00:30.90,Sub,,0,0,0,,{\fad(110,170)}Let's start in the mountains.
+Dialogue: 0,0:00:33.44,0:00:38.21,Sub,,0,0,0,,{\fad(110,170)}This is a tulou: three or four floors, dozens of rooms, one courtyard.
+Dialogue: 0,0:00:38.94,0:00:40.41,Sub,,0,0,0,,{\fad(110,170)}A whole clan lived in it.
+Dialogue: 0,0:00:41.54,0:00:44.33,Sub,,0,0,0,,{\fad(110,170)}Rammed earth, pounded solid in timber formwork.
+Dialogue: 0,0:00:41.54,0:00:44.75,Tag,,0,0,0,,{\fad(220,260)}Ø 3.1 m · H 1.44 m
+Dialogue: 0,0:00:45.25,0:00:48.35,Sub,,0,0,0,,{\fad(110,170)}One layer a day; the next only once it was dry.
+Dialogue: 0,0:00:50.25,0:00:51.75,Sub,,0,0,0,,{\fad(110,170)}Pick it up and turn it over.
+Dialogue: 0,0:00:50.45,0:00:53.05,Tag,,0,0,0,,{\fad(220,260)}Inspect · 检视
+Dialogue: 0,0:00:53.65,0:00:55.42,Sub,,0,0,0,,{\fad(110,170)}You can hold it as long as you like.
+Dialogue: 0,0:00:58.86,0:01:03.41,Sub,,0,0,0,,{\fad(110,170)}Tea leaves, peanuts, sesame and mint, ground against the bowl with that pestle.
+Dialogue: 0,0:00:59.06,0:01:01.66,Tag,,0,0,0,,{\fad(220,260)}Turn · 摇转
+Dialogue: 0,0:01:03.66,0:01:06.30,Sub,,0,0,0,,{\fad(110,170)}Add hot water, and you have lei cha.
+Dialogue: 0,0:01:03.86,0:01:06.46,Tag,,0,0,0,,{\fad(220,260)}Lei cha · 擂茶
+Dialogue: 0,0:01:08.66,0:01:10.98,Sub,,0,0,0,,{\fad(110,170)}It's served before anyone talks business.
+Dialogue: 0,0:01:12.57,0:01:15.52,Sub,,0,0,0,,{\fad(110,170)}Those paintings on the way in are already telling the story.
+Dialogue: 0,0:01:18.08,0:01:19.76,Sub,,0,0,0,,{\fad(110,170)}A tea leaf isn't tea yet.
+Dialogue: 0,0:01:18.08,0:01:21.08,Tag,,0,0,0,,{\fad(220,260)}Tea Hall · 茶厅
+Dialogue: 0,0:01:20.78,0:01:22.80,Sub,,0,0,0,,{\fad(110,170)}It has to go through fire first.
+Dialogue: 0,0:01:24.59,0:01:26.99,Tag,,0,0,0,,{\fad(220,260)}Turn · 摇转
+Dialogue: 0,0:01:24.69,0:01:26.75,Sub,,0,0,0,,{\fad(110,170)}Turn the roaster and the coals brighten.
+Dialogue: 0,0:01:27.84,0:01:30.11,Sub,,0,0,0,,{\fad(110,170)}The leaves get turned every few minutes.
+Dialogue: 0,0:01:31.90,0:01:33.42,Sub,,0,0,0,,{\fad(110,170)}This is a Jian tea bowl.
+Dialogue: 0,0:01:31.90,0:01:34.71,Tag,,0,0,0,,{\fad(220,260)}Jian tea bowl · 建盏
+Dialogue: 0,0:01:34.51,0:01:36.76,Sub,,0,0,0,,{\fad(110,170)}Those streaks in the glaze are hare's fur.
+Dialogue: 0,0:01:36.31,0:01:38.71,Tag,,0,0,0,,{\fad(220,260)}×1.8
+Dialogue: 0,0:01:38.01,0:01:40.48,Sub,,0,0,0,,{\fad(110,170)}They form in the kiln, and nobody can order them.
+Dialogue: 0,0:01:43.72,0:01:45.64,Sub,,0,0,0,,{\fad(110,170)}Most of it is fire and water.
+Dialogue: 0,0:01:46.73,0:01:48.69,Sub,,0,0,0,,{\fad(110,170)}The rest is a very steady hand.
+Dialogue: 0,0:01:51.03,0:01:54.04,Tag,,0,0,0,,{\fad(220,260)}Minnan House Hall · 厝厅
+Dialogue: 0,0:01:55.34,0:01:57.49,Sub,,0,0,0,,{\fad(110,170)}In Minnan, you didn't buy a house.
+Dialogue: 0,0:01:58.55,0:02:01.03,Sub,,0,0,0,,{\fad(110,170)}You built it — a good one took a lifetime.
+Dialogue: 0,0:02:01.76,0:02:07.40,Sub,,0,0,0,,{\fad(110,170)}Smoke-cured red brick. Two dark streaks from pine ash, and no two the same red.
+Dialogue: 0,0:02:01.76,0:02:04.96,Tag,,0,0,0,,{\fad(220,260)}Smoke-cured red brick · 烟炙红砖
+Dialogue: 0,0:02:08.77,0:02:13.06,Sub,,0,0,0,,{\fad(110,170)}Lift the ridge. It splits at both ends like a swallow's tail.
+Dialogue: 0,0:02:08.77,0:02:11.98,Tag,,0,0,0,,{\fad(220,260)}Swallowtail ridge · 燕尾脊
+Dialogue: 0,0:02:14.18,0:02:18.27,Sub,,0,0,0,,{\fad(110,170)}Old custom kept it for officials; Quanzhou put one on every house.
+Dialogue: 0,0:02:19.59,0:02:21.82,Sub,,0,0,0,,{\fad(110,170)}The higher the tail, the louder the claim.
+Dialogue: 0,0:02:24.70,0:02:28.45,Sub,,0,0,0,,{\fad(110,170)}This is the other half of Fujian — the part that lives on the water.
+Dialogue: 0,0:02:30.21,0:02:33.22,Tag,,0,0,0,,{\fad(220,260)}Sea Hall · 海厅
+Dialogue: 0,0:02:30.91,0:02:36.19,Sub,,0,0,0,,{\fad(110,170)}It's a Fujian sea-going junk: a sharp bottom, sealed holds, and the bow turned to the sea.
+Dialogue: 0,0:02:39.83,0:02:41.82,Sub,,0,0,0,,{\fad(110,170)}The holds are sealed off from each other.
+Dialogue: 0,0:02:39.83,0:02:43.04,Tag,,0,0,0,,{\fad(220,260)}Watertight bulkheads · 水密隔舱
+Dialogue: 0,0:02:43.44,0:02:46.32,Sub,,0,0,0,,{\fad(110,170)}Stove in one or two, and the rest stay dry.
+Dialogue: 0,0:02:43.44,0:02:45.84,Tag,,0,0,0,,{\fad(220,260)}12 sails
+Dialogue: 0,0:02:48.95,0:02:51.65,Sub,,0,0,0,,{\fad(110,170)}Before a boat leaves, people pray to Mazu.
+Dialogue: 0,0:02:48.95,0:02:51.96,Tag,,0,0,0,,{\fad(220,260)}Mazu · 妈祖
+Dialogue: 0,0:02:52.71,0:02:54.67,Sub,,0,0,0,,{\fad(110,170)}Many carry a small image aboard.
+Dialogue: 0,0:02:55.87,0:02:57.95,Sub,,0,0,0,,{\fad(110,170)}Turn that wheel and the tide goes out.
+Dialogue: 0,0:02:59.47,0:03:01.91,Sub,,0,0,0,,{\fad(110,170)}Turn it back, and the water comes up again.
+Dialogue: 0,0:03:03.68,0:03:05.09,Sub,,0,0,0,,{\fad(110,170)}Watch the line on the wall.
+Dialogue: 0,0:03:08.39,0:03:12.07,Sub,,0,0,0,,{\fad(110,170)}The mountains gave a home. The sea gave a road.
+Dialogue: 0,0:03:12.90,0:03:15.91,Tag,,0,0,0,,{\fad(220,260)}Finale Hall · 尾厅
+Dialogue: 0,0:03:17.22,0:03:22.99,Sub,,0,0,0,,{\fad(110,170)}When the land runs short, go to sea. However far she sails, this door is home.
+Dialogue: 0,0:03:31.07,0:03:33.68,Sub,,0,0,0,,{\fad(110,170)}Whatever you liked, you can take it home with you.
+Dialogue: 0,0:03:31.07,0:03:34.07,Tag,,0,0,0,,{\fad(220,260)}Shop · 寄售店
+Dialogue: 0,0:03:36.17,0:03:38.36,Sub,,0,0,0,,{\fad(110,170)}Pick one up, and drop it in the basket.
+Dialogue: 0,0:03:48.19,0:03:51.78,Sub,,0,0,0,,{\fad(110,170)}Three pieces, ¥398 — paid.
+Dialogue: 0,0:03:51.79,0:03:54.80,Tag,,0,0,0,,{\fad(220,260)}Paid ¥398
+Dialogue: 0,0:03:59.00,0:04:01.19,Sub,,0,0,0,,{\fad(110,170)}Now let's walk back the way we came.
+Dialogue: 0,0:04:05.11,0:04:09.22,Sub,,0,0,0,,{\fad(110,170)}Tired? The teleport point here takes you back to the entrance.
+Dialogue: 0,0:04:11.01,0:04:13.24,Sub,,0,0,0,,{\fad(110,170)}One switch runs every light in the building.
+Dialogue: 0,0:04:14.61,0:04:17.54,Sub,,0,0,0,,{\fad(110,170)}And there's a night mode, if you want to see it after dark.
+Dialogue: 0,0:04:20.12,0:04:22.73,Sub,,0,0,0,,{\fad(110,170)}Everything you picked up is still sitting in your phone.
+Dialogue: 0,0:04:28.22,0:04:29.70,Sub,,0,0,0,,{\fad(110,170)}Come and walk it yourself.
+Dialogue: 0,0:04:28.62,0:04:34.23,CardTitle,,0,0,0,,{\fad(420,420)}SHANHAI BAMIN
+Dialogue: 0,0:04:28.67,0:04:34.23,CardSub,,0,0,0,,{\fad(420,420)}A Fujian Folk Museum in VR
